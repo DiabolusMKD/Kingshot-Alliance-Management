@@ -18,6 +18,7 @@ import {
   removeEventOpponent,
   setOwnColor,
   updateOpponentColor,
+  updateOpponentLegion,
   updateOpponentPlace,
   updateOpponentRegistration,
 } from "@/utils/opponentService";
@@ -203,6 +204,17 @@ export default function EventOpponents({
     }
   };
 
+  const handleOpponentLegion = async (opponent: EventOpponent, opponentLegion: LegionResultKey | null) => {
+    try {
+      if (!isDraft) await updateOpponentLegion(opponent.id, opponentLegion);
+      setOpponents((prev) => prev.map((o) => (o.id === opponent.id ? { ...o, opponentLegion } : o)));
+      if (!isDraft) toast.success("Saved");
+    } catch (error) {
+      console.error(error);
+      toast.error(error instanceof Error ? error.message : "Failed to save the opponent's legion");
+    }
+  };
+
   const handleOpponentPlace = async (opponent: EventOpponent, place: TriAlliancePlace | null) => {
     try {
       await updateOpponentPlace(opponent.id, place);
@@ -298,6 +310,7 @@ export default function EventOpponents({
                     readOnly={readOnly}
                     onRemove={() => handleRemove(opponent)}
                     onRegistrationChange={(changes) => handleRegistrationChange(opponent, changes)}
+                    onLegionChange={(value) => handleOpponentLegion(opponent, value)}
                     colorPicker={
                       usesColors && (
                         <ColorRow
@@ -545,7 +558,9 @@ function OpponentCard({
   onRegistrationChange,
   colorPicker,
   placePicker,
+  onLegionChange,
 }: {
+  onLegionChange: (opponentLegion: LegionResultKey | null) => void;
   colorPicker?: React.ReactNode;
   /** Tri Alliance, completed event: the final place tile */
   placePicker?: React.ReactNode;
@@ -610,6 +625,12 @@ function OpponentCard({
             </Link>
           </dd>
         </div>
+        <OpponentLegionSelect
+          id={`opponent-${opponent.id}-legion`}
+          value={opponent.opponentLegion ?? null}
+          readOnly={readOnly}
+          onChange={onLegionChange}
+        />
         {alliance?.powerRank != null && (
           <div className={styles.metaItem}>
             <dt>Power rank</dt>
@@ -716,6 +737,50 @@ function OpponentCard({
         <p className={styles.muted}>This alliance isn&apos;t in the app any more.</p>
       )}
     </article>
+  );
+}
+
+// ---------------- OPPONENT'S LEGION ----------------
+
+/** Which of the opponent's own legions we fought (a meta tile) */
+function OpponentLegionSelect({
+  id,
+  value,
+  readOnly,
+  onChange,
+}: {
+  id: string;
+  value: LegionResultKey | null;
+  readOnly: boolean;
+  onChange: (value: LegionResultKey | null) => void;
+}) {
+  const label = LEGIONS.find((l) => l.key === value)?.title;
+  return (
+    <div className={styles.metaItem}>
+      <dt>
+        <label htmlFor={id}>Their legion</label>
+      </dt>
+      <dd>
+        {readOnly ? (
+          label ?? <span className={styles.muted}>Not set</span>
+        ) : (
+          <select
+            id={id}
+            value={value ?? ""}
+            onChange={(e) => onChange((e.target.value || null) as LegionResultKey | null)}
+            className={`${styles.metaInput} ${styles.metaSelect}`}
+            title="Which of the opponent's legions we fought"
+          >
+            <option value="">Not set</option>
+            {LEGIONS.map((l) => (
+              <option key={l.key} value={l.key}>
+                {l.title}
+              </option>
+            ))}
+          </select>
+        )}
+      </dd>
+    </div>
   );
 }
 

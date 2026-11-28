@@ -70,6 +70,21 @@ export async function updateOpponentPlace(id: number, place: TriAlliancePlace | 
   }
 }
 
+/** Which of the opponent's own legions we fought (null clears it) */
+export async function updateOpponentLegion(id: number, opponentLegion: LegionResultKey | null): Promise<void> {
+  const { error } = await supabase
+    .from('event_opponent')
+    .update({ opponentLegion, updatedAt: new Date().toISOString() })
+    .eq('id', id);
+  if (error) {
+    throw new Error(
+      /opponentLegion/i.test(error.message)
+        ? "The opponent's legion needs the opponentLegion column. Run the opponent legion migration in Supabase first."
+        : `Failed to save the opponent's legion: ${error.message}`,
+    );
+  }
+}
+
 /** Tri Alliance: our color in each legion; null each when unknown or the columns don't exist yet */
 export async function getOwnColors(eventId: number): Promise<Record<LegionResultKey, TriColor | null>> {
   const { data, error } = await supabase
@@ -166,6 +181,7 @@ export async function saveDraftOpponents(eventId: number, drafts: EventOpponent[
         registeredCombatants: draft.registeredCombatants,
         registeredSubstitutes: draft.registeredSubstitutes,
         ...(draft.color ? { color: draft.color } : {}),
+        ...(draft.opponentLegion ? { opponentLegion: draft.opponentLegion } : {}),
       }),
     ),
   );

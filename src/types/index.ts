@@ -173,6 +173,8 @@ export interface EventOpponent {
   color?: TriColor | null;
   /** Tri Alliance: the opponent's final place once the event is completed */
   place?: TriAlliancePlace | null;
+  /** Which of the opponent's own legions we fought (null when not set) */
+  opponentLegion?: LegionResultKey | null;
   createdAt?: string;
   updatedAt?: string;
 }
