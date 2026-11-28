@@ -605,6 +605,12 @@ function OpponentCard({
             `[${opponent.allianceTag}]`
           )}
         </h4>
+        <OpponentLegionSelect
+          id={`opponent-${opponent.id}-legion`}
+          value={opponent.opponentLegion ?? null}
+          readOnly={readOnly}
+          onChange={onLegionChange}
+        />
         {!readOnly && (
           <button type="button" className={styles.removeButton} onClick={onRemove}>
             Remove
@@ -625,12 +631,6 @@ function OpponentCard({
             </Link>
           </dd>
         </div>
-        <OpponentLegionSelect
-          id={`opponent-${opponent.id}-legion`}
-          value={opponent.opponentLegion ?? null}
-          readOnly={readOnly}
-          onChange={onLegionChange}
-        />
         {alliance?.powerRank != null && (
           <div className={styles.metaItem}>
             <dt>Power rank</dt>
@@ -755,31 +755,31 @@ function OpponentLegionSelect({
   onChange: (value: LegionResultKey | null) => void;
 }) {
   const label = LEGIONS.find((l) => l.key === value)?.title;
+  // View only: shown only once it's set
+  if (readOnly && !label) return null;
   return (
-    <div className={styles.metaItem}>
-      <dt>
-        <label htmlFor={id}>Their legion</label>
-      </dt>
-      <dd>
-        {readOnly ? (
-          label ?? <span className={styles.muted}>Not set</span>
-        ) : (
-          <select
-            id={id}
-            value={value ?? ""}
-            onChange={(e) => onChange((e.target.value || null) as LegionResultKey | null)}
-            className={`${styles.metaInput} ${styles.metaSelect}`}
-            title="Which of the opponent's legions we fought"
-          >
-            <option value="">Not set</option>
-            {LEGIONS.map((l) => (
-              <option key={l.key} value={l.key}>
-                {l.title}
-              </option>
-            ))}
-          </select>
-        )}
-      </dd>
+    <div className={styles.legionPicker}>
+      <label htmlFor={id} className={styles.fieldLabel}>
+        Their legion
+      </label>
+      {readOnly ? (
+        <span className={styles.legionPickerValue}>{label}</span>
+      ) : (
+        <select
+          id={id}
+          value={value ?? ""}
+          onChange={(e) => onChange((e.target.value || null) as LegionResultKey | null)}
+          className={styles.legionPickerSelect}
+          title="Which of the opponent's legions we fought"
+        >
+          <option value="">Not set</option>
+          {LEGIONS.map((l) => (
+            <option key={l.key} value={l.key}>
+              {l.title}
+            </option>
+          ))}
+        </select>
+      )}
     </div>
   );
 }
