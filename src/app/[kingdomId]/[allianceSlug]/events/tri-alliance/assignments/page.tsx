@@ -315,6 +315,7 @@ export default function TriAllianceAssignmentsPage({ params, searchParams }: Pag
           eventType="tri-alliance"
           ownAllianceId={alliance.id}
           readOnly={event.status === "completed" || !canEdit}
+          isCompleted={event.status === "completed"}
           onChange={setOpponents}
         />
         {/* Only once there's someone to simulate */}

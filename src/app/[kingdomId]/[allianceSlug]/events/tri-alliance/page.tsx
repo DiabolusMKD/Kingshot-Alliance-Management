@@ -298,13 +298,15 @@ export default function TriAlliancePage({ params, searchParams }: TriAlliancePag
                   onDelete={() => handleDeleteEvent(selectedEvent.id!)}
                   isSaving={isSaving}
                   opponents={opponents}
-                  renderOpponents={(readOnly) =>
+                  renderOpponents={(readOnly, isCompleted, ownPlaces) =>
                     alliance && (
                       <EventOpponents
                         eventId={selectedEvent.id!}
                         eventType="tri-alliance"
                         ownAllianceId={alliance.id}
                         readOnly={readOnly}
+                        isCompleted={isCompleted}
+                        ownPlaces={ownPlaces}
                         onChange={setOpponents}
                       />
                     )

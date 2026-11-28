@@ -171,6 +171,8 @@ export interface EventOpponent {
   registeredSubstitutes: number;
   /** Tri Alliance: the opponent's color in the battle (decides which side fights whom) */
   color?: TriColor | null;
+  /** Tri Alliance: the opponent's final place once the event is completed */
+  place?: TriAlliancePlace | null;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -202,6 +204,14 @@ export interface PlayerAssignment {
 // Results of a completed event (editor state): legion result/MVP live on alliance_event,
 // the points on event_player
 export type LegionResultKey = "legion_1" | "legion_2";
+
+/** Final place in a Tri Alliance battle */
+export type TriAlliancePlace = "1st" | "2nd" | "3rd";
+export const TRI_ALLIANCE_PLACES: { value: TriAlliancePlace; label: string }[] = [
+  { value: "1st", label: "1st place" },
+  { value: "2nd", label: "2nd place" },
+  { value: "3rd", label: "3rd place" },
+];
 
 /** Swordland MVP awards (one player per type and legion, losers included) */
 export type SwordlandMvpType = "control" | "loot" | "gathering" | "ko";

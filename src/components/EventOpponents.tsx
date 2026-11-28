@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Alliance, EventOpponent, EventType, LegionResultKey, Player } from "@/types";
+import { Alliance, EventOpponent, EventType, LegionResultKey, Player, TRI_ALLIANCE_PLACES, TriAlliancePlace } from "@/types";
 import { AllianceCooldownError, AllianceNotFoundError } from "@/utils/allianceImport";
 import {
   OpponentLookupProgress,
@@ -18,6 +18,7 @@ import {
   removeEventOpponent,
   setOwnColor,
   updateOpponentColor,
+  updateOpponentPlace,
   updateOpponentRegistration,
 } from "@/utils/opponentService";
 import {
@@ -85,6 +86,10 @@ interface EventOpponentsProps {
   ownAllianceId: number;
   /** Locked completed event: opponents are shown, not changed */
   readOnly?: boolean;
+  /** Completed event: Tri Alliance opponents get their final place */
+  isCompleted?: boolean;
+  /** Tri Alliance: our place in each legion, which the opponents can't also get */
+  ownPlaces?: Partial<Record<LegionResultKey, string | null>>;
   /** Called with the opponents whenever they load or change */
   onChange?: (state: OpponentsState) => void;
   /** Hides the title and subtitle (when the page has its own) */
@@ -100,6 +105,8 @@ export default function EventOpponents({
   eventType,
   ownAllianceId,
   readOnly = false,
+  isCompleted = false,
+  ownPlaces,
   onChange,
   hideHeader = false,
 }: EventOpponentsProps) {
@@ -112,6 +119,7 @@ export default function EventOpponents({
   const [players, setPlayers] = useState<Map<number, Player[]>>(new Map());
   // Tri Alliance: the 3 alliances of a battle are told apart by color
   const usesColors = eventType === "tri-alliance";
+  const showPlaces = usesColors && isCompleted && !isDraft;
   const [ownColors, setOwnColors] = useState<OwnColors>(NO_COLORS);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(!isDraft);
@@ -192,6 +200,17 @@ export default function EventOpponents({
     } catch (error) {
       console.error(error);
       toast.error(error instanceof Error ? error.message : "Failed to save the color");
+    }
+  };
+
+  const handleOpponentPlace = async (opponent: EventOpponent, place: TriAlliancePlace | null) => {
+    try {
+      await updateOpponentPlace(opponent.id, place);
+      setOpponents((prev) => prev.map((o) => (o.id === opponent.id ? { ...o, place } : o)));
+      toast.success("Saved");
+    } catch (error) {
+      console.error(error);
+      toast.error(error instanceof Error ? error.message : "Failed to save the place");
     }
   };
 
@@ -288,6 +307,24 @@ export default function EventOpponents({
                           taken={takenBy(opponent.color)}
                           readOnly={readOnly}
                           onChange={(color) => handleOpponentColor(opponent, color)}
+                        />
+                      )
+                    }
+                    placePicker={
+                      showPlaces && (
+                        <PlaceSelect
+                          id={`opponent-${opponent.id}-place`}
+                          value={opponent.place ?? null}
+                          ownPlace={ownPlaces?.[legion.key] ?? null}
+                          taken={
+                            new Set(
+                              legionOpponents
+                                .filter((o) => o.id !== opponent.id && o.place)
+                                .map((o) => o.place as TriAlliancePlace),
+                            )
+                          }
+                          readOnly={readOnly}
+                          onChange={(place) => handleOpponentPlace(opponent, place)}
                         />
                       )
                     }
@@ -507,8 +544,11 @@ function OpponentCard({
   onRemove,
   onRegistrationChange,
   colorPicker,
+  placePicker,
 }: {
   colorPicker?: React.ReactNode;
+  /** Tri Alliance, completed event: the final place tile */
+  placePicker?: React.ReactNode;
   opponent: EventOpponent;
   alliance?: Alliance;
   players: Player[];
@@ -561,6 +601,7 @@ function OpponentCard({
 
       {/* Game data + the registration (editable), all as tiles in one row */}
       <dl className={styles.meta}>
+        {placePicker}
         <div className={styles.metaItem}>
           <dt>Server</dt>
           <dd>
@@ -675,6 +716,55 @@ function OpponentCard({
         <p className={styles.muted}>This alliance isn&apos;t in the app any more.</p>
       )}
     </article>
+  );
+}
+
+// ---------------- TRI ALLIANCE PLACE ----------------
+
+/** The opponent's final place (a meta tile); our place and the other opponent's place are disabled */
+function PlaceSelect({
+  id,
+  value,
+  ownPlace,
+  taken,
+  readOnly,
+  onChange,
+}: {
+  id: string;
+  value: TriAlliancePlace | null;
+  /** Our place in the legion (from the points) */
+  ownPlace: string | null;
+  taken: Set<TriAlliancePlace>;
+  readOnly: boolean;
+  onChange: (place: TriAlliancePlace | null) => void;
+}) {
+  const label = TRI_ALLIANCE_PLACES.find((p) => p.value === value)?.label;
+  return (
+    <div className={styles.metaItem}>
+      <dt>
+        <label htmlFor={id}>Final place</label>
+      </dt>
+      <dd>
+        {readOnly ? (
+          label ?? <span className={styles.muted}>Not set</span>
+        ) : (
+          <select
+            id={id}
+            value={value ?? ""}
+            onChange={(e) => onChange((e.target.value || null) as TriAlliancePlace | null)}
+            className={`${styles.metaInput} ${styles.metaSelect}`}
+          >
+            <option value="">Not set</option>
+            {TRI_ALLIANCE_PLACES.map((p) => (
+              <option key={p.value} value={p.value} disabled={p.value === ownPlace || taken.has(p.value)}>
+                {p.label}
+                {p.value === ownPlace ? " (ours)" : taken.has(p.value) ? " (taken)" : ""}
+              </option>
+            ))}
+          </select>
+        )}
+      </dd>
+    </div>
   );
 }
 

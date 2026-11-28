@@ -5,7 +5,7 @@ import { getAlliancesByKingdomId } from './allianceService';
 import { AllianceCooldownError, fetchGameAlliance, importGameAlliance } from './allianceImport';
 import { getNextGameSync } from './gameSync';
 import { DEFAULT_REGISTERED_COMBATANTS, DEFAULT_REGISTERED_SUBSTITUTES } from './constants';
-import { Alliance, EventOpponent, LegionResultKey, Player } from '@/types';
+import { Alliance, EventOpponent, LegionResultKey, Player, TriAlliancePlace } from '@/types';
 import { TriColor, isTriColor } from './triAllianceColors';
 
 /** The event_opponent table doesn't exist yet (the migration wasn't run) */
@@ -53,6 +53,21 @@ export async function updateOpponentColor(id: number, color: TriColor | null): P
     .update({ color, updatedAt: new Date().toISOString() })
     .eq('id', id);
   if (error) throw colorError(error);
+}
+
+/** Tri Alliance: the opponent's final place (null clears it) */
+export async function updateOpponentPlace(id: number, place: TriAlliancePlace | null): Promise<void> {
+  const { error } = await supabase
+    .from('event_opponent')
+    .update({ place, updatedAt: new Date().toISOString() })
+    .eq('id', id);
+  if (error) {
+    throw new Error(
+      /place/i.test(error.message)
+        ? 'Places need the place column. Run the Tri-Alliance opponent place migration in Supabase first.'
+        : `Failed to save the place: ${error.message}`,
+    );
+  }
 }
 
 /** Tri Alliance: our color in each legion; null each when unknown or the columns don't exist yet */

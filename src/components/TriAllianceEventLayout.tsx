@@ -1,7 +1,7 @@
 "use client";
 
 import { ReactNode, useMemo, useState } from "react";
-import { EventResults, EventStatus, Player, PlayerAssignment } from "@/types";
+import { EventResults, EventStatus, LegionResultKey, Player, PlayerAssignment, TRI_ALLIANCE_PLACES } from "@/types";
 import { useToast } from "./Toast";
 import EventPoints, { PointsLegion, useEventPoints } from "./EventPoints";
 import { CompletedStatus, LockToggleButton } from "./EventLock";
@@ -34,12 +34,6 @@ import {
 import { MAX_LEGION_PLAYERS, MAX_LEGION_SUBSTITUTES } from "@/utils/constants";
 import styles from "./TriAllianceEventLayout.module.css";
 
-const TRI_ALLIANCE_PLACES = [
-  { value: "1st", label: "1st place" },
-  { value: "2nd", label: "2nd place" },
-  { value: "3rd", label: "3rd place" },
-];
-
 interface TriAllianceEventLayoutProps {
   /** The alliance's players + players saved in this event who left it */
   players: Player[];
@@ -54,8 +48,15 @@ interface TriAllianceEventLayoutProps {
   isSaving?: boolean;
   /** Deletes the event (shown only while it isn't completed) */
   onDelete?: () => void;
-  /** The opponents section; read-only while a completed event is locked */
-  renderOpponents?: (readOnly: boolean) => ReactNode;
+  /**
+   * The opponents section; read-only while a completed event is locked. isCompleted: places can be
+   * entered; ownPlaces: our place in each legion (from the points, unsaved too), not allowed for the opponents
+   */
+  renderOpponents?: (
+    readOnly: boolean,
+    isCompleted: boolean,
+    ownPlaces: Record<LegionResultKey, string | null>,
+  ) => ReactNode;
   /** Opponents + colors (from the opponents section): who each side fights, in the generated string */
   opponents?: OpponentsState | null;
 }
@@ -692,7 +693,10 @@ ${formatLegion(formatLegionTitle("Legion 2", legionSchedules.legion_2), legionTe
   return (
     <div className={styles.container}>
       {/* Opponents of each legion */}
-      {renderOpponents?.(readOnly)}
+      {renderOpponents?.(readOnly, isCompleted, {
+        legion_1: pointsState.legionMeta.legion_1.status,
+        legion_2: pointsState.legionMeta.legion_2.status,
+      })}
 
       {/* Points (completed events only) */}
       {isCompleted && (
