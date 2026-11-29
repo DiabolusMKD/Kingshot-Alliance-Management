@@ -27,6 +27,7 @@ export function Attendance({
 }) {
   const players = legion.players.filter((p) => showedUp(points, p)).length;
   const substitutes = legion.substitutes.filter((p) => showedUp(points, p)).length;
+  const noShows = legion.players.length - players + (legion.substitutes.length - substitutes);
   const mvpPlayer = mvp != null ? [...legion.players, ...legion.substitutes].find((p) => String(p.id) === String(mvp)) : null;
 
   if (legion.players.length + legion.substitutes.length === 0) {
@@ -41,9 +42,18 @@ export function Attendance({
           <span className={styles.of}> / {legion.players.length}</span>
         </dd>
       </div>
-      <div className={`${styles.tile} ${legion.players.length - players > 0 ? styles.tileBad : ""}`}>
+      {/* Players and substitutes together */}
+      <div className={`${styles.tile} ${noShows > 0 ? styles.tileBad : ""}`}>
         <dt>Didn&apos;t show up</dt>
-        <dd>{legion.players.length - players}</dd>
+        <dd>
+          {noShows}
+          {legion.substitutes.length > 0 && (
+            <span className={styles.of}>
+              {" "}
+              ({legion.players.length - players} + {legion.substitutes.length - substitutes} subs)
+            </span>
+          )}
+        </dd>
       </div>
       {legion.substitutes.length > 0 && (
         <div className={styles.tile}>

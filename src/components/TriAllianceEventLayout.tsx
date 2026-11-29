@@ -701,7 +701,7 @@ ${formatLegion(formatLegionTitle("Legion 2", legionSchedules.legion_2), legionTe
       {/* Points (completed events only) */}
       {isCompleted && (
         <>
-          {readOnly && <CompletedStatus />}
+          {readOnly && <CompletedStatus className={styles.completedStatus} />}
           <EventPoints
             legions={pointsLegions}
             resultLabel="Place"

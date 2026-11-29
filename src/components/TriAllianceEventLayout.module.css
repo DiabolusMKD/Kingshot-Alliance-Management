@@ -3,6 +3,11 @@
   padding: 2rem 0;
 }
 
+/* Space from the opponents above (this container has no gap between its sections) */
+.completedStatus {
+  margin-top: 2rem;
+}
+
 .searchWrapper {
   margin-bottom: 2rem;
 }

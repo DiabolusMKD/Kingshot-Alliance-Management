@@ -11,9 +11,9 @@ const LockIcon = ({ open }: { open: boolean }) => (
 );
 
 /** "Completed" status shown above the points of a locked event */
-export function CompletedStatus() {
+export function CompletedStatus({ className }: { className?: string }) {
   return (
-    <div className={styles.statusRow}>
+    <div className={`${styles.statusRow} ${className ?? ""}`}>
       <span className={styles.statusLabel}>Status</span>
       <span className={styles.completed}>
         <LockIcon open={false} />
