@@ -24,6 +24,7 @@ import {
   triPower,
 } from "@/utils/triAllianceTeams";
 import {
+  OWN_BATTLE_COLOR,
   SIDE_TEAMS,
   TRI_COLOR_HEX,
   TRI_COLOR_LABELS,
@@ -259,7 +260,7 @@ export default function TriAllianceAssignmentsPage({ params, searchParams }: Pag
               {formatLegionTitle(title, schedules[resultKey])}
               {sides?.[key].own && (
                 <span className={styles.versus}>
-                  We are <ColorName color={sides[key].own!} />
+                  We are <ColorName own />
                 </span>
               )}
             </h2>
@@ -340,8 +341,8 @@ export default function TriAllianceAssignmentsPage({ params, searchParams }: Pag
             A guess: each opponent&apos;s strongest players by power, as many as they registered, then their
             substitutes, split into the teams the same way as ours. Their tri-alliance power isn&apos;t known, so both
             sides are compared by power; the stronger side of each team is highlighted. Once the matchmaking is done
-            and the colors are set (ours too), each side is matched with the side it fights: Blue is on Yellow&apos;s
-            right, Red on Blue&apos;s right and Yellow on Red&apos;s right.
+            and the colors are set (ours too), each side is matched with the side it fights: Purple is on Yellow&apos;s
+            right, Red on Purple&apos;s right and Yellow on Red&apos;s right.
           </p>
           {LEGIONS.map(({ key, resultKey, title }) => (
             <div key={key} className={styles.legion}>
@@ -421,10 +422,13 @@ export default function TriAllianceAssignmentsPage({ params, searchParams }: Pag
   );
 }
 
-function ColorName({ color }: { color: TriColor }) {
+/** An opponent's color, or ours (own): always Blue in the battle */
+function ColorName({ color, own = false }: { color?: TriColor; own?: boolean }) {
+  const hex = own ? OWN_BATTLE_COLOR.hex : color ? TRI_COLOR_HEX[color] : undefined;
+  const label = own ? OWN_BATTLE_COLOR.label : color ? TRI_COLOR_LABELS[color] : "";
   return (
-    <span className={styles.colorName} style={{ "--swatch": TRI_COLOR_HEX[color] } as React.CSSProperties}>
-      {TRI_COLOR_LABELS[color]}
+    <span className={styles.colorName} style={{ "--swatch": hex } as React.CSSProperties}>
+      {label}
     </span>
   );
 }

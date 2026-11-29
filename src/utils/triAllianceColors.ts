@@ -1,26 +1,34 @@
 // Tri-Alliance: the 3 alliances of a battle are told apart by color, known once the in-game
-// matchmaking is done (ours too). Fixed order: Blue is on Yellow's right, Red on Blue's right,
+// matchmaking is done (ours too). Fixed order: Purple is on Yellow's right, Red on Purple's right,
 // Yellow on Red's right. So each alliance's right side (Team 1 + 2) fights the left side (Team 3 + 4)
 // of the alliance on its right:
-//   Yellow right vs Blue left · Blue right vs Red left · Red right vs Yellow left
+//   Yellow right vs Purple left · Purple right vs Red left · Red right vs Yellow left
+// In the battle the game always shows our own alliance as Blue, whichever color we got.
 
-export const TRI_COLORS = ["yellow", "blue", "red"] as const;
+export const TRI_COLORS = ["yellow", "purple", "red"] as const;
 export type TriColor = (typeof TRI_COLORS)[number];
 
 export const TRI_COLOR_LABELS: Record<TriColor, string> = {
   yellow: "Yellow",
-  blue: "Blue",
+  purple: "Purple",
   red: "Red",
 };
 
 export const TRI_COLOR_HEX: Record<TriColor, string> = {
   yellow: "#eab308",
-  blue: "#3b82f6",
+  purple: "#a855f7",
   red: "#ef4444",
 };
 
+/** How our own alliance is shown once the matchup is done, whatever its matchmaking color */
+export const OWN_BATTLE_COLOR = { label: "Blue", hex: "#3b82f6" } as const;
+
 export const isTriColor = (value: unknown): value is TriColor =>
   typeof value === "string" && (TRI_COLORS as readonly string[]).includes(value);
+
+/** A saved color; "blue" (before Purple replaced it) reads as purple, anything else unknown as null */
+export const toTriColor = (value: unknown): TriColor | null =>
+  value === "blue" ? "purple" : isTriColor(value) ? value : null;
 
 /** The alliance whose left side our right side fights */
 export const rightOpponentColor = (color: TriColor): TriColor =>
@@ -85,6 +93,6 @@ export function legionSides(
   };
 }
 
-/** "Blue [ABC]" (or just the color) */
+/** "Purple [ABC]" (or just the color) */
 export const formatFacing = (facing: FacingAlliance) =>
   `${TRI_COLOR_LABELS[facing.color]}${facing.tag ? ` [${facing.tag}]` : ""}`;

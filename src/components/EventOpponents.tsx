@@ -23,6 +23,7 @@ import {
   updateOpponentRegistration,
 } from "@/utils/opponentService";
 import {
+  OWN_BATTLE_COLOR,
   TRI_COLORS,
   TRI_COLOR_HEX,
   TRI_COLOR_LABELS,
@@ -835,7 +836,7 @@ function PlaceSelect({
 
 // ---------------- TRI ALLIANCE COLORS ----------------
 
-/** Yellow / Blue / Red swatches; the chosen one again clears it. Colors taken in the legion are disabled. */
+/** Yellow / Purple / Red swatches; the chosen one again clears it. Colors taken in the legion are disabled. */
 function ColorRow({
   label,
   value,
@@ -910,7 +911,11 @@ function Facing({
   };
   return (
     <p className={styles.facing}>
-      Our right side (Team 1 + 2) fights {sideLabel(rightOpponentColor(own))}&apos;s left · our left side (Team 3 + 4)
+      In the battle we&apos;re shown as{" "}
+      <span className={styles.colorName} style={{ "--swatch": OWN_BATTLE_COLOR.hex } as React.CSSProperties}>
+        {OWN_BATTLE_COLOR.label}
+      </span>
+      . Our right side (Team 1 + 2) fights {sideLabel(rightOpponentColor(own))}&apos;s left · our left side (Team 3 + 4)
       fights {sideLabel(leftOpponentColor(own))}&apos;s right.
     </p>
   );

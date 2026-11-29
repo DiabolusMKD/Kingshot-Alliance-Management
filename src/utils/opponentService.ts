@@ -6,7 +6,7 @@ import { AllianceCooldownError, fetchGameAlliance, importGameAlliance } from './
 import { getNextGameSync } from './gameSync';
 import { DEFAULT_REGISTERED_COMBATANTS, DEFAULT_REGISTERED_SUBSTITUTES } from './constants';
 import { Alliance, EventOpponent, LegionResultKey, Player, TriAlliancePlace } from '@/types';
-import { TriColor, isTriColor } from './triAllianceColors';
+import { TriColor, toTriColor } from './triAllianceColors';
 
 /** The event_opponent table doesn't exist yet (the migration wasn't run) */
 export const isMissingOpponentTable = (error: unknown) =>
@@ -19,7 +19,7 @@ export async function getEventOpponents(eventId: number): Promise<EventOpponent[
     .eq('alliance_event_id', eventId)
     .order('id', { ascending: true });
   if (error) throw new Error(`Failed to load the opponents (event_opponent): ${error.message}`);
-  return (data ?? []) as EventOpponent[];
+  return ((data ?? []) as EventOpponent[]).map((o) => ({ ...o, color: toTriColor(o.color) }));
 }
 
 export async function addEventOpponent(
@@ -95,8 +95,8 @@ export async function getOwnColors(eventId: number): Promise<Record<LegionResult
   if (error) console.warn('Event colors not available:', error.message);
   const row = (data ?? {}) as { legion1Color?: unknown; legion2Color?: unknown };
   return {
-    legion_1: isTriColor(row.legion1Color) ? row.legion1Color : null,
-    legion_2: isTriColor(row.legion2Color) ? row.legion2Color : null,
+    legion_1: toTriColor(row.legion1Color),
+    legion_2: toTriColor(row.legion2Color),
   };
 }
 

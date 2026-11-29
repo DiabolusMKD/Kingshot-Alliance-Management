@@ -12,7 +12,7 @@ import ViewAssignmentsButton from "./ViewAssignmentsButton";
 import GeneratedOutput from "./GeneratedOutput";
 import { AssignmentCard, AssignmentCards } from "./BuildingPreview";
 import type { OpponentsState } from "./EventOpponents";
-import { TRI_COLOR_LABELS, formatFacing, legionSides } from "@/utils/triAllianceColors";
+import { OWN_BATTLE_COLOR, formatFacing, legionSides } from "@/utils/triAllianceColors";
 import { LegionSchedules, formatLegionTitle, getLegionSchedules } from "@/utils/legionSchedule";
 import { EventSaveInput } from "@/utils/eventData";
 import { formatCompactPower, formatPower } from "@/utils/formatNumbers";
@@ -424,7 +424,7 @@ export default function TriAllianceEventLayout({
     const formatPlayers = (players: Player[]) =>
       [...players].sort(byTriPower).map((p) => p.name).join(", ") || "None";
 
-    // Colors (once the matchmaking is done): our color, and who each side fights
+    // Colors (once the matchmaking is done): who each side fights; we're always Blue in the battle
     const sidesOf = (legion: "legion_1" | "legion_2") =>
       opponents
         ? legionSides(
@@ -434,7 +434,7 @@ export default function TriAllianceEventLayout({
         : null;
 
     const formatLegion = (title: string, teams: Team[], substitutes: Player[], sides: ReturnType<typeof sidesOf>) =>
-      `${title}${sides?.own ? ` - We are ${TRI_COLOR_LABELS[sides.own]}` : ""}:
+      `${title}${sides?.own ? ` - We are ${OWN_BATTLE_COLOR.label}` : ""}:
 ${teams
   .map(
     (team, index) => {
