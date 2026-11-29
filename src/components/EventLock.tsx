@@ -29,7 +29,7 @@ export function LockToggleButton({ isLocked, onToggle }: { isLocked: boolean; on
     <div className={styles.lockRow}>
       <button type="button" className={styles.lockButton} onClick={onToggle}>
         <LockIcon open={isLocked} />
-        {isLocked ? "Unlock" : "Lock"}
+        {isLocked ? "Unlock and edit" : "Lock"}
       </button>
     </div>
   );

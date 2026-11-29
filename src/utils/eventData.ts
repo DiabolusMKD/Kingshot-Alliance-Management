@@ -7,6 +7,7 @@ import { PowerMode } from './powerMode';
 import { SWORDLAND_MVP_TYPES, getEventMvps, getMvpColumn } from './swordlandMvps';
 import { getPowersAtOrNone, hasEventStarted, PowerSnapshot } from './powerHistory';
 import { getReliability } from './reliability';
+import { hasStats, toLegionStats } from './eventStats';
 import {
   AllianceEvent,
   EventPlayer,
@@ -74,17 +75,23 @@ export function toEditorData(event: AllianceEvent, rows: EventPlayer[]): EventEd
     legion_1: {
       status: event.legion1Result ?? null,
       mvp: mvpId(event.legion1Mvp),
+      ...(isSwordland ? {} : { stats: toLegionStats(event.legion1Stats) ?? {} }),
       ...(isSwordland ? { mvps: getEventMvps(event, 'legion_1') } : {}),
     },
     legion_2: {
       status: event.legion2Result ?? null,
       mvp: mvpId(event.legion2Mvp),
+      ...(isSwordland ? {} : { stats: toLegionStats(event.legion2Stats) ?? {} }),
       ...(isSwordland ? { mvps: getEventMvps(event, 'legion_2') } : {}),
     },
   };
   const hasResults =
     LEGION_KEYS.some(
-      (key) => meta[key].status || meta[key].mvp || Object.keys(meta[key].mvps ?? {}).length > 0,
+      (key) =>
+        meta[key].status ||
+        meta[key].mvp ||
+        Object.keys(meta[key].mvps ?? {}).length > 0 ||
+        hasStats(meta[key].stats),
     ) || rows.some((row) => row.score !== null);
 
   const results = hasResults
@@ -198,6 +205,17 @@ export async function saveEventData(event: AllianceEvent, input: EventSaveInput)
           legion2Result: input.results.legion_2.status,
           legion1Mvp: input.results.legion_1.mvp,
           legion2Mvp: input.results.legion_2.mvp,
+          // Tri Alliance player stats: only written once any were entered (or to clear saved ones),
+          // so events still save before the stats migration
+          ...(event.eventId === TRI_ALLIANCE_EVENT_ID &&
+          (LEGION_KEYS.some((key) => hasStats(input.results![key].stats)) ||
+          hasStats(toLegionStats(event.legion1Stats)) ||
+          hasStats(toLegionStats(event.legion2Stats)))
+            ? {
+                legion1Stats: hasStats(input.results.legion_1.stats) ? input.results.legion_1.stats : null,
+                legion2Stats: hasStats(input.results.legion_2.stats) ? input.results.legion_2.stats : null,
+              }
+            : {}),
           // Swordland: Control / Loot / Gathering / KO MVP of each legion
           ...(event.eventId !== TRI_ALLIANCE_EVENT_ID
             ? Object.fromEntries(
@@ -218,7 +236,13 @@ export async function saveEventData(event: AllianceEvent, input: EventSaveInput)
     .eq('id', eventId)
     .select()
     .single();
-  if (eventError) throw new Error(`Failed to save event: ${eventError.message}`);
+  if (eventError) {
+    throw new Error(
+      /Stats/.test(eventError.message)
+        ? 'Player stats need the legion1Stats / legion2Stats columns. Run the event stats migration in Supabase first.'
+        : `Failed to save event: ${eventError.message}`,
+    );
+  }
 
   // 2. Its players
   const existing = await supabase.from('event_player').select('playerId').eq('alliance_event_id', eventId);

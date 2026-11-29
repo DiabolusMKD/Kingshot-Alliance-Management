@@ -706,6 +706,7 @@ ${formatLegion(formatLegionTitle("Legion 2", legionSchedules.legion_2), legionTe
             legions={pointsLegions}
             resultLabel="Place"
             resultOptions={TRI_ALLIANCE_PLACES}
+            showStats
             state={pointsState}
             readOnly={readOnly}
             schedules={legionSchedules}

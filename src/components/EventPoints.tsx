@@ -4,6 +4,8 @@ import { useState } from "react";
 import { EventResults, LegionResultKey, Player, PlayerAssignment, SwordlandMvpType, SwordlandMvps } from "@/types";
 import { getResultsPoints } from "@/utils/eventResults";
 import { LegionSchedules } from "@/utils/legionSchedule";
+import { EventStatInput, EventStatKey, LegionStatsInput, buildLegionStats, toStatsInput } from "@/utils/eventStats";
+import EventStats, { Attendance } from "./EventStats";
 import ResultLabel from "./ResultLabel";
 import PointsChart from "./PointsChart";
 import styles from "./EventPoints.module.css";
@@ -30,6 +32,8 @@ interface LegionMeta {
   mvp: string | null;
   /** Swordland: one player per MVP type */
   mvps: SwordlandMvps;
+  /** Player stats of the battle (inputs) */
+  stats: LegionStatsInput;
 }
 
 /** Points saved by older versions inside the assignments (before results moved to notes) */
@@ -64,11 +68,13 @@ export function useEventPoints(
       status: initialResults?.legion_1.status ?? null,
       mvp: initialResults?.legion_1.mvp ?? null,
       mvps: initialResults?.legion_1.mvps ?? {},
+      stats: toStatsInput(initialResults?.legion_1.stats),
     },
     legion_2: {
       status: initialResults?.legion_2.status ?? null,
       mvp: initialResults?.legion_2.mvp ?? null,
       mvps: initialResults?.legion_2.mvps ?? {},
+      stats: toStatsInput(initialResults?.legion_2.stats),
     },
   }));
 
@@ -91,6 +97,12 @@ export function useEventPoints(
       return { ...prev, [key]: { ...prev[key], mvps } };
     });
 
+  const setStat = (key: LegionResultKey, stat: EventStatKey, changes: Partial<EventStatInput>) =>
+    setLegionMeta((prev) => ({
+      ...prev,
+      [key]: { ...prev[key], stats: { ...prev[key].stats, [stat]: { ...prev[key].stats[stat], ...changes } } },
+    }));
+
   const buildResults = (legions: PointsLegion[]): EventResults => {
     const results = {} as EventResults;
 
@@ -98,7 +110,7 @@ export function useEventPoints(
       const members = [...legion.players, ...legion.substitutes];
       // Ids compared as strings (bigint ids arrive as numbers)
       const memberIds = new Set(members.map((p) => String(p.id)));
-      const { status, mvp, mvps } = legionMeta[legion.key];
+      const { status, mvp, mvps, stats } = legionMeta[legion.key];
       // MVPs moved out of this legion are dropped
       const legionMvps = Object.fromEntries(
         Object.entries(mvps).filter(([, id]) => id != null && memberIds.has(String(id))),
@@ -109,6 +121,7 @@ export function useEventPoints(
         // Drop the MVP if they were moved out of this legion
         mvp: mvp != null && memberIds.has(String(mvp)) ? String(mvp) : null,
         mvps: legionMvps,
+        stats: buildLegionStats(stats, memberIds),
         players_points: members
           .filter((p) => points[p.id]?.trim())
           .map((p) => ({ [p.id]: Number(points[p.id]) })),
@@ -118,7 +131,7 @@ export function useEventPoints(
     return results;
   };
 
-  return { points, legionMeta, setPoint, setStatus, setMvp, setTypedMvp, buildResults };
+  return { points, legionMeta, setPoint, setStatus, setMvp, setTypedMvp, setStat, buildResults };
 }
 
 export type EventPointsState = ReturnType<typeof useEventPoints>;
@@ -134,6 +147,8 @@ interface EventPointsProps {
   readOnly?: boolean;
   /** Legion start times, shown before the result */
   schedules?: LegionSchedules;
+  /** Tri Alliance: player stats of each legion's battle (totals + MVPs) */
+  showStats?: boolean;
 }
 
 /** Swordland: one dropdown per MVP type, listing the legion's players and substitutes */
@@ -263,6 +278,7 @@ export default function EventPoints({
   mvpTypes,
   readOnly = false,
   schedules,
+  showStats = false,
 }: EventPointsProps) {
   // Players with their MVP labels per legion (chart)
   const mvpLabels = (key: LegionResultKey): Record<string, string[]> => {
@@ -326,6 +342,23 @@ export default function EventPoints({
                   </div>
                 </div>
                 {mvpTypes && <MvpPicker legion={legion} mvpTypes={mvpTypes} state={state} readOnly={readOnly} />}
+                {/* Locked: who showed up instead of every player's points */}
+                {readOnly && (
+                  <Attendance
+                    legion={legion}
+                    points={state.points}
+                    mvp={mvpTypes ? null : state.legionMeta[legion.key].mvp}
+                  />
+                )}
+                {showStats && (
+                  <EventStats
+                    legion={legion}
+                    stats={state.legionMeta[legion.key].stats}
+                    onChange={(stat, changes) => state.setStat(legion.key, stat, changes)}
+                    readOnly={readOnly}
+                  />
+                )}
+                {!readOnly && (
                 <PointsList
                   title={`Players (${legion.players.length})`}
                   legionKey={legion.key}
@@ -334,7 +367,8 @@ export default function EventPoints({
                   showMvpSelect={!mvpTypes}
                   readOnly={readOnly}
                 />
-                {legion.substitutes.length > 0 && (
+                )}
+                {!readOnly && legion.substitutes.length > 0 && (
                   <PointsList
                     title={`Substitutes (${legion.substitutes.length})`}
                     legionKey={legion.key}

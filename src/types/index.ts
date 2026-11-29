@@ -1,5 +1,6 @@
 import type { JailTrial } from "@/utils/jailTrials";
 import type { TriColor } from "@/utils/triAllianceColors";
+import type { LegionStats } from "@/utils/eventStats";
 
 export interface Kingdom {
   id: number;
@@ -118,6 +119,9 @@ export interface AllianceEvent {
   legion2LootMvp?: string | null;
   legion2GatheringMvp?: string | null;
   legion2KoMvp?: string | null;
+  /** Player stats of each legion's battle (totals + MVPs), see eventStats */
+  legion1Stats?: LegionStats | null;
+  legion2Stats?: LegionStats | null;
   /** SSL: the season (swordland_season.id) this event belongs to */
   seasonId?: number | null;
   /** Embedded count of event_player rows (when selected) */
@@ -224,6 +228,8 @@ export interface LegionResult {
   mvp: string | null; // player id (Tri Alliance; older Swordland events)
   /** Swordland: player id per MVP type */
   mvps?: SwordlandMvps;
+  /** Player stats of the battle (totals + MVPs) */
+  stats?: LegionStats;
   players_points: Record<string, number>[]; // [{ [playerId]: points }]
 }
 
