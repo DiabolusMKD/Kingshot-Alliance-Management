@@ -113,3 +113,36 @@ export function getMightpulseAlliance(kingdomId: number, tag: string, wait = 30)
     { wait },
   );
 }
+
+/** One alliance of a kingdom's alliance leaderboard */
+export interface MightpulseRankedAlliance {
+  rank: number;
+  aid: number;
+  /** Tag, case-sensitive */
+  abbr: string;
+  name: string;
+  /** Alliance power */
+  score: number;
+  kid: number;
+  leader_name?: string;
+  member_count?: number;
+  flag_url?: string;
+}
+
+interface MightpulseRanksResponse {
+  ok: true;
+  kid: number;
+  board?: { key: string; captured_at?: number; rows: MightpulseRankedAlliance[] };
+}
+
+/**
+ * The kingdom's alliances by power (MightPulse has no full list: its leaderboard, at most 100).
+ * One request, no roster: cheap compared to an alliance pull.
+ */
+export async function getMightpulseKingdomAlliances(kingdomId: number, limit = 100) {
+  const body = await mightpulseGet<MightpulseRanksResponse>(
+    `/kingdoms/${encodeURIComponent(String(kingdomId))}/ranks`,
+    { board: 'alliance_power', limit },
+  );
+  return { alliances: body.board?.rows ?? [], capturedAt: body.board?.captured_at ?? null };
+}

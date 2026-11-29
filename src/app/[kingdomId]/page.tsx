@@ -6,6 +6,7 @@ import Navigation from '@/components/Navigation';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import Dialog from '@/components/Dialog';
 import AddAllianceForm from '@/components/AddAllianceForm';
+import KingdomAlliancePicker from '@/components/KingdomAlliancePicker';
 import AllianceTable from '@/components/AllianceTable';
 import AllianceCards from '@/components/AllianceCards';
 import PlayersTable from '@/components/PlayersTable';
@@ -71,6 +72,9 @@ export default function KingdomPage({ params }: KingdomPageProps) {
   const [isLoadingMorePlayers, setIsLoadingMorePlayers] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  // Kingdom Alliances: the game's list of the kingdom's alliances, to pick which to add
+  const [isPickerOpen, setIsPickerOpen] = useState(false);
+  const [isPickerBusy, setIsPickerBusy] = useState(false);
   const [viewMode, setViewMode] = useState<'table' | 'card'>('table');
 
   /** `silent` refreshes in place, without swapping the page for the loading text */
@@ -272,6 +276,15 @@ export default function KingdomPage({ params }: KingdomPageProps) {
                   </div>
                 )}
                 {canEdit && (
+                  <button
+                    className={styles.secondaryButton}
+                    onClick={() => setIsPickerOpen(true)}
+                    title="List the kingdom's alliances in the game and pick which to add"
+                  >
+                    Kingdom Alliances
+                  </button>
+                )}
+                {canEdit && (
                   <button className={styles.createButton} onClick={openCreateDialog}>
                     + Add Alliance
                   </button>
@@ -409,6 +422,24 @@ export default function KingdomPage({ params }: KingdomPageProps) {
             alliances={alliances}
             onSubmit={handleAddPlayer}
             onCancel={closeAddPlayerDialog}
+          />
+        )}
+      </Dialog>
+
+      <Dialog
+        isOpen={isPickerOpen}
+        title={`Kingdom ${kingdomIdNumber} Alliances`}
+        onClose={() => setIsPickerOpen(false)}
+        closeDisabled={isPickerBusy}
+        size="large"
+      >
+        {isPickerOpen && (
+          <KingdomAlliancePicker
+            kingdomId={kingdomIdNumber}
+            alliances={alliances}
+            onBusyChange={setIsPickerBusy}
+            onAdded={() => loadAlliances({ silent: true })}
+            onClose={() => setIsPickerOpen(false)}
           />
         )}
       </Dialog>

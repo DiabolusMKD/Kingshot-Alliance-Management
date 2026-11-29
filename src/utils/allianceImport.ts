@@ -198,3 +198,82 @@ export async function importGameAlliance(
 
   return result;
 }
+
+// ---------------- KINGDOM ALLIANCES (PICKER) ----------------
+
+/** An alliance of the kingdom in the game (top 100 by power), from /api/kingdoms/[kingdomId]/alliances */
+export interface KingdomGameAlliance {
+  rank: number;
+  /** Game's alliance id */
+  aid: number;
+  /** Case-sensitive */
+  tag: string;
+  name: string;
+  power: number;
+  memberCount: number | null;
+  leaderName: string | null;
+}
+
+export async function fetchKingdomGameAlliances(kingdomId: number): Promise<KingdomGameAlliance[]> {
+  const response = await fetch(`/api/kingdoms/${kingdomId}/alliances`, { cache: 'no-store' });
+  let body: { ok?: boolean; message?: string; error?: string; alliances?: KingdomGameAlliance[] };
+  try {
+    body = await response.json();
+  } catch {
+    throw new Error(`Unexpected response from the server (HTTP ${response.status})`);
+  }
+  if (!response.ok || body.ok === false || !body.alliances) {
+    throw new Error(body.message ?? body.error ?? `HTTP ${response.status}`);
+  }
+  return body.alliances;
+}
+
+/** The app's alliance for a game alliance: by the game's id first, then by tag (case-sensitive) */
+export const findAppAlliance = (alliances: Alliance[], game: Pick<KingdomGameAlliance, 'aid' | 'tag'>) =>
+  alliances.find((a) => a.gameAllianceId != null && Number(a.gameAllianceId) === game.aid) ??
+  alliances.find((a) => a.nameTag === game.tag);
+
+/**
+ * Adds the picked alliances to the kingdom, without players (they're pulled one alliance at a
+ * time with Update Alliance: MightPulse limits roster pulls). Alliances already in the app get
+ * their game id and power rank. Returns the added ones and the ones that failed.
+ */
+export async function addKingdomGameAlliances(
+  kingdomId: number,
+  picked: KingdomGameAlliance[],
+): Promise<{ added: Alliance[]; failed: { tag: string; error: string }[] }> {
+  const existing = await getAlliancesByKingdomId(kingdomId);
+  const added: Alliance[] = [];
+  const failed: { tag: string; error: string }[] = [];
+
+  for (const game of picked) {
+    try {
+      const current = findAppAlliance(existing, game);
+      if (current) {
+        await updateAlliance(current.id, {
+          name: current.name,
+          nameTag: current.nameTag,
+          kingdomId,
+          description: current.description ?? null,
+          allianceImageUrl: current.allianceImageUrl ?? null,
+          gameAllianceId: game.aid,
+          powerRank: game.rank,
+        });
+        continue;
+      }
+      // gameSyncedAt stays empty: the players can be pulled right away
+      const alliance = await createAlliance({
+        name: game.name || game.tag,
+        nameTag: game.tag,
+        kingdomId,
+        gameAllianceId: game.aid,
+        powerRank: game.rank,
+      });
+      added.push(alliance);
+      existing.push(alliance);
+    } catch (err) {
+      failed.push({ tag: game.tag, error: err instanceof Error ? err.message : 'Failed' });
+    }
+  }
+  return { added, failed };
+}

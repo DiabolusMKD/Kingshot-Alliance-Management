@@ -83,6 +83,22 @@
   white-space: nowrap;
 }
 
+.secondaryButton {
+  padding: 12px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 6px;
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.secondaryButton:hover {
+  border-color: var(--accent-color);
+}
+
 .createButton:hover {
   background-color: var(--accent-hover);
   transform: translateY(-2px);
