@@ -160,23 +160,19 @@ export default function KingdomKvk({ kingdomId }: { kingdomId: number }) {
         </div>
       </dl>
 
+      {/* Totals over every season with a known result */}
+      {data && record && (
+        <dl className={`${styles.stats} ${styles.recordStats}`}>
+          <RecordTile label="Preparation wins" won={record.prep.won} lost={record.prep.lost} />
+          <RecordTile label="Battle wins" won={record.battle.won} lost={record.battle.lost} />
+        </dl>
+      )}
+
       {/* History */}
       <div className={styles.historyHeader}>
         <h3 className={styles.subtitle}>
           KvK history{data && <span className={styles.count}> ({matches.length})</span>}
         </h3>
-        {record && matches.length > 0 && (
-          <p className={styles.record}>
-            Preparation{' '}
-            <strong>
-              {record.prep.won}W – {record.prep.lost}L
-            </strong>{' '}
-            · Battle{' '}
-            <strong>
-              {record.battle.won}W – {record.battle.lost}L
-            </strong>
-          </p>
-        )}
       </div>
 
       {!data ? (
@@ -259,6 +255,33 @@ function NextKvkTile({
         {phase === 'battle'
           ? `Today, ${formatDate(battle, true)}`
           : `Battle in ${formatLeft(left)} (${formatDate(battle, true)})`}
+      </dd>
+    </div>
+  );
+}
+
+/** Wins of a phase over all seasons, with the win rate (a bar fills to it) */
+function RecordTile({ label, won, lost }: { label: string; won: number; lost: number }) {
+  const played = won + lost;
+  const rate = played > 0 ? Math.round((won / played) * 100) : null;
+  return (
+    <div className={styles.stat}>
+      <dt>{label}</dt>
+      <dd className={styles.statValue}>
+        {won}
+        <span className={styles.statUnit}> / {played}</span>
+      </dd>
+      <dd className={styles.rateRow}>
+        <span className={styles.rateBar} aria-hidden="true">
+          <span
+            className={`${styles.rateFill} ${rate != null && rate >= 50 ? styles.rateGood : styles.rateBad}`}
+            style={{ width: `${rate ?? 0}%` }}
+          />
+        </span>
+        <span className={styles.rateValue}>{rate != null ? `${rate}% win rate` : 'No results yet'}</span>
+      </dd>
+      <dd className={styles.statSub}>
+        {played > 0 ? `${plural(won, 'win')} · ${lost} ${lost === 1 ? 'loss' : 'losses'}` : '—'}
       </dd>
     </div>
   );

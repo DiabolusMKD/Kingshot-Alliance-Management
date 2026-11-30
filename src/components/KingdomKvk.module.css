@@ -133,6 +133,54 @@
   color: #f59e0b;
 }
 
+/* Preparation / battle wins: two wider tiles */
+.recordStats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 480px) {
+  .recordStats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.rateRow {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.2rem;
+}
+
+.rateBar {
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  background-color: var(--bg-primary);
+  border-radius: 999px;
+}
+
+.rateFill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.rateGood {
+  background-color: #4ade80;
+}
+
+.rateBad {
+  background-color: #f87171;
+}
+
+.rateValue {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
 /* ===== History ===== */
 .historyHeader {
   display: flex;
@@ -152,17 +200,6 @@
 .count {
   color: var(--text-secondary);
   font-weight: 500;
-}
-
-.record {
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--text-secondary);
-}
-
-.record strong {
-  color: var(--text-primary);
-  font-variant-numeric: tabular-nums;
 }
 
 .cards {
