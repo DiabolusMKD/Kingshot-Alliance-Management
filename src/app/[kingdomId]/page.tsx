@@ -7,6 +7,7 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 import Dialog from '@/components/Dialog';
 import AddAllianceForm from '@/components/AddAllianceForm';
 import KingdomAlliancePicker from '@/components/KingdomAlliancePicker';
+import KingdomKvk from '@/components/KingdomKvk';
 import AllianceTable from '@/components/AllianceTable';
 import AllianceCards from '@/components/AllianceCards';
 import PlayersTable from '@/components/PlayersTable';
@@ -246,6 +247,9 @@ export default function KingdomPage({ params }: KingdomPageProps) {
           </div>
 
           <KingdomRulers kingdomId={kingdomIdNumber} />
+
+          {/* key: a new kingdom starts fresh (history paging, loading state) */}
+          <KingdomKvk key={kingdomIdNumber} kingdomId={kingdomIdNumber} />
 
           <section>
             <div className={styles.sectionHeader}>
