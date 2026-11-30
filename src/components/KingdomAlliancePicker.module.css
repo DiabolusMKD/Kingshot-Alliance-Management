@@ -135,10 +135,26 @@
   color: var(--text-secondary);
 }
 
+/* Result: fills the dialog, the list scrolls and the buttons stay at the very bottom */
+.resultView {
+  flex: 1;
+  min-height: 0;
+}
+
+.bottomActions {
+  margin-top: auto;
+  flex-shrink: 0;
+}
+
+.resultView > :not(.addedList):not(.bottomActions) {
+  flex-shrink: 0;
+}
+
 .addedList {
+  flex: 1 1 auto;
+  min-height: 80px;
   margin: 0;
   padding-left: 1.25rem;
-  max-height: 200px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;

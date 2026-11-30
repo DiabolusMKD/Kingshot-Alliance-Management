@@ -1,6 +1,6 @@
 'use client';
 
-import { use, useEffect, useState } from 'react';
+import { use, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import Navigation from '@/components/Navigation';
@@ -15,6 +15,7 @@ import { usePlayersUpdater } from '@/components/usePlayersUpdater';
 import PlayerCard from '@/components/PlayerCard';
 import { getPlayerHref } from '@/utils/playerLinks';
 import { Alliance, Player } from '@/types';
+import type { AllianceImportResult } from '@/utils/allianceImport';
 import { getAlliancesByKingdomId, updateAlliance } from '@/utils/allianceService';
 import { createPlayer, getPlayers, updatePlayer } from '@/utils/playerService';
 import { findAllianceBySlug } from '@/utils/allianceSlug';
@@ -119,13 +120,32 @@ export default function AlliancePage({ params }: AlliancePageProps) {
 
   const closeAddPlayerDialog = () => setIsAddPlayerDialogOpen(false);
 
+  // Update Players right after an Update Alliance that added players (once the new list is rendered)
+  const updatePlayersNext = useRef(false);
+  useEffect(() => {
+    if (!updatePlayersNext.current || isUpdating || players.length === 0) return;
+    updatePlayersNext.current = false;
+    startUpdate(players);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [players]);
+
   // The alliance (rank, leader, last update) and its players were refreshed from the game
-  const handleGameSynced = async () => {
+  const handleGameSynced = async (result: AllianceImportResult) => {
     if (!alliance) return;
     const alliances = await getAlliancesByKingdomId(kingdomIdNumber);
     setKingdomAlliances(alliances);
     const refreshed = alliances.find((a) => a.id === alliance.id);
     if (refreshed) setAlliance(refreshed);
+    // New players: their photos and levels come from Update Players, which starts right away
+    if (result.added > 0) {
+      updatePlayersNext.current = true;
+      setIsGameSyncOpen(false);
+      toast.success(
+        `${result.added} player${result.added === 1 ? '' : 's'} added · ${result.updated} updated` +
+          (result.removed.length > 0 ? ` · ${result.removed.length} removed` : '') +
+          '. Updating players...',
+      );
+    }
     setPlayers(await loadPlayers(alliance.id));
   };
 

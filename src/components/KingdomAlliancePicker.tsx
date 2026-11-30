@@ -104,7 +104,7 @@ export default function KingdomAlliancePicker({
 
   if (result) {
     return (
-      <div className={formStyles.form}>
+      <div className={`${formStyles.form} ${styles.resultView}`}>
         {result.added.length > 0 && (
           <div className={addStyles.success} role="status">
             <strong>
@@ -138,7 +138,7 @@ export default function KingdomAlliancePicker({
             ))}
           </div>
         )}
-        <div className={formStyles.actions}>
+        <div className={`${formStyles.actions} ${styles.bottomActions}`}>
           <button type="button" className={formStyles.cancelButton} onClick={() => setResult(null)}>
             Back to the list
           </button>
