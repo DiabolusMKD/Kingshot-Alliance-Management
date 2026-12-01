@@ -9,7 +9,6 @@ import AddAllianceForm from '@/components/AddAllianceForm';
 import KingdomAlliancePicker from '@/components/KingdomAlliancePicker';
 import KingdomKvk from '@/components/KingdomKvk';
 import AllianceTable from '@/components/AllianceTable';
-import AllianceCards from '@/components/AllianceCards';
 import PlayersTable from '@/components/PlayersTable';
 import PlayerForm, { PlayerFormSubmitMeta } from '@/components/PlayerForm';
 import { useToast } from '@/components/Toast';
@@ -36,6 +35,8 @@ interface KingdomPageProps {
 }
 
 const KINGDOM_PLAYERS_PAGE_SIZE = 100;
+// The kingdom page shows the strongest alliances; the rest are on /[kingdomId]/alliances
+const TOP_ALLIANCES_COUNT = 10;
 // Supabase returns at most 1000 rows per request
 const MAX_ROWS_PER_REQUEST = 1000;
 
@@ -76,7 +77,6 @@ export default function KingdomPage({ params }: KingdomPageProps) {
   // Kingdom Alliances: the game's list of the kingdom's alliances, to pick which to add
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [isPickerBusy, setIsPickerBusy] = useState(false);
-  const [viewMode, setViewMode] = useState<'table' | 'card'>('table');
 
   /** `silent` refreshes in place, without swapping the page for the loading text */
   const loadAlliances = async ({ silent = false } = {}) => {
@@ -258,27 +258,11 @@ export default function KingdomPage({ params }: KingdomPageProps) {
                   Alliances{' '}
                   {!isLoading && <span className={styles.sectionCount}>({alliances.length})</span>}
                 </h2>
-                <p className={styles.sectionHint}>Ranked by total power of their players.</p>
+                <p className={styles.sectionHint}>
+                  {alliances.length > TOP_ALLIANCES_COUNT ? `Top ${TOP_ALLIANCES_COUNT}, r` : 'R'}anked by total power of their players.
+                </p>
               </div>
               <div className={styles.headerActions}>
-                {alliances.length > 0 && (
-                  <div className={styles.viewSwitcher}>
-                    <button
-                      className={`${styles.viewButton} ${viewMode === 'table' ? styles.active : ''}`}
-                      onClick={() => setViewMode('table')}
-                      title="Table view"
-                    >
-                      ⊞ Table
-                    </button>
-                    <button
-                      className={`${styles.viewButton} ${viewMode === 'card' ? styles.active : ''}`}
-                      onClick={() => setViewMode('card')}
-                      title="Card view"
-                    >
-                      ≣ Card
-                    </button>
-                  </div>
-                )}
                 {canEdit && (
                   <button
                     className={styles.secondaryButton}
@@ -300,10 +284,19 @@ export default function KingdomPage({ params }: KingdomPageProps) {
               <p>Loading alliances...</p>
             ) : alliances.length === 0 ? (
               <span className={styles.noAlliances}>No alliances</span>
-            ) : viewMode === 'table' ? (
-              <AllianceTable alliances={sortedAlliances} kingdomId={kingdomIdNumber} getStats={getStats} />
             ) : (
-              <AllianceCards alliances={sortedAlliances} kingdomId={kingdomIdNumber} />
+              <>
+                <AllianceTable
+                  alliances={sortedAlliances.slice(0, TOP_ALLIANCES_COUNT)}
+                  kingdomId={kingdomIdNumber}
+                  getStats={getStats}
+                />
+                {alliances.length > TOP_ALLIANCES_COUNT && (
+                  <Link href={`/${kingdomId}/alliances`} className={styles.viewMoreButton}>
+                    View all alliances ({alliances.length})
+                  </Link>
+                )}
+              </>
             )}
           </section>
 
@@ -394,6 +387,7 @@ export default function KingdomPage({ params }: KingdomPageProps) {
                 alliances={alliances}
                 onEdit={setEditingPlayer}
                 showAllianceColumn={false}
+                showRankColumn={false}
                 showPlayerCount={false}
                 emptyMessage="Every registered player in this kingdom is in an alliance."
               />

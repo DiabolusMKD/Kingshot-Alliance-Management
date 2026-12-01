@@ -20,13 +20,15 @@ const SEGMENT_LABELS: Record<string, { label: string; hasPage?: boolean }> = {
   events: { label: 'Events' },
   swordland: { label: 'Swordland' },
   'tri-alliance': { label: 'Tri Alliance' },
+  alliances: { label: 'Alliances' },
   'gift-codes': { label: 'Gift Codes' },
   jail: { label: 'Jail' },
   assignments: { label: 'Assignments' },
   'no-alliance': { label: 'Without Alliance', hasPage: false },
 };
 
-const isAllianceSlug = (segment: string) => segment.startsWith('alliance');
+// "alliances" (the all-alliances page) also starts with "alliance"
+const isAllianceSlug = (segment: string) => segment.startsWith('alliance') && !(segment in SEGMENT_LABELS);
 
 // Whether the user has moved between pages inside the app in this tab (module state survives client navigations),
 // so "Back" can use the browser history without leaving the site
