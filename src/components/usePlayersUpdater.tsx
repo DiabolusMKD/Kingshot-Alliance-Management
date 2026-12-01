@@ -167,6 +167,10 @@ export function usePlayersUpdater({
           profilePhoto: kingshotData.profilePhoto || player.profilePhoto,
           levelImage: kingshotData.levelImage || player.levelImage,
           allianceId: placement.allianceId,
+          // A new alliance starts them at R1 (Update Alliance syncs the real rank from the game)
+          ...(placement.allianceId && String(placement.allianceId) !== String(player.allianceId ?? '')
+            ? { allianceRank: 'R1' }
+            : {}),
         });
         setRowStatus(index, 'updated', { note: placement.note });
       } catch (error) {

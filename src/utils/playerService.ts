@@ -70,6 +70,12 @@ export async function getPlayerByPlayerId(playerId: string): Promise<Player | nu
   }
 }
 
+type PlayerData = Omit<Player, 'id' | 'created_at' | 'updated_at'>;
+
+/** Rank is only for alliance players: saving a player without an alliance clears it */
+const withAllianceRule = <T extends Partial<PlayerData>>(playerData: T): T =>
+  'allianceId' in playerData && !playerData.allianceId ? { ...playerData, allianceRank: null } : playerData;
+
 /**
  * Create a new player in Supabase
  */
@@ -79,7 +85,7 @@ export async function createPlayer(
   try {
     const { data, error } = await supabase
       .from('player')
-      .insert([playerData])
+      .insert([withAllianceRule(playerData)])
       .select()
       .single();
 
@@ -108,7 +114,7 @@ export async function updatePlayer(
   try {
     const { data, error } = await supabase
       .from('player')
-      .update(playerData)
+      .update(withAllianceRule(playerData))
       .eq('id', id)
       .select()
       .single();
@@ -155,7 +161,7 @@ export async function removePlayerFromAlliance(id: string): Promise<Player> {
   try {
     const { data, error } = await supabase
       .from('player')
-      .update({ allianceId: null })
+      .update({ allianceId: null, allianceRank: null })
       .eq('id', id)
       .select()
       .single();

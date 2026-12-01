@@ -51,7 +51,7 @@ export default function PlayerCard({ player, allianceLabel, href }: PlayerCardPr
             <span className={styles.value}>{allianceLabel}</span>
           </div>
         )}
-        {player.allianceRank && (
+        {player.allianceId && player.allianceRank && (
           <div className={styles.stat}>
             <span className={styles.label}>Rank</span>
             <span className={styles.value}>{player.allianceRank}</span>

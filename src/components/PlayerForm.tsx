@@ -277,7 +277,7 @@ export default function PlayerForm({ player, kingdomId, allianceId, alliances, o
     }
 
     onSubmit(
-      { ...formData, kingdomId, allianceId: targetAllianceId, allianceRank: formData.allianceRank || null },
+      { ...formData, kingdomId, allianceId: targetAllianceId, allianceRank: (targetAllianceId && formData.allianceRank) || null },
       foundPlayerId ?? undefined,
       { createdAlliance }
     );
@@ -310,6 +310,9 @@ export default function PlayerForm({ player, kingdomId, allianceId, alliances, o
       </small>
     </div>
   );
+
+  // Rank is only for alliance players: hidden (and saved empty) without an alliance
+  const hasAlliance = !!(pendingAlliance || formData.allianceId);
 
   // Rank: R1 for new players; editable (Update Alliance keeps it in sync with the game)
   const rankField = (
@@ -422,7 +425,7 @@ export default function PlayerForm({ player, kingdomId, allianceId, alliances, o
 
         {allianceField}
 
-        {rankField}
+        {hasAlliance && rankField}
 
         {gameField('power', 'Power')}
 
@@ -556,7 +559,7 @@ export default function PlayerForm({ player, kingdomId, allianceId, alliances, o
 
           {allianceField}
 
-          {rankField}
+          {hasAlliance && rankField}
 
           {gameField('power', 'Power')}
 

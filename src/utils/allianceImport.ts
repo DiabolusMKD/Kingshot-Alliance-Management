@@ -190,7 +190,7 @@ export async function importGameAlliance(
   if (leavers.length > 0 && game.members.length > 0) {
     const { error: removeError } = await supabase
       .from('player')
-      .update({ allianceId: null })
+      .update({ allianceId: null, allianceRank: null })
       .in('id', leavers.map((p) => p.id));
     if (removeError) throw new Error(`Failed to remove players who left: ${removeError.message}`);
     result.removed = leavers.map((p) => p.name || p.aliasName);

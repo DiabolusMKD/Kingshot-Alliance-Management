@@ -134,7 +134,7 @@ export default function PlayersTable({
                 </td>
                 {showRankColumn && (
                   <td>
-                    {player.allianceRank ? (
+                    {player.allianceId && player.allianceRank ? (
                       <span
                         className={`${styles.rankBadge} ${getRankOrder(player.allianceRank) <= 1 ? styles.rankHigh : ''}`}
                       >
