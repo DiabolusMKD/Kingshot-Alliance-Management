@@ -62,6 +62,27 @@
   background-color: var(--scrollbar-thumb-hover);
 }
 
+/* Table boxes with a sticky header (marked by components/StickyTableHeads): the scrollbar
+   starts below the header, and the strip beside the header gets the header's color */
+[data-sticky-head] {
+  background-image: linear-gradient(var(--thead-bg, transparent), var(--thead-bg, transparent));
+  background-size: 100% var(--thead-height, 0px);
+  background-repeat: no-repeat;
+}
+
+/* Chromium/Safari: use the ::-webkit rules here (the standard properties would override them),
+   since only those can offset the track */
+@supports selector(::-webkit-scrollbar) {
+  [data-sticky-head] {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+}
+
+[data-sticky-head]::-webkit-scrollbar-track:vertical {
+  margin-top: var(--thead-height, 0px);
+}
+
 html,
 body {
   height: 100%;
