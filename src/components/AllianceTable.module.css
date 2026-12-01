@@ -18,6 +18,14 @@
   border-bottom: 2px solid var(--border-color);
 }
 
+/* Header stays visible while the rows scroll */
+.table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background-color: var(--bg-secondary);
+}
+
 .table th {
   padding: 16px;
   text-align: left;

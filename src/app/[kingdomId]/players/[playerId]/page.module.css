@@ -263,6 +263,7 @@
   border-radius: 6px;
   overflow: auto;
   background-color: var(--bg-secondary);
+  max-height: 70vh;
 }
 
 .table {
@@ -282,6 +283,9 @@
 .table th {
   font-weight: 600;
   background-color: var(--bg-tertiary);
+  position: sticky;
+  top: 0;
+  z-index: 1;
 }
 
 .numeric {

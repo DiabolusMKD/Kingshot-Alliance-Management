@@ -580,7 +580,7 @@
 }
 
 /* Sticky headers, same as the legion tables */
-.poolColumn .table thead th {
+.table thead th {
   position: sticky;
   top: 0;
   z-index: 1;
