@@ -287,13 +287,16 @@ export default function GiftCodesManager({
     setSummary(null);
     setLive(new Map());
 
-    // Announce the codes someone still gets in this run (all of them when forcing)
-    const announcedCodes = codes.filter(
-      (c) => force || players.some((p) => redemptions.get(cellKey(c.id, p.id))?.status !== 'redeemed')
-    );
+    // Announce only the new codes: the ones most of the group hasn't redeemed yet. Codes without an
+    // expiry stay in the list forever and every new player still gets them, but they aren't news.
+    // Fallbacks: the codes someone still gets, then all of them (e.g. a forced run).
+    const missingCount = (c: GiftCode) =>
+      players.filter((p) => redemptions.get(cellKey(c.id, p.id))?.status !== 'redeemed').length;
+    const newCodes = codes.filter((c) => missingCount(c) * 2 > players.length);
+    const stillOwed = codes.filter((c) => missingCount(c) > 0);
     const described = playerFilter?.describe?.(allPlayers);
     const message = buildGiftCodeAnnouncement({
-      codes: announcedCodes.length > 0 ? announcedCodes : codes,
+      codes: newCodes.length > 0 ? newCodes : stillOwed.length > 0 ? stillOwed : codes,
       target: described?.target ?? announcementTarget ?? `every member of ${groupLabel}`,
       excluded: described?.excluded,
     });
