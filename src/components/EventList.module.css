@@ -350,3 +350,73 @@
   font-weight: 500;
   font-size: 0.8rem;
 }
+
+/* ---------------- SSL season card (Past Events) ---------------- */
+.chevron {
+  color: var(--text-secondary);
+  font-size: 1.2rem;
+  line-height: 1;
+  transition: transform 0.3s ease, color 0.2s ease;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+  color: var(--accent-color);
+}
+
+.seasonCardOpen {
+  border-color: var(--accent-color);
+}
+
+.seasonRecord {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.seasonHint {
+  margin: auto 0 0;
+  color: var(--accent-color);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* Matches of the season: a full grid row below its card, expanding from 0 height.
+   Closed, the negative margin cancels the grid gap so the empty row takes no space. */
+.seasonPanel {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-top: -1.5rem;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.35s ease,
+    margin-top 0.35s ease,
+    opacity 0.25s ease;
+}
+
+.seasonPanelOpen {
+  grid-template-rows: 1fr;
+  margin-top: 0;
+  opacity: 1;
+}
+
+.seasonPanelInner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.seasonMatches {
+  padding: 1rem;
+  border: 1px solid var(--border-color);
+  border-left: 3px solid var(--accent-color);
+  border-radius: 8px;
+  background-color: color-mix(in srgb, var(--bg-tertiary) 50%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seasonPanel,
+  .chevron {
+    transition: none;
+  }
+}

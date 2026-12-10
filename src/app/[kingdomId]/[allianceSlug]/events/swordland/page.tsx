@@ -8,6 +8,7 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import EventHero from "@/components/EventHero";
 import SwordlandEventLayout from "@/components/SwordlandEventLayout";
 import EventList from "@/components/EventList";
+import { SEASON_MAX_MATCHES, formatSeasonTitle, isSeasonFull } from "@/utils/seasonSchedule";
 import EventOpponents, { OpponentsState } from "@/components/EventOpponents";
 import { saveDraftOpponents } from "@/utils/opponentService";
 import ReliabilityStats from "@/components/ReliabilityStats";
@@ -270,9 +271,11 @@ export default function SwordlandPage({ params, searchParams }: SwordlandPagePro
   };
 
   // SSL defaults to the latest season (assignments copied from its last event)
+  // (a new season once the latest one has all its 6 matches)
+  const latestSeason = seasons.length > 0 ? seasons[seasons.length - 1] : null;
   const getEmptyForm = (): EventFormData => ({
     ...EMPTY_FORM,
-    season: seasons.length > 0 ? String(seasons[seasons.length - 1].id) : NEW_SEASON,
+    season: latestSeason && !isSeasonFull(events, latestSeason.id) ? String(latestSeason.id) : NEW_SEASON,
     seasonName: getNextSeasonName(seasons),
   });
 
@@ -298,6 +301,10 @@ export default function SwordlandPage({ params, searchParams }: SwordlandPagePro
 
     if (!formData.startsAt) {
       toast.warning("Please select a date and time");
+      return;
+    }
+    if (isSslForm && !isNewSeason && isSeasonFull(events, Number(formData.season))) {
+      toast.warning(`This season already has ${SEASON_MAX_MATCHES} matches. Choose a new season.`);
       return;
     }
     if (isSslForm && isNewSeason && !formData.seasonName.trim()) {
@@ -555,28 +562,23 @@ export default function SwordlandPage({ params, searchParams }: SwordlandPagePro
                       className={styles.formInput}
                     >
                       {[...seasons].reverse().map((season) => (
-                        <option key={season.id} value={String(season.id)}>
-                          {season.name}
+                        <option
+                          key={season.id}
+                          value={String(season.id)}
+                          disabled={isSeasonFull(events, season.id)}
+                        >
+                          {formatSeasonTitle(events, season.id, season.name)}
+                          {isSeasonFull(events, season.id) ? ` (${SEASON_MAX_MATCHES}/${SEASON_MAX_MATCHES} matches)` : ""}
                         </option>
                       ))}
                       <option value={NEW_SEASON}>+ New season</option>
                     </select>
                     {isNewSeason ? (
-                      <>
-                        <input
-                          id="seasonName"
-                          type="text"
-                          value={formData.seasonName}
-                          onChange={(e) => setFormData({ ...formData, seasonName: e.target.value })}
-                          className={`${styles.formInput} ${styles.seasonNameInput}`}
-                          placeholder="Season name"
-                          aria-label="New season name"
-                          maxLength={60}
-                        />
-                        <small className={styles.formHint}>
-                          The season is created together with the event. The event starts with no assignments.
-                        </small>
-                      </>
+                      <small className={styles.formHint}>
+                        The season is created together with the event, which is its 1st match. A season has up to{" "}
+                        {SEASON_MAX_MATCHES} weekly matches (Sundays, the 6th on Friday); its dates come from the 1st
+                        match. The event starts with no assignments.
+                      </small>
                     ) : (
                       <small className={styles.formHint}>
                         {copySourceEvent
@@ -671,7 +673,9 @@ export default function SwordlandPage({ params, searchParams }: SwordlandPagePro
                     {isReadOnlyEvent ? (
                       <>
                         <span className={styles.pickerLabel}>Season</span>
-                        <span className={styles.readOnlyValue}>{selectedSeason?.name ?? "No season"}</span>
+                        <span className={styles.readOnlyValue}>
+                          {selectedSeason ? formatSeasonTitle(events, selectedSeason.id, selectedSeason.name) : "No season"}
+                        </span>
                       </>
                     ) : (
                     <>
@@ -685,8 +689,12 @@ export default function SwordlandPage({ params, searchParams }: SwordlandPagePro
                     >
                       <option value="">No season</option>
                       {[...seasons].reverse().map((season) => (
-                        <option key={season.id} value={String(season.id)}>
-                          {season.name}
+                        <option
+                          key={season.id}
+                          value={String(season.id)}
+                          disabled={season.id !== selectedEvent.seasonId && isSeasonFull(events, season.id)}
+                        >
+                          {formatSeasonTitle(events, season.id, season.name)}
                         </option>
                       ))}
                     </select>
