@@ -20,17 +20,26 @@ const ENDPOINT = '/api/edit-mode';
 
 // One shared state for every component (asked from the server once per page load).
 // `enabled` = god (EDIT_MODE_KEY); `kingOf` = kingdom whose King key this browser holds;
-// `leaderOf` = alliance whose Leader key it holds.
+// `leaderOf` = alliance whose Leader key it holds. `highKing` = the King key is a High King's.
 let enabled = false;
 let kingOf: number | null = null;
+let highKing = false;
 let leaderOf: number | null = null;
 let checked = false;
 const listeners = new Set<() => void>();
 
-const setAccess = (god: boolean, king: number | null, leader: number | null) => {
-  enabled = god;
-  kingOf = king;
-  leaderOf = leader;
+interface AccessBody {
+  enabled?: boolean;
+  kingOf?: number | null;
+  highKing?: boolean;
+  leaderOf?: number | null;
+}
+
+const setAccess = (data: AccessBody) => {
+  enabled = !!data.enabled;
+  kingOf = typeof data.kingOf === 'number' ? data.kingOf : null;
+  highKing = kingOf !== null && !!data.highKing;
+  leaderOf = typeof data.leaderOf === 'number' ? data.leaderOf : null;
   listeners.forEach((listener) => listener());
 };
 
@@ -42,14 +51,9 @@ const subscribe = (onChange: () => void) => {
 const request = async (init?: RequestInit) => {
   try {
     const response = await fetch(ENDPOINT, { cache: 'no-store', ...init });
-    const data = (await response.json()) as { enabled?: boolean; kingOf?: number | null; leaderOf?: number | null };
-    setAccess(
-      !!data.enabled,
-      typeof data.kingOf === 'number' ? data.kingOf : null,
-      typeof data.leaderOf === 'number' ? data.leaderOf : null
-    );
+    setAccess((await response.json()) as AccessBody);
   } catch {
-    setAccess(false, null, null);
+    setAccess({});
   }
 };
 
@@ -66,9 +70,14 @@ export function useKingOf(): number | null {
   return useSyncExternalStore(subscribe, () => kingOf, () => null);
 }
 
+/** The King key is a High King's (their kingdom's Jail also takes the KvK loser's players) */
+export function useIsHighKing(): boolean {
+  return useSyncExternalStore(subscribe, () => highKing, () => false);
+}
+
 /**
  * King features of a kingdom (kingdom-wide gift codes, update every player, Jail, Discord):
- * that kingdom's King, or god. A High King has none.
+ * that kingdom's King or High King (their own kingdom only), or god.
  */
 export function useCanRule(kingdomId: number): boolean {
   const god = useCanEdit();

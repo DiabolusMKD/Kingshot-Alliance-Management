@@ -117,3 +117,56 @@ export function getKvkRecord(matches: KvkMatch[], kingdomId: number) {
   });
   return record;
 }
+
+// ---------------- RULER (King / High King) ----------------
+
+/** A King or High King rules for this long */
+export const RULER_TERM_DAYS = 14;
+const RULER_TERM_MS = RULER_TERM_DAYS * DAY_MS;
+
+/**
+ * Who may rule the kingdom right now:
+ *  - king: a player of the kingdom (the usual case)
+ *  - highKing: for the first two weeks after a KvK one kingdom won on both preparation and battle,
+ *    a High King from the winning kingdom rules both kingdoms; no King can be set in either
+ */
+export type RulerRule =
+  | { kind: 'king' }
+  | {
+      kind: 'highKing';
+      /** Kingdom that won preparation and battle: the High King is one of its players */
+      fromKingdom: number;
+      /** The other kingdom of the match */
+      otherKingdom: number;
+      seasonId: number;
+      /** End of the High King's term: two weeks after the KvK ended */
+      until: string;
+    };
+
+export function getRulerRule(matches: KvkMatch[], seasons: KvkSeason[], now = new Date()): RulerRule {
+  const seasonsById = new Map(seasons.map((s) => [s.id, s]));
+  const match = matches
+    .filter((m) => m.kingdomA !== NO_OPPONENT && m.kingdomB !== NO_OPPONENT)
+    // One kingdom won both phases
+    .filter((m) => m.prepWinner != null && m.prepWinner === m.castleWinner)
+    .sort((a, b) => b.seasonId - a.seasonId)
+    .find((m) => {
+      const season = seasonsById.get(m.seasonId) ?? (m.seasonDate ? { seasonDate: m.seasonDate } : null);
+      if (!season) return false;
+      return now.getTime() < kvkEnd(season).getTime() + RULER_TERM_MS;
+    });
+  if (!match || match.prepWinner == null) return { kind: 'king' };
+
+  const season = seasonsById.get(match.seasonId) ?? { seasonDate: match.seasonDate as string };
+  const fromKingdom = match.prepWinner;
+  return {
+    kind: 'highKing',
+    fromKingdom,
+    otherKingdom: fromKingdom === match.kingdomA ? match.kingdomB : match.kingdomA,
+    seasonId: match.seasonId,
+    until: new Date(kvkEnd(season).getTime() + RULER_TERM_MS).toISOString(),
+  };
+}
+
+/** End of a King's term appointed at `from` */
+export const kingTermEnd = (from = new Date()) => new Date(from.getTime() + RULER_TERM_MS).toISOString();

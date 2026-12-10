@@ -33,7 +33,7 @@ export async function POST() {
   } catch (error) {
     console.error('[gift-codes/sync] Failed to fetch kingshot.net gift codes:', error);
     return NextResponse.json(
-      { status: 'error', error: 'Could not fetch gift codes from kingshot.net' },
+      { status: 'error', error: 'Could not fetch the gift codes' },
       { status: 502 }
     );
   }

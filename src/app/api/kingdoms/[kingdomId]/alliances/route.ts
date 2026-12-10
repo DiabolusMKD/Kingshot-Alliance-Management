@@ -30,7 +30,7 @@ export async function GET(_request: NextRequest, ctx: { params: Promise<{ kingdo
   } catch (err) {
     if (err instanceof MightpulseError) {
       const message =
-        err.status === 404 ? `Kingdom ${kingdom} isn't known to MightPulse.` : `MightPulse: ${err.message}`;
+        err.status === 404 ? `Kingdom ${kingdom} isn't known yet.` : err.message;
       return NextResponse.json({ ok: false, error: err.code ?? 'error', message }, { status: err.status });
     }
     console.error('[api/kingdoms/alliances] Unexpected error:', err);

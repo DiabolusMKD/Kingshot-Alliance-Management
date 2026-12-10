@@ -84,7 +84,7 @@ export async function mightpulseGet<T>(path: string, query: Record<string, strin
     });
   } catch (error) {
     throw new MightpulseError(
-      `Couldn't reach MightPulse: ${error instanceof Error ? error.message : 'network error'}`,
+      `Couldn't load the data: ${error instanceof Error ? error.message : 'network error'}`,
       503,
       'unreachable',
     );
@@ -94,7 +94,7 @@ export async function mightpulseGet<T>(path: string, query: Record<string, strin
   try {
     body = await response.json();
   } catch {
-    throw new MightpulseError(`MightPulse returned an unexpected response (HTTP ${response.status})`, 502, 'bad_response');
+    throw new MightpulseError(`Unexpected response (HTTP ${response.status})`, 502, 'bad_response');
   }
 
   if (!response.ok || body.ok === false) {

@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
       const errorMsg = fetchError instanceof Error ? fetchError.message : 'Unknown error';
       return NextResponse.json(
         {
-          error: `Failed to reach Kingshot API: ${errorMsg}`,
+          error: `Failed to load the player: ${errorMsg}`,
           status: 'error'
         },
         { status: 503 }
@@ -53,7 +53,7 @@ export async function GET(request: NextRequest) {
       console.error('[API Route] Failed to parse redeem response:', rawText.substring(0, 500));
       return NextResponse.json(
         {
-          error: 'Failed to parse Kingshot API response - received unexpected content',
+          error: 'Failed to load the player: unexpected response',
           status: 'error',
           details: process.env.NODE_ENV === 'development' ? 'Check server logs for details' : undefined
         },

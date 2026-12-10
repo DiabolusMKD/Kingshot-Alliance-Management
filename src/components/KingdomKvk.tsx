@@ -125,7 +125,6 @@ export default function KingdomKvk({ kingdomId }: { kingdomId: number }) {
           <h2 id="kvkTitle" className={styles.title}>
             Kingdom versus Kingdom
           </h2>
-          <p className={styles.hint}>From kingshot.net, saved in the app.</p>
         </div>
         {canEdit && (
           <button type="button" className={styles.syncButton} onClick={syncSeasons} disabled={isSyncing}>
@@ -145,7 +144,7 @@ export default function KingdomKvk({ kingdomId }: { kingdomId: number }) {
           <dd className={styles.statSub}>
             {data?.info?.openTime
               ? `Opened ${formatDate(new Date(data.info.openTime))}`
-              : data?.infoError ?? (data ? 'Not listed on kingshot.net' : '')}
+              : data?.infoError ?? (data ? 'Not listed yet' : '')}
           </dd>
         </div>
         <div className={styles.stat}>

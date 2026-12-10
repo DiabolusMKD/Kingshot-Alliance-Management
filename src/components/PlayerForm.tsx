@@ -444,7 +444,7 @@ export default function PlayerForm({ player, kingdomId, allianceId, alliances, o
             min="0"
             readOnly={lockedFromApi}
           />
-          {lockedFromApi && <small className={styles.readOnlyHint}>Read-only (from API)</small>}
+          {lockedFromApi && <small className={styles.readOnlyHint}>Read-only</small>}
         </div>
 
         {gameField('trialliancePower', 'Tri Alliance Power')}
@@ -539,7 +539,7 @@ export default function PlayerForm({ player, kingdomId, allianceId, alliances, o
               placeholder="Player name"
               readOnly={lockedFromApi}
             />
-            {lockedFromApi && <small className={styles.readOnlyHint}>Read-only (from API)</small>}
+            {lockedFromApi && <small className={styles.readOnlyHint}>Read-only</small>}
           </div>
 
           <div className={styles.formGroup}>

@@ -118,7 +118,7 @@ export async function fetchPlayerFromKingshot(playerId: string): Promise<Kingsho
     // Extract player data
     if (!data.data) {
       console.error('No player data in response');
-      throw new Error('No player data returned from API');
+      throw new Error('No player data returned');
     }
 
     const playerData = data.data;

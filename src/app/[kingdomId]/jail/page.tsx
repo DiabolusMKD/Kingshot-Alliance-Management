@@ -13,7 +13,7 @@ import { useCanRule } from '@/components/EditMode';
 import { useToast } from '@/components/Toast';
 import { Alliance, JailEntry, Player } from '@/types';
 import { getAlliancesByKingdomId } from '@/utils/allianceService';
-import { getJail, setJailTrial } from '@/utils/jailService';
+import { getJail, getJailKingdoms, setJailTrial } from '@/utils/jailService';
 import { JAIL_TRIALS, JailTrial, MAX_OFFENDERS } from '@/utils/jailTrials';
 import { createPlayer, getAllKingdomPlayers, updatePlayer } from '@/utils/playerService';
 import { describeSavedPlayer } from '@/utils/playerFeedback';
@@ -23,7 +23,24 @@ interface JailPageProps {
   params: Promise<{ kingdomId: string }>;
 }
 
-/** The kingdom Jail: everyone can see the offenders, the King (or god) puts players in and releases them. */
+/** Players and alliances of the kingdoms whose players can be jailed */
+async function loadCandidates(kingdoms: number[]): Promise<{ players: Player[]; alliances: Alliance[] }> {
+  const perKingdom = await Promise.all(
+    kingdoms.map((id) =>
+      Promise.all([getAllKingdomPlayers(id), getAlliancesByKingdomId(id).catch((): Alliance[] => [])])
+    )
+  );
+  return {
+    players: perKingdom.flatMap(([players]) => players),
+    alliances: perKingdom.flatMap(([, alliances]) => alliances),
+  };
+}
+
+/**
+ * The kingdom Jail: everyone can see the offenders; the King or High King (or god) puts players in
+ * and releases them. While a High King from this kingdom rules, the Jail also takes players of
+ * the kingdom that lost the KvK.
+ */
 export default function JailPage({ params }: JailPageProps) {
   const { kingdomId } = use(params);
   const kingdomIdNumber = Number(kingdomId);
@@ -33,6 +50,8 @@ export default function JailPage({ params }: JailPageProps) {
   const [players, setPlayers] = useState<Player[]>([]);
   const [alliances, setAlliances] = useState<Alliance[]>([]);
   const [jail, setJail] = useState<JailEntry[]>([]);
+  // Kingdoms whose players can be jailed here (two while a High King from this kingdom rules)
+  const [jailKingdoms, setJailKingdoms] = useState<number[]>([kingdomIdNumber]);
   const [isLoading, setIsLoading] = useState(true);
   const [pickingTrial, setPickingTrial] = useState<JailTrial | null>(null);
   const [savingTrial, setSavingTrial] = useState<JailTrial | null>(null);
@@ -52,15 +71,17 @@ export default function JailPage({ params }: JailPageProps) {
 
   useEffect(() => {
     let isMounted = true;
-    Promise.all([
-      getAllKingdomPlayers(kingdomIdNumber),
-      getAlliancesByKingdomId(kingdomIdNumber).catch((): Alliance[] => []),
-      getJail(kingdomIdNumber),
-    ])
-      .then(([kingdomPlayers, kingdomAlliances, entries]) => {
+    getJailKingdoms(kingdomIdNumber)
+      .catch((error): number[] => {
+        console.error('Failed to load the jail kingdoms:', error);
+        return [kingdomIdNumber];
+      })
+      .then(async (kingdoms) => {
+        const [candidates, entries] = await Promise.all([loadCandidates(kingdoms), getJail(kingdomIdNumber)]);
         if (!isMounted) return;
-        setPlayers(kingdomPlayers);
-        setAlliances(kingdomAlliances);
+        setJailKingdoms(kingdoms);
+        setPlayers(candidates.players);
+        setAlliances(candidates.alliances);
         setJail(entries);
       })
       .catch((error) => {
@@ -113,15 +134,14 @@ export default function JailPage({ params }: JailPageProps) {
       const saved = existingPlayerId ? await updatePlayer(existingPlayerId, formData) : await createPlayer(formData);
       toast.success(describeSavedPlayer('Added', formData, alliances, meta?.createdAlliance));
 
-      const [kingdomPlayers, kingdomAlliances] = await Promise.all([
-        getAllKingdomPlayers(kingdomIdNumber),
-        getAlliancesByKingdomId(kingdomIdNumber).catch(() => alliances),
-      ]);
-      setPlayers(kingdomPlayers);
-      setAlliances(kingdomAlliances);
+      const candidates = await loadCandidates(jailKingdoms);
+      setPlayers(candidates.players);
+      setAlliances(candidates.alliances);
 
-      if (Number(saved.kingdomId) !== kingdomIdNumber) {
-        toast.error(`${saved.aliasName || saved.name} is in kingdom ${saved.kingdomId}: only kingdom ${kingdomId} players can be jailed`);
+      if (!jailKingdoms.includes(Number(saved.kingdomId))) {
+        toast.error(
+          `${saved.aliasName || saved.name} is in kingdom ${saved.kingdomId}: only kingdom ${jailKingdoms.join(' or ')} players can be jailed here`
+        );
         setIsAddingPlayer(false);
         return;
       }
@@ -142,6 +162,8 @@ export default function JailPage({ params }: JailPageProps) {
             <h1 className={styles.title}>Jail</h1>
             <p className={styles.subtitle}>
               Kingdom {kingdomId} offenders · {jail.length} / {MAX_OFFENDERS} · one player per trial
+              {jailKingdoms.length > 1 &&
+                ` · High King: players of Kingdom ${jailKingdoms.join(' and Kingdom ')} can be jailed`}
             </p>
           </div>
 
@@ -166,9 +188,12 @@ export default function JailPage({ params }: JailPageProps) {
 
                     <div className={styles.offender}>
                       {offender ? (
-                        <Link href={`/${kingdomId}/players/${offender.playerId}`} className={styles.offenderLink}>
+                        <Link href={`/${offender.kingdomId}/players/${offender.playerId}`} className={styles.offenderLink}>
                           <PlayerIdentity player={offender} label={offender.aliasName || offender.name} showJailed={false} />
                           {tag && <span className={styles.tag}>[{tag}]</span>}
+                          {Number(offender.kingdomId) !== kingdomIdNumber && (
+                            <span className={styles.tag}>K{offender.kingdomId}</span>
+                          )}
                         </Link>
                       ) : entry ? (
                         <span className={styles.muted}>A player no longer in this kingdom</span>
@@ -217,7 +242,7 @@ export default function JailPage({ params }: JailPageProps) {
           <PlayerForm
             kingdomId={kingdomIdNumber}
             allianceId=""
-            alliances={alliances}
+            alliances={alliances.filter((a) => Number(a.kingdomId) === kingdomIdNumber)}
             onSubmit={handleAddPlayer}
             onCancel={() => setIsAddingPlayer(false)}
           />
@@ -233,6 +258,7 @@ export default function JailPage({ params }: JailPageProps) {
                 const current = trialOf.get(String(player.id));
                 return (
                   <>
+                    {jailKingdoms.length > 1 && <span>K{player.kingdomId}</span>}
                     {tag && <span>[{tag}]</span>}
                     {current && <span className={styles.jailedNote}>In {trialName(current)}</span>}
                   </>

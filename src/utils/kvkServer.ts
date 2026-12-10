@@ -5,7 +5,7 @@
  * Server-only (service role client): import from route handlers.
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { KingdomInfo, KvkMatch, KvkSeason, kvkStart } from './kvk';
+import { KingdomInfo, KvkMatch, KvkSeason, getCurrentOrNextKvk, kvkEnd, kvkStart } from './kvk';
 
 const API_URL = 'https://kingshot.net/api';
 const HOUR_MS = 60 * 60 * 1000;
@@ -37,24 +37,30 @@ async function kingshotGet<T>(path: string, query: Record<string, string | numbe
     response = await fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store' });
   } catch (error) {
     throw new KingshotNetError(
-      `Couldn't reach kingshot.net: ${error instanceof Error ? error.message : 'network error'}`,
+      `Couldn't load the KvK data: ${error instanceof Error ? error.message : 'network error'}`,
       503,
     );
   }
   if (response.status === 429) {
     const retry = response.headers.get('Retry-After');
-    throw new KingshotNetError(`kingshot.net is rate limiting us${retry ? `: try again in ${retry}s` : ''}`, 429);
+    throw new KingshotNetError(`Too many requests${retry ? `: try again in ${retry}s` : ''}`, 429);
   }
   const body = (await response.json().catch(() => null)) as { status?: string; error?: string } | null;
   if (!response.ok || !body || body.status === 'error') {
-    throw new KingshotNetError(`kingshot.net: ${body?.error ?? `HTTP ${response.status}`}`, response.status || 502);
+    throw new KingshotNetError(body?.error ?? `Couldn't load the KvK data (HTTP ${response.status})`, response.status || 502);
   }
   return body as T;
 }
 
 const dbError = (what: string, error: { message: string }) => {
   const missing = /kvk_season|kvk_match|kingdom_info/.test(error.message) && /exist|schema cache/i.test(error.message);
-  return new Error(missing ? 'The KvK tables are missing: run the KvK migration in Supabase first.' : `${what}: ${error.message}`);
+  if (missing) return new Error('The KvK tables are missing: run the KvK migration in Supabase first.');
+  if (/lastKvkMatchId|nextKvkSeasonId|nextKvkMatchId/.test(error.message)) {
+    return new Error(
+      'kingdom_info has no last / next KvK columns yet: run in Supabase: alter table kingdom_info add column "lastKvkMatchId" bigint, add column "nextKvkSeasonId" integer, add column "nextKvkMatchId" bigint;',
+    );
+  }
+  return new Error(`${what}: ${error.message}`);
 };
 
 // ---------------- SEASONS ----------------
@@ -116,6 +122,12 @@ interface ApiKingdomServer {
 interface InfoRow extends KingdomInfo {
   infoFetchedAt: string | null;
   kvkFetchedAt: string | null;
+  /** The kingdom's newest match whose KvK is over (null: none yet) */
+  lastKvkMatchId?: number | null;
+  /** The running or upcoming season when the matches were last fetched */
+  nextKvkSeasonId?: number | null;
+  /** The kingdom's match in that season (null until the matchup is known) */
+  nextKvkMatchId?: number | null;
 }
 
 async function readInfoRow(db: SupabaseClient, kingdomId: number): Promise<InfoRow | null> {
@@ -173,18 +185,28 @@ interface ApiMatch {
   updated_at?: string | null;
 }
 
+const MATCH_COLUMNS = 'id, seasonId, kingdomA, kingdomB, prepWinner, castleWinner, castleCaptured, seasonDate';
+
 async function readMatches(db: SupabaseClient, kingdomId: number): Promise<KvkMatch[]> {
   const { data, error } = await db
     .from('kvk_match')
-    .select('id, seasonId, kingdomA, kingdomB, prepWinner, castleWinner, castleCaptured, seasonDate')
+    .select(MATCH_COLUMNS)
     .or(`kingdomA.eq.${kingdomId},kingdomB.eq.${kingdomId}`)
     .order('seasonId', { ascending: false });
   if (error) throw dbError('Failed to read the KvK matches', error);
   return (data ?? []) as KvkMatch[];
 }
 
+async function readMatchesById(db: SupabaseClient, ids: (number | null | undefined)[]): Promise<Map<number, KvkMatch>> {
+  const wanted = ids.filter((id): id is number => id != null).map(Number);
+  if (wanted.length === 0) return new Map();
+  const { data, error } = await db.from('kvk_match').select(MATCH_COLUMNS).in('id', wanted);
+  if (error) throw dbError('Failed to read the KvK matches', error);
+  return new Map(((data ?? []) as KvkMatch[]).map((m) => [Number(m.id), m]));
+}
+
 /** Every match of the kingdom from kingshot.net (either side), saved */
-async function syncMatches(db: SupabaseClient, kingdomId: number): Promise<void> {
+async function syncMatches(db: SupabaseClient, kingdomId: number, seasons: KvkSeason[]): Promise<void> {
   const all: ApiMatch[] = [];
   for (let page = 1; page <= 10; page += 1) {
     const body = await kingshotGet<{ data: ApiMatch[]; pagination?: { hasMore?: boolean } }>('/kvk/matches', {
@@ -216,25 +238,82 @@ async function syncMatches(db: SupabaseClient, kingdomId: number): Promise<void>
     const { error } = await db.from('kvk_match').upsert(rows, { onConflict: 'id' });
     if (error) throw dbError('Failed to save the KvK matches', error);
   }
-  const { error } = await db
-    .from('kingdom_info')
-    .upsert({ kingdomId, kvkFetchedAt: now }, { onConflict: 'kingdomId' });
+
+  // The last and the running / upcoming KvK, so later visits know from the database alone
+  // whether anything is due (see isDue)
+  const seasonsById = new Map(seasons.map((season) => [season.id, season]));
+  const endOf = (m: { seasonId: number; seasonDate: string | null }) => {
+    const season = seasonsById.get(m.seasonId) ?? (m.seasonDate ? { seasonDate: m.seasonDate } : null);
+    return season ? kvkEnd(season).getTime() : null;
+  };
+  const last = rows
+    .filter((m) => {
+      const end = endOf(m);
+      return end !== null && end <= Date.now();
+    })
+    .sort((a, b) => b.seasonId - a.seasonId)[0];
+  const nextSeasonId = getCurrentOrNextKvk(seasons)?.season.id ?? null;
+  const next = nextSeasonId === null ? undefined : rows.find((m) => m.seasonId === nextSeasonId);
+
+  const { error } = await db.from('kingdom_info').upsert(
+    {
+      kingdomId,
+      kvkFetchedAt: now,
+      lastKvkMatchId: last?.id ?? null,
+      nextKvkSeasonId: nextSeasonId,
+      nextKvkMatchId: next?.id ?? null,
+    },
+    { onConflict: 'kingdomId' },
+  );
   if (error) throw dbError('Failed to save the kingdom info', error);
 }
 
-/** Matches worth asking kingshot.net about again: a started KvK without its matchup or results */
-function needsRefresh(matches: KvkMatch[], seasons: KvkSeason[], now = Date.now()): boolean {
-  const bySeason = new Map(matches.map((m) => [m.seasonId, m]));
-  return seasons.some((season) => {
-    const start = kvkStart(season).getTime();
-    if (start > now + MATCHUP_LOOKAHEAD_MS) return false;
-    const match = bySeason.get(season.id);
-    // A kingdom that didn't exist yet has no match: only recent seasons are looked for
-    if (!match) return start > now - 30 * DAY_MS;
-    if (match.kingdomB === -1 || match.kingdomA === -1) return false;
-    // Preparation results after the preparation phase, the castle after the battle day
-    return start < now && (match.prepWinner == null || match.castleWinner == null);
-  });
+const hasResults = (m: KvkMatch) =>
+  m.kingdomA === -1 || m.kingdomB === -1 || (m.prepWinner != null && m.castleWinner != null);
+
+/**
+ * Whether kingshot.net should be asked again, from the saved last / next KvK alone: never fetched,
+ * the running / upcoming KvK changed, its matchup is due but unknown, or results are due but missing.
+ * At most once per MATCHES_REFRESH_MS.
+ */
+async function isDue(db: SupabaseClient, row: InfoRow | null, seasons: KvkSeason[], now = Date.now()) {
+  if (!row?.kvkFetchedAt) return true;
+  if (now - new Date(row.kvkFetchedAt).getTime() < MATCHES_REFRESH_MS) return false;
+
+  const current = getCurrentOrNextKvk(seasons, new Date(now))?.season ?? null;
+  if ((current?.id ?? null) !== (row.nextKvkSeasonId ?? null)) return true;
+
+  const byId = await readMatchesById(db, [row.lastKvkMatchId, row.nextKvkMatchId]);
+  const next = row.nextKvkMatchId != null ? byId.get(Number(row.nextKvkMatchId)) : undefined;
+  if (current) {
+    const start = kvkStart(current).getTime();
+    // Matchup published shortly before the KvK starts
+    if (!next && start <= now + MATCHUP_LOOKAHEAD_MS) return true;
+    // Results come in after each phase
+    if (next && start < now && !hasResults(next)) return true;
+  }
+
+  const last = row.lastKvkMatchId != null ? byId.get(Number(row.lastKvkMatchId)) : undefined;
+  if (last && !hasResults(last)) {
+    const season = seasons.find((s) => s.id === last.seasonId);
+    // kingshot.net may never fill in an old one: stop asking after a month
+    if (season && kvkEnd(season).getTime() > now - 30 * DAY_MS) return true;
+  }
+  return false;
+}
+
+/** The saved info row, after refreshing the kingdom's matches from kingshot.net when due */
+async function refreshMatchesIfDue(db: SupabaseClient, kingdomId: number, seasons: KvkSeason[]) {
+  const row = await readInfoRow(db, kingdomId);
+  if (!(await isDue(db, row, seasons))) return row;
+  try {
+    await syncMatches(db, kingdomId, seasons);
+  } catch (error) {
+    // kingshot.net down / rate limited: what we have is better than nothing
+    if (row?.kvkFetchedAt && error instanceof KingshotNetError) return row;
+    throw error;
+  }
+  return readInfoRow(db, kingdomId);
 }
 
 /** The kingdom's matches, newest first: saved, fetched when there are none or results are due */
@@ -243,18 +322,17 @@ export async function getKingdomMatches(
   kingdomId: number,
   seasons: KvkSeason[],
 ): Promise<KvkMatch[]> {
-  const matches = await readMatches(db, kingdomId);
-  const row = await readInfoRow(db, kingdomId);
-  const fetchedAt = row?.kvkFetchedAt ? new Date(row.kvkFetchedAt).getTime() : null;
-  const due =
-    fetchedAt === null || (Date.now() - fetchedAt > MATCHES_REFRESH_MS && needsRefresh(matches, seasons));
-  if (!due) return matches;
-
-  try {
-    await syncMatches(db, kingdomId);
-  } catch (error) {
-    if (matches.length > 0 && error instanceof KingshotNetError) return matches;
-    throw error;
-  }
+  await refreshMatchesIfDue(db, kingdomId, seasons);
   return readMatches(db, kingdomId);
+}
+
+/** The kingdom's last finished KvK match (null when none), from the saved last KvK */
+export async function getLastKvkMatch(
+  db: SupabaseClient,
+  kingdomId: number,
+  seasons: KvkSeason[],
+): Promise<KvkMatch | null> {
+  const row = await refreshMatchesIfDue(db, kingdomId, seasons);
+  if (row?.lastKvkMatchId == null) return null;
+  return (await readMatchesById(db, [row.lastKvkMatchId])).get(Number(row.lastKvkMatchId)) ?? null;
 }

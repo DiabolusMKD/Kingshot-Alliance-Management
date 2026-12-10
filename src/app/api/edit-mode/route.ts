@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
 import {
+  Access,
   cookieOptions,
   findAllianceForLeaderKey,
   findKingdomForKingKey,
@@ -25,10 +26,21 @@ import {
 
 const noStore = { headers: { 'Cache-Control': 'no-store' } };
 
-/** { enabled, kingOf, leaderOf }: god editing is on / King of a kingdom / Leader of an alliance */
+const NONE = { enabled: false, kingOf: null, highKing: false, leaderOf: null };
+
+const toBody = (access: Access) => ({
+  enabled: access.god,
+  kingOf: access.kingOf,
+  highKing: access.highKing,
+  leaderOf: access.leaderOf,
+});
+
+/**
+ * { enabled, kingOf, highKing, leaderOf }: god editing is on / King (or High King) of a kingdom /
+ * Leader of an alliance
+ */
 export async function GET() {
-  const access = await getAccess();
-  return NextResponse.json({ enabled: access.god, kingOf: access.kingOf, leaderOf: access.leaderOf }, noStore);
+  return NextResponse.json(toBody(await getAccess()), noStore);
 }
 
 export async function POST(request: NextRequest) {
@@ -46,26 +58,26 @@ export async function POST(request: NextRequest) {
     store.set(GOD_COOKIE, hashGodKey(process.env.EDIT_MODE_KEY!).toString('hex'), cookieOptions);
     access.god = true;
   } else {
-    const kingdomId = await findKingdomForKingKey(given);
-    const allianceId = kingdomId === null ? await findAllianceForLeaderKey(given) : null;
-    if (kingdomId !== null) {
+    const king = await findKingdomForKingKey(given);
+    const allianceId = king === null ? await findAllianceForLeaderKey(given) : null;
+    if (king !== null) {
       store.set(KING_COOKIE, hashKingKey(given), cookieOptions);
-      access.kingOf = kingdomId;
+      Object.assign(access, king);
     } else if (allianceId !== null) {
       store.set(LEADER_COOKIE, hashLeaderKey(given), cookieOptions);
       access.leaderOf = allianceId;
     } else {
       for (const cookie of [GOD_COOKIE, KING_COOKIE, LEADER_COOKIE]) store.delete(cookie);
-      return NextResponse.json({ enabled: false, kingOf: null, leaderOf: null });
+      return NextResponse.json(NONE);
     }
   }
 
-  return NextResponse.json({ enabled: access.god, kingOf: access.kingOf, leaderOf: access.leaderOf });
+  return NextResponse.json(toBody(access));
 }
 
 /** Exit: back to view only */
 export async function DELETE() {
   const store = await cookies();
   for (const cookie of [GOD_COOKIE, KING_COOKIE, LEADER_COOKIE]) store.delete(cookie);
-  return NextResponse.json({ enabled: false, kingOf: null, leaderOf: null });
+  return NextResponse.json(NONE);
 }

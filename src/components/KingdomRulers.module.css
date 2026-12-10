@@ -135,3 +135,16 @@
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 13px;
 }
+
+/* "Until 24 Dec 2026" / "Term ended ..." beside the ruler */
+.term {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* Why only a High King (or only a King) can be picked: on its own line */
+.ruleNote {
+  flex-basis: 100%;
+  font-size: 13px;
+  color: #e6b85c;
+}

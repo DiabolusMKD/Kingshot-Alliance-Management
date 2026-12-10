@@ -471,7 +471,7 @@ export default function GiftCodesManager({
             <div className={styles.statusBar}>
             {syncError && (
               <div className={`${styles.banner} ${styles.bannerError}`} role="alert">
-                Could not check kingshot.net for new codes ({syncError}). Showing codes already saved.
+                Could not check for new codes ({syncError}). Showing codes already saved.
               </div>
             )}
 

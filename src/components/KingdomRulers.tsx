@@ -2,9 +2,15 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Kingdom, Player } from '@/types';
-import { generateKingKey, getKingdomById, KingdomRulerChange, setKingdomRuler } from '@/utils/kingdomService';
-import { getAllKingdomPlayers, getPlayersByIds, searchPlayersOutsideKingdom } from '@/utils/playerService';
+import { Player } from '@/types';
+import {
+  generateKingKey,
+  getKingdomRuler,
+  KingdomRulerChange,
+  KingdomRulerInfo,
+  setKingdomRuler,
+} from '@/utils/kingdomService';
+import { getAllKingdomPlayers, getPlayersByIds } from '@/utils/playerService';
 import Dialog from './Dialog';
 import PlayerIdentity from './PlayerIdentity';
 import PlayerPicker from './PlayerPicker';
@@ -14,30 +20,37 @@ import styles from './KingdomRulers.module.css';
 
 type Picking = 'king' | 'highKing' | null;
 
-async function fetchRuler(kingdomId: number): Promise<{ kingdom: Kingdom | null; ruler: Player | null }> {
-  const kingdom = await getKingdomById(kingdomId);
-  const rulerId = kingdom?.kingPlayerId ?? kingdom?.highKingPlayerId;
-  const ruler = rulerId ? ((await getPlayersByIds([rulerId]))[0] ?? null) : null;
-  return { kingdom, ruler };
+const formatDate = (iso: string) =>
+  new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+
+async function fetchRuler(kingdomId: number): Promise<{ info: KingdomRulerInfo; ruler: Player | null }> {
+  const info = await getKingdomRuler(kingdomId);
+  const ruler = info.ruler ? ((await getPlayersByIds([info.ruler.playerId]))[0] ?? null) : null;
+  return { info, ruler };
 }
 
 /**
- * The kingdom's King (a player of the kingdom) or High King (from another kingdom).
- * Everyone sees it; god picks the ruler and generates the King's link (King key).
+ * The kingdom's King or High King; each rules for two weeks. Everyone sees it; god picks the
+ * ruler and generates the ruler's link (King key; it stops working when the term ends).
+ *
+ * The last KvK decides who can be picked: for two weeks after a kingdom won on both preparation
+ * and battle, only a High King from the winning kingdom, shown on both kingdoms' pages;
+ * otherwise only a King from this kingdom.
  */
 export default function KingdomRulers({ kingdomId }: { kingdomId: number }) {
   const canEdit = useCanEdit();
   const toast = useToast();
-  const [kingdom, setKingdom] = useState<Kingdom | null>(null);
+  const [info, setInfo] = useState<KingdomRulerInfo | null>(null);
   const [ruler, setRuler] = useState<Player | null>(null);
   const [picking, setPicking] = useState<Picking>(null);
-  const [kingdomPlayers, setKingdomPlayers] = useState<Player[] | null>(null);
+  // Candidates per kingdom, loaded once when first needed
+  const [candidates, setCandidates] = useState<{ kingdomId: number; players: Player[] } | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-  const [kingLink, setKingLink] = useState<string | null>(null);
+  const [kingLink, setKingLink] = useState<{ url: string; kingdomId: number } | null>(null);
 
   const load = useCallback(async () => {
     const result = await fetchRuler(kingdomId);
-    setKingdom(result.kingdom);
+    setInfo(result.info);
     setRuler(result.ruler);
   }, [kingdomId]);
 
@@ -46,7 +59,7 @@ export default function KingdomRulers({ kingdomId }: { kingdomId: number }) {
     fetchRuler(kingdomId)
       .then((result) => {
         if (!isMounted) return;
-        setKingdom(result.kingdom);
+        setInfo(result.info);
         setRuler(result.ruler);
       })
       .catch((error) => console.error('Failed to load the kingdom ruler:', error));
@@ -55,15 +68,16 @@ export default function KingdomRulers({ kingdomId }: { kingdomId: number }) {
     };
   }, [kingdomId]);
 
-  // The King is picked from the whole kingdom: load it once, when first needed
-  useEffect(() => {
-    if (picking !== 'king' || kingdomPlayers) return;
-    getAllKingdomPlayers(kingdomId)
-      .then(setKingdomPlayers)
-      .catch((error) => toast.error(error instanceof Error ? error.message : 'Failed to load players'));
-  }, [picking, kingdomPlayers, kingdomId, toast]);
+  const rule = info?.rule ?? { kind: 'king' as const };
+  // King: a player of this kingdom. High King: a player of the kingdom that won the KvK.
+  const pickFrom = picking === 'highKing' && rule.kind === 'highKing' ? rule.fromKingdom : kingdomId;
 
-  const searchHighKing = useCallback((term: string) => searchPlayersOutsideKingdom(kingdomId, term), [kingdomId]);
+  useEffect(() => {
+    if (picking === null || candidates?.kingdomId === pickFrom) return;
+    getAllKingdomPlayers(pickFrom)
+      .then((players) => setCandidates({ kingdomId: pickFrom, players }))
+      .catch((error) => toast.error(error instanceof Error ? error.message : 'Failed to load players'));
+  }, [picking, pickFrom, candidates, toast]);
 
   const save = async (change: KingdomRulerChange, message: string) => {
     setIsSaving(true);
@@ -80,12 +94,12 @@ export default function KingdomRulers({ kingdomId }: { kingdomId: number }) {
   };
 
   const handleGenerateLink = async () => {
-    const replacing = 'Generate a new King link? The previous link stops working.';
+    const replacing = `Generate a new ${title} link? The previous link stops working.`;
     if (!window.confirm(replacing)) return;
     setIsSaving(true);
     try {
-      const key = await generateKingKey(kingdomId);
-      setKingLink(`${window.location.origin}/${kingdomId}?mode=${encodeURIComponent(key)}`);
+      const { key, kingdomId: keyKingdom } = await generateKingKey(kingdomId);
+      setKingLink({ url: `${window.location.origin}/${keyKingdom}?mode=${encodeURIComponent(key)}`, kingdomId: keyKingdom });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Failed to generate the King link');
     } finally {
@@ -96,16 +110,24 @@ export default function KingdomRulers({ kingdomId }: { kingdomId: number }) {
   const copyLink = async () => {
     if (!kingLink) return;
     try {
-      await navigator.clipboard.writeText(kingLink);
-      toast.success('King link copied');
+      await navigator.clipboard.writeText(kingLink.url);
+      toast.success(`${title} link copied`);
     } catch {
       toast.error('Copy failed: select the link and copy it by hand');
     }
   };
 
-  const isKing = !!kingdom?.kingPlayerId;
-  const isHighKing = !!kingdom?.highKingPlayerId;
-  const title = isKing ? 'King' : isHighKing ? 'High King' : 'King';
+  const isKing = info?.ruler?.kind === 'king';
+  const isHighKing = info?.ruler?.kind === 'highKing';
+  const title = isHighKing ? 'High King' : 'King';
+  const until = info?.ruler?.until ?? null;
+  const termEnded = info?.ruler?.termEnded ?? false;
+  const highKingWindow = rule.kind === 'highKing' ? rule : null;
+  const ruleNote = highKingWindow
+    ? highKingWindow.fromKingdom === kingdomId
+      ? `Won the last KvK on preparation and battle: a High King from this kingdom rules Kingdom ${kingdomId} and Kingdom ${highKingWindow.otherKingdom} until ${formatDate(highKingWindow.until)}.`
+      : `Lost the last KvK on preparation and battle: a High King from Kingdom ${highKingWindow.fromKingdom} rules until ${formatDate(highKingWindow.until)}; then a King can be set again.`
+    : null;
 
   return (
     <section className={styles.rulers}>
@@ -129,24 +151,46 @@ export default function KingdomRulers({ kingdomId }: { kingdomId: number }) {
         {ruler ? (
           <Link href={`/${ruler.kingdomId}/players/${ruler.playerId}`} className={styles.rulerLink}>
             <PlayerIdentity player={ruler} label={ruler.aliasName || ruler.name} />
-            {isHighKing && <span className={styles.from}>from Kingdom {ruler.kingdomId}</span>}
+            {isHighKing && Number(ruler.kingdomId) !== kingdomId && (
+              <span className={styles.from}>from Kingdom {ruler.kingdomId}</span>
+            )}
           </Link>
         ) : (
           <span className={styles.none}>No ruler set</span>
         )}
+        {ruler && until && (
+          <span className={styles.term}>{termEnded ? `Term ended ${formatDate(until)}` : `Until ${formatDate(until)}`}</span>
+        )}
+        {ruleNote && <span className={styles.ruleNote}>{ruleNote}</span>}
       </div>
 
       {canEdit && (
         <div className={styles.actions}>
-          <button type="button" className={styles.button} onClick={() => setPicking('king')} disabled={isSaving}>
+          <button
+            type="button"
+            className={styles.button}
+            onClick={() => setPicking('king')}
+            disabled={isSaving || rule.kind === 'highKing'}
+            title={rule.kind === 'highKing' ? 'Only a High King can rule until the High King\'s term ends' : undefined}
+          >
             {isKing ? 'Change King' : 'Set King'}
           </button>
-          <button type="button" className={styles.button} onClick={() => setPicking('highKing')} disabled={isSaving}>
+          <button
+            type="button"
+            className={styles.button}
+            onClick={() => setPicking('highKing')}
+            disabled={isSaving || rule.kind !== 'highKing'}
+            title={
+              rule.kind !== 'highKing'
+                ? 'Only after a KvK won (or lost) on both preparation and battle, for two weeks'
+                : undefined
+            }
+          >
             {isHighKing ? 'Change High King' : 'Set High King'}
           </button>
-          {isKing && (
+          {(isKing || isHighKing) && !termEnded && (
             <button type="button" className={styles.button} onClick={handleGenerateLink} disabled={isSaving}>
-              Generate King link
+              Generate {title} link
             </button>
           )}
           {(isKing || isHighKing) && (
@@ -161,6 +205,9 @@ export default function KingdomRulers({ kingdomId }: { kingdomId: number }) {
           )}
         </div>
       )}
+      {canEdit && info?.ruleError && (
+        <p className={styles.ruleNote}>Couldn&apos;t check the last KvK ({info.ruleError}).</p>
+      )}
 
       <Dialog
         isOpen={picking !== null}
@@ -170,38 +217,43 @@ export default function KingdomRulers({ kingdomId }: { kingdomId: number }) {
       >
         <p className={styles.hint}>
           {picking === 'king'
-            ? 'A player of this kingdom. Generate the King link afterwards to give them the King features.'
-            : 'A player from another kingdom. A High King has no extra permissions.'}{' '}
+            ? 'A player of this kingdom, for two weeks. Generate the King link afterwards to give them the King features.'
+            : highKingWindow
+              ? `A player of Kingdom ${highKingWindow.fromKingdom}, ruling Kingdom ${highKingWindow.fromKingdom} and Kingdom ${highKingWindow.otherKingdom} until ${formatDate(highKingWindow.until)}. Generate the High King link afterwards: the King features of Kingdom ${highKingWindow.fromKingdom}, whose Jail also takes players of Kingdom ${highKingWindow.otherKingdom}.`
+              : ''}{' '}
           Changing the ruler turns off the current King link.
         </p>
-        {picking === 'king' &&
-          (kingdomPlayers ? (
-            <PlayerPicker
-              players={kingdomPlayers}
-              disabled={isSaving}
-              onPick={(p) => save({ kingPlayerId: Number(p.id) }, `${p.aliasName || p.name} is now King`)}
-            />
-          ) : (
-            <p className={styles.hint}>Loading players...</p>
-          ))}
-        {picking === 'highKing' && (
+        {candidates?.kingdomId === pickFrom ? (
           <PlayerPicker
-            search={searchHighKing}
+            players={candidates.players}
             disabled={isSaving}
-            describe={(p) => <span>K{p.kingdomId}</span>}
-            onPick={(p) => save({ highKingPlayerId: Number(p.id) }, `${p.aliasName || p.name} is now High King`)}
+            describe={picking === 'highKing' ? (p) => <span>K{p.kingdomId}</span> : undefined}
+            onPick={(p) =>
+              save(
+                picking === 'highKing' ? { highKingPlayerId: Number(p.id) } : { kingPlayerId: Number(p.id) },
+                `${p.aliasName || p.name} is now ${picking === 'highKing' ? 'High King' : 'King'}`,
+              )
+            }
           />
+        ) : (
+          <p className={styles.hint}>Loading players...</p>
         )}
       </Dialog>
 
-      <Dialog isOpen={kingLink !== null} title="King link" onClose={() => setKingLink(null)}>
+      <Dialog isOpen={kingLink !== null} title={`${title} link`} onClose={() => setKingLink(null)}>
         <p className={styles.hint}>
-          Send this link to the King. It turns on the King features of Kingdom {kingdomId} in their browser:
-          kingdom-wide gift codes, updating every player and the Jail. It is shown only once; generate a new
-          one to revoke it.
+          Send this link to the {title}. It turns on the King features of Kingdom {kingLink?.kingdomId} in their
+          browser: kingdom-wide gift codes, updating every player and the Jail
+          {isHighKing && highKingWindow
+            ? ` (which also takes players of Kingdom ${
+                kingLink?.kingdomId === highKingWindow.fromKingdom ? highKingWindow.otherKingdom : highKingWindow.fromKingdom
+              })`
+            : ''}
+          . It stops working when the term ends{until ? ` (${formatDate(until)})` : ''} or the ruler changes. It
+          is shown only once; generate a new one to revoke it.
         </p>
         <div className={styles.linkRow}>
-          <input className={styles.linkInput} value={kingLink ?? ''} readOnly onFocus={(e) => e.target.select()} />
+          <input className={styles.linkInput} value={kingLink?.url ?? ''} readOnly onFocus={(e) => e.target.select()} />
           <button type="button" className={styles.button} onClick={copyLink}>
             Copy
           </button>

@@ -6,8 +6,10 @@ export interface Kingdom {
   id: number;
   /** player.id of the King (a player of this kingdom); has the King features via a King key */
   kingPlayerId?: number | null;
-  /** player.id of the High King (from another kingdom); no extra permissions */
+  /** player.id of the High King (from the kingdom that won the last KvK on both phases); no extra permissions */
   highKingPlayerId?: number | null;
+  /** End of the King's / High King's two-week term */
+  rulerUntil?: string | null;
   created_at?: string;
 }
 

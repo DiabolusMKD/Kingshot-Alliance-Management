@@ -44,7 +44,7 @@ export async function fetchActiveGiftCodes(): Promise<KingshotActiveGiftCode[]> 
   } | null;
 
   if (!res.ok || body?.status !== 'success' || !Array.isArray(body.data?.giftCodes)) {
-    throw new Error(`Unexpected kingshot.net gift codes response (HTTP ${res.status})`);
+    throw new Error(`Unexpected gift codes response (HTTP ${res.status})`);
   }
 
   const now = Date.now();
@@ -119,7 +119,7 @@ export async function fetchGiftCodeRewards(): Promise<Map<string, GiftCodeReward
     headers: { 'User-Agent': 'kingshot-alliance-management/1.0', Accept: 'text/html' },
     signal: AbortSignal.timeout(10_000),
   });
-  if (!res.ok) throw new Error(`kingshot.net gift codes page returned HTTP ${res.status}`);
+  if (!res.ok) throw new Error(`Gift codes page returned HTTP ${res.status}`);
 
   // The payload is JSON inside JS string literals: drop one level of quote escaping
   const html = (await res.text()).replace(/\\"/g, '"');
@@ -138,7 +138,7 @@ export async function fetchGiftCodeRewards(): Promise<Map<string, GiftCodeReward
     }
   }
 
-  if (rewards.size === 0) throw new Error('No reward data found on the kingshot.net gift codes page');
+  if (rewards.size === 0) throw new Error('No reward data found on the gift codes page');
   return rewards;
 }
 

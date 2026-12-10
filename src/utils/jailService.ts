@@ -11,7 +11,25 @@ export async function getJail(kingdomId: number): Promise<JailEntry[]> {
   return data ?? [];
 }
 
-/** Put a player in a trial, or release it with `playerId: null` (King of the kingdom or god). */
+/** Every jail's offenders (each jail holds at most six): for the "Jailed" badges. */
+export async function getAllJails(): Promise<JailEntry[]> {
+  const { data, error } = await supabase.from('kingdom_jail').select('*');
+  if (error) throw new Error(`Failed to fetch the jails: ${error.message}`);
+  return data ?? [];
+}
+
+/**
+ * Kingdoms whose players the kingdom's Jail can hold: its own, plus the kingdom that lost the KvK
+ * while a High King from this kingdom rules.
+ */
+export async function getJailKingdoms(kingdomId: number): Promise<number[]> {
+  const res = await fetch(`/api/kingdoms/${kingdomId}/jail`, { cache: 'no-store' });
+  const body = await res.json().catch(() => null);
+  if (!res.ok || body?.status !== 'success') throw new Error(body?.error || `Request failed (HTTP ${res.status})`);
+  return (body.data.kingdoms as number[]).map(Number);
+}
+
+/** Put a player in a trial, or release it with `playerId: null` (King / High King of the kingdom or god). */
 export async function setJailTrial(kingdomId: number, trial: JailTrial, playerId: number | null): Promise<void> {
   const res = await fetch(`/api/kingdoms/${kingdomId}/jail`, {
     method: 'PUT',

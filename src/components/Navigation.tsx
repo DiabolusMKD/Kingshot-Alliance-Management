@@ -2,12 +2,13 @@
 
 import Link from 'next/link';
 import Logo from './Logo';
-import { disableEditMode, useCanEdit, useKingOf, useLeaderOf } from './EditMode';
+import { disableEditMode, useCanEdit, useIsHighKing, useKingOf, useLeaderOf } from './EditMode';
 import styles from './Navigation.module.css';
 
 export default function Navigation() {
   const canEdit = useCanEdit();
   const kingOf = useKingOf();
+  const isHighKing = useIsHighKing();
   const leaderOf = useLeaderOf();
 
   return (
@@ -26,7 +27,7 @@ export default function Navigation() {
               <>
                 {kingOf !== null && (
                   <Link href={`/${kingOf}`} className={styles.editKingLink}>
-                    King of Kingdom {kingOf}
+                    {isHighKing ? 'High King' : 'King'} of Kingdom {kingOf}
                   </Link>
                 )}
                 {kingOf !== null && leaderOf !== null && ' · '}
