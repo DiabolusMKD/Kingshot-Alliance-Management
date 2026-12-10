@@ -4,6 +4,7 @@ import { useState } from "react";
 import { BuildingAssignment, LegionBuildingData, Player } from "@/types";
 import PlayerIdentity from "./PlayerIdentity";
 import NoShowBadge, { noShowRowClass } from "./NoShowBadge";
+import type { NoShowRecord, NoShows } from "@/utils/seasonService";
 import { PowerMode, getPlayerPower } from "@/utils/powerMode";
 import { formatPower } from "@/utils/formatNumbers";
 import styles from "./BuildingPreview.module.css";
@@ -18,7 +19,7 @@ interface Props {
   /** Which power is shown next to each player */
   powerMode: PowerMode;
   /** Marked red: assigned in the season's last event but didn't show up */
-  noShowIds?: Set<string>;
+  noShows?: NoShows;
 }
 
 const EMPTY_BUILDING: BuildingAssignment = { leader: null, support: [], manual: false };
@@ -29,11 +30,11 @@ export interface RoleGroup {
   players: Player[];
 }
 
-function PlayerRow({ player, power, noShow }: { player: Player; power: number; noShow?: boolean }) {
+function PlayerRow({ player, power, noShow }: { player: Player; power: number; noShow?: NoShowRecord }) {
   return (
     <div className={`${styles.playerRow} ${noShow ? noShowRowClass : ""}`}>
       <PlayerIdentity player={player} size={40}>
-        {noShow && <NoShowBadge />}
+        {noShow && <NoShowBadge record={noShow} />}
       </PlayerIdentity>
       <span className={styles.power}>{formatPower(power)}</span>
     </div>
@@ -41,7 +42,7 @@ function PlayerRow({ player, power, noShow }: { player: Player; power: number; n
 }
 
 /** One card per building, stacked in a single column (styled like the player cards) */
-export default function BuildingPreview({ title, legion, legionData, BUILDINGS, powerMode, noShowIds }: Props) {
+export default function BuildingPreview({ title, legion, legionData, BUILDINGS, powerMode, noShows }: Props) {
   const safe = legionData ?? { buildings: {}, substitutes: [] };
   const getTotal = (b: BuildingAssignment) => (b?.leader ? 1 : 0) + (b?.support?.length ?? 0);
 
@@ -72,7 +73,7 @@ export default function BuildingPreview({ title, legion, legionData, BUILDINGS, 
       idPrefix={legion}
       cards={cards}
       powerOf={(player) => getPlayerPower(player, powerMode)}
-      noShowIds={noShowIds}
+      noShows={noShows}
     />
   );
 }
@@ -89,7 +90,7 @@ export function AssignmentCards({
   idPrefix,
   cards,
   powerOf,
-  noShowIds,
+  noShows,
 }: {
   title: string;
   /** Keeps ids unique when several card lists are on the page (e.g. the legion) */
@@ -97,7 +98,7 @@ export function AssignmentCards({
   cards: AssignmentCard[];
   /** Power shown next to each player */
   powerOf: (player: Player) => number;
-  noShowIds?: Set<string>;
+  noShows?: NoShows;
 }) {
   // Cards start collapsed; only the expanded ones are tracked
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
@@ -162,7 +163,7 @@ export function AssignmentCards({
                             key={`${idPrefix}-${card.name}-${player.id}`}
                             player={player}
                             power={powerOf(player)}
-                            noShow={noShowIds?.has(String(player.id))}
+                            noShow={noShows?.get(String(player.id))}
                           />
                         ))
                       ) : (

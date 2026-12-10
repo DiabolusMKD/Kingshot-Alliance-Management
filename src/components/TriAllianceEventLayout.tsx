@@ -59,6 +59,8 @@ interface TriAllianceEventLayoutProps {
   ) => ReactNode;
   /** Opponents + colors (from the opponents section): who each side fights, in the generated string */
   opponents?: OpponentsState | null;
+  /** Where the Chat text button goes (the page's bar); in place when not given */
+  viewButtonSlot?: HTMLElement | null;
 }
 
 type LegionKey = "legion1" | "legion2";
@@ -285,6 +287,7 @@ export default function TriAllianceEventLayout({
   onDelete,
   renderOpponents,
   opponents = null,
+  viewButtonSlot,
 }: TriAllianceEventLayoutProps) {
   const toast = useToast();
   const [currentEventStatus, setCurrentEventStatus] =
@@ -790,9 +793,13 @@ ${formatLegion(formatLegionTitle("Legion 2", legionSchedules.legion_2), legionTe
           </div>
 
           {/* The generated string in a modal */}
-          <div className={styles.viewAssignments}>
-            <ViewAssignmentsButton text={generatedString} />
-          </div>
+          {viewButtonSlot ? (
+            <ViewAssignmentsButton text={generatedString} slot={viewButtonSlot} />
+          ) : (
+            <div className={styles.viewAssignments}>
+              <ViewAssignmentsButton text={generatedString} />
+            </div>
+          )}
 
           <h2 className={styles.legionsHeader}>Legion Assignments</h2>
 

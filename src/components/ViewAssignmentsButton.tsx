@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import Dialog from "./Dialog";
 import { useToast } from "./Toast";
 import styles from "./ViewAssignmentsButton.module.css";
@@ -37,8 +38,12 @@ const toDisplayLines = (text: string): DisplayLine[] =>
     return [{ text: line, indented: false }];
   });
 
-/** "View assignments" button + a modal with the generated string (same text as below the legions) */
-export default function ViewAssignmentsButton({ text }: { text: string }) {
+/**
+ * "Chat text" button + a modal with the generated string (same text as below the legions).
+ * With `slot`, the button is rendered there (e.g. the page's bar, before "Battle plan") while
+ * the text stays live from the editor.
+ */
+export default function ViewAssignmentsButton({ text, slot }: { text: string; slot?: HTMLElement | null }) {
   const toast = useToast();
   const [isOpen, setIsOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -54,15 +59,17 @@ export default function ViewAssignmentsButton({ text }: { text: string }) {
     }
   };
 
+  const button = (
+    <button type="button" className={styles.viewButton} onClick={() => setIsOpen(true)}>
+      Chat text
+    </button>
+  );
+
   return (
     <>
-      <div className={styles.bar}>
-        <button type="button" className={styles.viewButton} onClick={() => setIsOpen(true)}>
-          View assignments
-        </button>
-      </div>
+      {slot ? createPortal(button, slot) : <div className={styles.bar}>{button}</div>}
 
-      <Dialog isOpen={isOpen} title="Assignments" onClose={() => setIsOpen(false)} size="large">
+      <Dialog isOpen={isOpen} title="Chat text" onClose={() => setIsOpen(false)} size="large">
         <div className={styles.body}>
           <div className={styles.toolbar}>
             <button type="button" className={styles.copyButton} onClick={handleCopy}>

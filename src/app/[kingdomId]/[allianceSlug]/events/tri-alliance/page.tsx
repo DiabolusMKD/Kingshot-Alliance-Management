@@ -51,6 +51,8 @@ export default function TriAlliancePage({ params, searchParams }: TriAlliancePag
   const [alliance, setAlliance] = useState<Alliance | null | undefined>(undefined);
   const [players, setPlayers] = useState<Player[]>([]);
   const [events, setEvents] = useState<AllianceEvent[]>([]);
+  // The page's bar slot for the editor's Chat text button
+  const [viewButtonSlot, setViewButtonSlot] = useState<HTMLSpanElement | null>(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [formData, setFormData] = useState<EventFormData>({ startsAt: "" });
   const [isLoading, setIsLoading] = useState(true);
@@ -265,6 +267,8 @@ export default function TriAlliancePage({ params, searchParams }: TriAlliancePag
             <>
               <EventHero eventType="tri-alliance" />
               <div className={styles.newTabBar}>
+                {/* The editor's Chat text button is rendered here (live, unsaved text too) */}
+                <span ref={setViewButtonSlot} className={styles.viewButtonSlot} />
                 <a
                   href={`${basePath}/assignments?event=${getEventSlug(selectedEvent.id!)}`}
                   target="_blank"
@@ -272,9 +276,9 @@ export default function TriAlliancePage({ params, searchParams }: TriAlliancePag
                   className={styles.backButton}
                   title="The saved teams, the opponents and a simulation of their teams"
                 >
-                  Open assignments in new tab ↗
+                  Battle plan ↗
                 </a>
-                {canEdit && <small className={styles.formHint}>Shows the saved assignments: save first.</small>}
+                {canEdit && <small className={styles.formHint}>Battle plan shows the saved assignments: save first.</small>}
               </div>
               {editorData.usesStartPowers && (
                 <p className={styles.powerNote}>
@@ -298,6 +302,7 @@ export default function TriAlliancePage({ params, searchParams }: TriAlliancePag
                   onDelete={() => handleDeleteEvent(selectedEvent.id!)}
                   isSaving={isSaving}
                   opponents={opponents}
+                  viewButtonSlot={viewButtonSlot}
                   renderOpponents={(readOnly, isCompleted, ownPlaces) =>
                     alliance && (
                       <EventOpponents

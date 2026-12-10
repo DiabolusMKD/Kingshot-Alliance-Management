@@ -216,6 +216,11 @@
   margin-bottom: 1.5rem;
 }
 
+/* Holds the editor's Chat text button: its child is laid out as part of the bar */
+.viewButtonSlot {
+  display: contents;
+}
+
 .newTabBar a {
   text-decoration: none;
   font-size: 0.95rem;

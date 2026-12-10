@@ -304,13 +304,18 @@
   font-size: 0.95rem;
 }
 
-/* "Open assignments in new tab" below the event type / season / date */
+/* "Battle plan" below the event type / season / date */
 .newTabBar {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-bottom: 1.5rem;
+}
+
+/* Holds the editor's Chat text button: its child is laid out as part of the bar */
+.viewButtonSlot {
+  display: contents;
 }
 
 .newTabBar a {

@@ -36,7 +36,8 @@ import {
   getFirstSeasonEvent,
   getLastSeasonEvent,
   getNextSeasonName,
-  getNoShowIds,
+  getSeasonNoShows,
+  NoShows,
   getSeasonRosters,
   getSeasons,
   registerFirstEventPlayers,
@@ -65,7 +66,7 @@ interface EventFormData {
 
 const EMPTY_FORM: EventFormData = { startsAt: "", variant: "standard", season: NEW_SEASON, seasonName: "" };
 
-const NO_SHOWS = new Set<string>();
+const NO_SHOWS: NoShows = new Map();
 
 const formatEventDate = (startsAt?: string) =>
   startsAt
@@ -102,14 +103,16 @@ export default function SwordlandPage({ params, searchParams }: SwordlandPagePro
   const [isCreating, setIsCreating] = useState(false);
   const [isChangingSeason, setIsChangingSeason] = useState(false);
   const [isChangingStartsAt, setIsChangingStartsAt] = useState(false);
-  // SSL season: who was assigned to a building in the season's previous event but scored 0
-  const [noShows, setNoShows] = useState<{ eventId: number; ids: Set<string> } | null>(null);
+  // SSL season: per player, the season's previous matches they were assigned in but scored 0
+  const [noShowData, setNoShowData] = useState<{ key: string; noShows: NoShows } | null>(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [formData, setFormData] = useState<EventFormData>(EMPTY_FORM);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [isChangingVariant, setIsChangingVariant] = useState(false);
   const [isPowerDialogOpen, setIsPowerDialogOpen] = useState(false);
+  // The page's bar slot for the editor's Chat text button
+  const [viewButtonSlot, setViewButtonSlot] = useState<HTMLSpanElement | null>(null);
   // Opponents entered in the create form, saved once the event exists
   const draftOpponents = useRef<OpponentsState["opponents"]>([]);
 
@@ -121,28 +124,37 @@ export default function SwordlandPage({ params, searchParams }: SwordlandPagePro
   // Saved players (event_player) + results of the open event; the editor waits for them
   const editorData = useEventEditorData(selectedEvent, players, !isLoading);
 
-  // The season's event before the open one (its no-shows are marked red)
+  // The season's event before the open one (whether there is any earlier match)
   const previousSeasonEvent =
     selectedEvent && isSummitLeague && selectedEvent.seasonId
       ? getLastSeasonEvent(events, selectedEvent.seasonId, selectedEvent)
       : null;
-  const previousSeasonEventId = previousSeasonEvent?.id;
-  const previousSeasonEventStatus = previousSeasonEvent?.status;
+
+  // The season's completed matches before the open one: their no-shows are counted ("no-show 4/10")
+  const noShowKey =
+    selectedEvent && previousSeasonEvent
+      ? [
+          selectedEvent.id,
+          ...events
+            .filter((e) => e.seasonId === selectedEvent.seasonId && e.status === "completed")
+            .map((e) => e.id)
+            .sort(),
+        ].join(",")
+      : null;
 
   useEffect(() => {
-    if (!previousSeasonEvent) return;
+    if (!noShowKey || !selectedEvent?.seasonId) return;
     let isMounted = true;
-    getNoShowIds(previousSeasonEvent)
-      .then((ids) => isMounted && setNoShows({ eventId: previousSeasonEvent.id!, ids }))
-      .catch((error) => console.error("Failed to load the last event's no-shows:", error));
+    getSeasonNoShows(events, selectedEvent.seasonId, selectedEvent)
+      .then((noShows) => isMounted && setNoShowData({ key: noShowKey, noShows }))
+      .catch((error) => console.error("Failed to load the season's no-shows:", error));
     return () => {
       isMounted = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [previousSeasonEventId, previousSeasonEventStatus]);
+  }, [noShowKey]);
 
-  const noShowIds =
-    previousSeasonEvent && noShows && noShows.eventId === previousSeasonEvent.id ? noShows.ids : NO_SHOWS;
+  const noShows = noShowKey && noShowData?.key === noShowKey ? noShowData.noShows : NO_SHOWS;
 
   // SSL: who registered for the season (its first event) and in which legion; reloaded after saving
   const rosterSeasonId = isSummitLeague ? selectedEvent?.seasonId ?? null : null;
@@ -700,11 +712,11 @@ export default function SwordlandPage({ params, searchParams }: SwordlandPagePro
                     </select>
                     </>
                     )}
-                    {previousSeasonEvent && noShowIds.size > 0 && (
+                    {noShows.size > 0 && (
                       <small className={`${styles.formHint} ${styles.noShowHint}`}>
-                        Marked red: {noShowIds.size} player{noShowIds.size === 1 ? " was" : "s were"} on a building
-                        in the season&apos;s previous event ({formatEventDate(previousSeasonEvent.startsAt)}) but
-                        scored 0 points.
+                        Marked red: {noShows.size} player{noShows.size === 1 ? " was" : "s were"} on a building in
+                        the season&apos;s previous matches but scored 0 points. &quot;no-show 4/10&quot; = missed 4 of
+                        the 10 matches they were assigned in.
                       </small>
                     )}
                   </div>
@@ -733,6 +745,8 @@ export default function SwordlandPage({ params, searchParams }: SwordlandPagePro
                 </div>
               </div>
               <div className={styles.newTabBar}>
+                {/* The editor's Chat text button is rendered here (live, unsaved text too) */}
+                <span ref={setViewButtonSlot} className={styles.viewButtonSlot} />
                 <a
                   href={`${basePath}/assignments?event=${getEventSlug(selectedEvent.id!)}`}
                   target="_blank"
@@ -740,9 +754,9 @@ export default function SwordlandPage({ params, searchParams }: SwordlandPagePro
                   className={styles.backButton}
                   title="The saved assignments, the opponents and a simulation of their buildings"
                 >
-                  Open assignments in new tab ↗
+                  Battle plan ↗
                 </a>
-                {canEdit && <small className={styles.formHint}>Shows the saved assignments: save first.</small>}
+                {canEdit && <small className={styles.formHint}>Battle plan shows the saved assignments: save first.</small>}
               </div>
               {editorData.usesStartPowers && (
                 <p className={styles.powerNote}>
@@ -770,7 +784,8 @@ export default function SwordlandPage({ params, searchParams }: SwordlandPagePro
                   initialPowerMode={getPowerMode(selectedEvent)}
                   initialLegionSchedules={getLegionSchedules(selectedEvent)}
                   initialNotes={selectedEvent.notes ?? ""}
-                  noShowIds={noShowIds}
+                  noShows={noShows}
+                  viewButtonSlot={viewButtonSlot}
                   onSave={handleSaveAssignments}
                   onDelete={() => handleDeleteEvent(selectedEvent.id!)}
                   isSaving={isSaving}

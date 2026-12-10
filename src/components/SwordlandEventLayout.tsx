@@ -8,6 +8,7 @@ import EventPoints, { PointsLegion, useEventPoints } from "./EventPoints";
 import { CompletedStatus, LockToggleButton } from "./EventLock";
 import PlayerIdentity from "./PlayerIdentity";
 import NoShowBadge, { noShowRowClass } from "./NoShowBadge";
+import type { NoShows } from "@/utils/seasonService";
 import { useToast } from "./Toast";
 import LegionTimeSelect from "./LegionTimeSelect";
 import ViewAssignmentsButton from "./ViewAssignmentsButton";
@@ -62,7 +63,7 @@ const SWORDLAND_RESULTS = [
 
 // Stable default: a fresh [] per render would re-run the init effect endlessly
 const NO_PLAYERS: Player[] = [];
-const NO_IDS = new Set<string>();
+const NO_SHOWS: NoShows = new Map();
 const NO_ROSTER: SeasonRoster = new Map();
 
 export default function SwordlandEventLayout({
@@ -74,7 +75,8 @@ export default function SwordlandEventLayout({
   initialPowerMode = "swordland",
   initialLegionSchedules = getLegionSchedules(null),
   initialNotes = "",
-  noShowIds = NO_IDS,
+  noShows = NO_SHOWS,
+  viewButtonSlot,
   seasonRoster = NO_ROSTER,
   rosterLocked = false,
   eventStatus = "not-started",
@@ -97,8 +99,10 @@ export default function SwordlandEventLayout({
   initialLegionSchedules?: LegionSchedules;
   /** Plain-text note of the event's creator */
   initialNotes?: string;
-  /** SSL season: players assigned to a building in the season's last event who scored 0 (marked red) */
-  noShowIds?: Set<string>;
+  /** Where the Chat text button goes (the page's bar); in place when not given */
+  viewButtonSlot?: HTMLElement | null;
+  /** SSL season: players with no-shows in the season's previous matches ("no-show 4/10", marked red) */
+  noShows?: NoShows;
   /** SSL: players registered for the season (its first event) -> the legion they started in */
   seasonRoster?: SeasonRoster;
   /** SSL after the season's first event: only the roster plays, nobody is added or removed */
@@ -663,10 +667,10 @@ ${buildingText}${substitutesText}`;
         {filter(list)
           .sort((a, b) => powerOf(b) - powerOf(a))
           .map((p) => (
-            <tr key={`${keyPrefix}-${p.id}`} className={noShowIds.has(String(p.id)) ? noShowRowClass : undefined}>
+            <tr key={`${keyPrefix}-${p.id}`} className={noShows.has(String(p.id)) ? noShowRowClass : undefined}>
               <td>
                 <PlayerIdentity player={p}>
-                  {noShowIds.has(String(p.id)) && <NoShowBadge />}
+                  {noShows.has(String(p.id)) && <NoShowBadge record={noShows.get(String(p.id))!} />}
                   {externalIds.has(p.id) && (
                     <span
                       className={styles.externalBadge}
@@ -853,7 +857,7 @@ ${buildingText}${substitutesText}`;
           )}
 
           {/* The generated string in a modal */}
-          <ViewAssignmentsButton text={textOut} />
+          <ViewAssignmentsButton text={textOut} slot={viewButtonSlot} />
 
           {/* LEGIONS: players, substitutes, then the building cards */}
           <div className={styles.legionsContainer}>
@@ -877,7 +881,7 @@ ${buildingText}${substitutesText}`;
                   BUILDINGS={BUILDINGS}
                   filterPlayers={filter}
                   powerMode={powerMode}
-                  noShowIds={noShowIds}
+                  noShows={noShows}
                   handleManualBuildingAssign={handleManualBuildingAssign}
                   movePlayerToSubstitute={movePlayerToSubstitute}
                   movePlayer={movePlayer}
@@ -892,7 +896,7 @@ ${buildingText}${substitutesText}`;
                   selectedBuilding={"substitute"}
                   filterPlayers={filter}
                   powerMode={powerMode}
-                  noShowIds={noShowIds}
+                  noShows={noShows}
                   handleManualBuildingAssign={() => {}}
                   movePlayerToSubstitute={() => {}}
                   movePlayer={() => {}}
@@ -917,7 +921,7 @@ ${buildingText}${substitutesText}`;
                     legionData={preview[legion]}
                     BUILDINGS={BUILDINGS}
                     powerMode={powerMode}
-                    noShowIds={noShowIds}
+                    noShows={noShows}
                   />
                 </div>
               </div>

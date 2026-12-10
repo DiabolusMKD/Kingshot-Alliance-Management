@@ -182,13 +182,45 @@ export async function registerFirstEventPlayers(
   await addToSeasonRoster(rows);
 }
 
-// ---------------- NO-SHOWS OF THE LAST EVENT ----------------
+// ---------------- NO-SHOWS OF THE SEASON ----------------
 
-/** player.ids assigned to a building in a completed event who scored 0 */
-export async function getNoShowIds(event: AllianceEvent): Promise<Set<string>> {
-  if (event.status !== 'completed') return new Set();
-  const rows = await getEventPlayers(event.id!);
-  return new Set(rows.filter((row) => row.playerId != null && isNoShow(row)).map((row) => String(row.playerId)));
+/** A player's no-shows over the season's completed matches they were assigned in */
+export interface NoShowRecord {
+  noShows: number;
+  /** Matches they were assigned to a building / team in (substitutes don't count) */
+  matches: number;
+}
+
+/** player.id -> no-show record, only for players with at least one no-show */
+export type NoShows = Map<string, NoShowRecord>;
+
+/**
+ * No-shows of the season's completed events before `before` (assigned to a building but scored 0),
+ * per player: "no-show 4/10" = missed 4 of the 10 matches they were assigned in.
+ */
+export async function getSeasonNoShows(
+  events: AllianceEvent[],
+  seasonId: number,
+  before: AllianceEvent,
+): Promise<NoShows> {
+  const eventIds = events
+    .filter((e) => e.seasonId === seasonId && e.id !== before.id && e.status === 'completed')
+    .filter((e) => startTime(e) < startTime(before))
+    .map((e) => e.id!)
+    .filter((id) => id != null);
+  const rows = await getEventPlayersOfEvents(eventIds);
+
+  const records: NoShows = new Map();
+  rows.forEach((row) => {
+    if (row.playerId == null || row.isSubstitute) return;
+    const key = String(row.playerId);
+    const record = records.get(key) ?? { noShows: 0, matches: 0 };
+    record.matches += 1;
+    if (isNoShow(row)) record.noShows += 1;
+    records.set(key, record);
+  });
+  for (const [key, record] of records) if (record.noShows === 0) records.delete(key);
+  return records;
 }
 
 // ---------------- STATISTICS ----------------

@@ -512,7 +512,7 @@
   border-color: var(--accent-color);
 }
 
-/* "View assignments" between the players table and the legions (spacing comes from the button bar) */
+/* "Chat text" between the players table and the legions (spacing comes from the button bar) */
 .viewAssignments {
   margin-top: 1rem;
 }
