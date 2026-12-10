@@ -83,9 +83,15 @@
   margin-top: var(--thead-height, 0px);
 }
 
-html,
-body {
+html {
   height: 100%;
+  width: 100%;
+}
+
+/* min-height, not height: the sticky Navigation sticks only within body's box, so a body
+   capped at one screen made the header scroll away past the first screen of content */
+body {
+  min-height: 100%;
   width: 100%;
 }
 
