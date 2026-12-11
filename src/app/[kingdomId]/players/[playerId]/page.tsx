@@ -1,55 +1,49 @@
-"use client";
+'use client';
 
-import { use, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import JailedBadge from "@/components/JailedBadge";
-import { Alliance, EventType, Player } from "@/types";
-import Navigation from "@/components/Navigation";
-import Breadcrumbs, { Crumb } from "@/components/Breadcrumbs";
-import ZoomableImage from "@/components/ZoomableImage";
-import ResultLabel, { formatResult } from "@/components/ResultLabel";
-import PlayerStatsChart, { ChartPoint } from "@/components/PlayerStatsChart";
-import Dialog from "@/components/Dialog";
-import PlayerForm, { PlayerFormSubmitMeta } from "@/components/PlayerForm";
-import { useToast } from "@/components/Toast";
-import { getPlayerById, getPlayerByPlayerId, updatePlayer } from "@/utils/playerService";
-import { getAllianceById, getAlliancesByKingdomId } from "@/utils/allianceService";
-import { getAllianceSlug } from "@/utils/allianceSlug";
-import { formatAllianceLabel } from "@/utils/allianceLabel";
-import { formatOpponentLabel } from "@/utils/opponentService";
-import { formatPower } from "@/utils/formatNumbers";
-import { isImageUrl, truncateLevelLabel } from "@/utils/isImageUrl";
-import {
-  EVENT_TYPE_LABELS,
-  PlayerEventEntry,
-  getPlayerEventHistory,
-  summarizeEntries,
-} from "@/utils/playerHistory";
-import { useCanEdit } from "@/components/EditMode";
-import styles from "./page.module.css";
+import { use, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import JailedBadge from '@/components/JailedBadge';
+import { Alliance, EventType, Player } from '@/types';
+import Navigation from '@/components/Navigation';
+import Breadcrumbs, { Crumb } from '@/components/Breadcrumbs';
+import ZoomableImage from '@/components/ZoomableImage';
+import ResultLabel, { formatResult } from '@/components/ResultLabel';
+import PlayerStatsChart, { ChartPoint } from '@/components/PlayerStatsChart';
+import Dialog from '@/components/Dialog';
+import PlayerForm, { PlayerFormSubmitMeta } from '@/components/PlayerForm';
+import { useToast } from '@/components/Toast';
+import { getPlayerById, getPlayerByPlayerId, updatePlayer } from '@/utils/playerService';
+import { getAllianceById, getAlliancesByKingdomId } from '@/utils/allianceService';
+import { getAllianceSlug } from '@/utils/allianceSlug';
+import { formatAllianceLabel } from '@/utils/allianceLabel';
+import { formatOpponentLabel } from '@/utils/opponentService';
+import { formatPower } from '@/utils/formatNumbers';
+import { isImageUrl, truncateLevelLabel } from '@/utils/isImageUrl';
+import { EVENT_TYPE_LABELS, PlayerEventEntry, getPlayerEventHistory, summarizeEntries } from '@/utils/playerHistory';
+import { useCanEdit } from '@/components/EditMode';
+import styles from './page.module.css';
 
 interface PlayerPageProps {
   params: Promise<{ kingdomId: string; playerId: string }>;
 }
 
-const EVENT_TYPES: EventType[] = ["swordland", "tri-alliance"];
+const EVENT_TYPES: EventType[] = ['swordland', 'tri-alliance'];
 
 // Same colors as the events list
 const STATUS_STYLES: Record<string, string> = {
-  "not-started": styles.statusNotStarted,
+  'not-started': styles.statusNotStarted,
   ongoing: styles.statusOngoing,
   completed: styles.statusCompleted,
 };
 
-
 const formatDate = (iso: string | null, options: Intl.DateTimeFormatOptions) =>
-  iso ? new Date(iso).toLocaleDateString("en-US", { timeZone: "UTC", ...options }) : "—";
+  iso ? new Date(iso).toLocaleDateString('en-US', { timeZone: 'UTC', ...options }) : '—';
 
 /** Swordland's power chart: which power it shows */
-type SwordlandPowerView = "swordland" | "power";
+type SwordlandPowerView = 'swordland' | 'power';
 const SWORDLAND_POWER_VIEWS: { value: SwordlandPowerView; label: string; title: string }[] = [
-  { value: "swordland", label: "Swordland power", title: "Swordland power at the event" },
-  { value: "power", label: "Total power", title: "Total power at the event" },
+  { value: 'swordland', label: 'Swordland power', title: 'Swordland power at the event' },
+  { value: 'power', label: 'Total power', title: 'Total power at the event' },
 ];
 
 function StatTile({ label, value, hint }: { label: string; value: string; hint?: string }) {
@@ -63,7 +57,7 @@ function StatTile({ label, value, hint }: { label: string; value: string; hint?:
 }
 
 function EventTypeSection({ type, entries }: { type: EventType; entries: PlayerEventEntry[] }) {
-  const [powerView, setPowerView] = useState<SwordlandPowerView>("swordland");
+  const [powerView, setPowerView] = useState<SwordlandPowerView>('swordland');
   const ofType = entries.filter((e) => e.type === type);
   const summary = summarizeEntries(type, entries);
   const title = EVENT_TYPE_LABELS[type];
@@ -77,21 +71,21 @@ function EventTypeSection({ type, entries }: { type: EventType; entries: PlayerE
     );
   }
 
-  const shortDate = (e: PlayerEventEntry) => formatDate(e.startsAt, { month: "short", day: "numeric" });
-  const legionLabel = (e: PlayerEventEntry) => `Legion ${e.legion === "legion_1" ? 1 : 2}`;
+  const shortDate = (e: PlayerEventEntry) => formatDate(e.startsAt, { month: 'short', day: 'numeric' });
+  const legionLabel = (e: PlayerEventEntry) => `Legion ${e.legion === 'legion_1' ? 1 : 2}`;
 
   // Points: completed events only; missed ones (score 0) are drawn hollow on the baseline
   const pointsData: ChartPoint[] = ofType
-    .filter((e) => e.status === "completed")
+    .filter((e) => e.status === 'completed')
     .map((e) => ({
       id: e.allianceEventId,
       label: shortDate(e),
       value: e.points ?? 0,
-      tone: !e.attended ? "missed" : e.isMvp ? "highlight" : "normal",
+      tone: !e.attended ? 'missed' : e.isMvp ? 'highlight' : 'normal',
       details: [
-        formatDate(e.startsAt, { weekday: "short", month: "short", day: "numeric", year: "numeric" }),
-        `${legionLabel(e)}${e.isSubstitute ? " · substitute" : ""}`,
-        ...(e.opponents.length > 0 ? [`vs ${e.opponents.map(formatOpponentLabel).join(", ")}`] : []),
+        formatDate(e.startsAt, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }),
+        `${legionLabel(e)}${e.isSubstitute ? ' · substitute' : ''}`,
+        ...(e.opponents.length > 0 ? [`vs ${e.opponents.map(formatOpponentLabel).join(', ')}`] : []),
         ...(e.result ? [`Result: ${formatResult(e.result)}`] : []),
         ...e.mvpLabels,
         ...(!e.attended ? ["Didn't show up (no score)"] : []),
@@ -100,11 +94,11 @@ function EventTypeSection({ type, entries }: { type: EventType; entries: PlayerE
 
   // Swordland: the selected power; Tri Alliance: the power saved with the event
   const powerOf = (e: PlayerEventEntry) =>
-    type === "swordland" ? (powerView === "power" ? e.totalPower : e.swordlandPower) : e.power;
+    type === 'swordland' ? (powerView === 'power' ? e.totalPower : e.swordlandPower) : e.power;
   const powerTitle =
-    type === "swordland"
+    type === 'swordland'
       ? SWORDLAND_POWER_VIEWS.find((v) => v.value === powerView)!.title
-      : "Tri Alliance power at the event";
+      : 'Tri Alliance power at the event';
 
   const powerData: ChartPoint[] = ofType
     .filter((e) => powerOf(e) !== null)
@@ -112,13 +106,13 @@ function EventTypeSection({ type, entries }: { type: EventType; entries: PlayerE
       id: e.allianceEventId,
       label: shortDate(e),
       value: powerOf(e) ?? 0,
-      details: [formatDate(e.startsAt, { weekday: "short", month: "short", day: "numeric", year: "numeric" })],
+      details: [formatDate(e.startsAt, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })],
     }));
 
   const resultsText = Object.entries(summary.results)
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([result, count]) => `${count} ${formatResult(result)}`)
-    .join(" · ");
+    .join(' · ');
 
   return (
     <section className={styles.section}>
@@ -128,16 +122,16 @@ function EventTypeSection({ type, entries }: { type: EventType; entries: PlayerE
         <StatTile label="Events" value={String(summary.assigned)} hint={`${summary.completed} completed`} />
         <StatTile
           label="Showed up"
-          value={summary.attendanceRate === null ? "—" : `${Math.round(summary.attendanceRate * 100)}%`}
+          value={summary.attendanceRate === null ? '—' : `${Math.round(summary.attendanceRate * 100)}%`}
           hint={`${summary.attended} of ${summary.completed} completed`}
         />
         <StatTile label="Total points" value={formatPower(summary.totalPoints)} />
         <StatTile
           label="Average points"
-          value={summary.averagePoints === null ? "—" : formatPower(Math.round(summary.averagePoints))}
+          value={summary.averagePoints === null ? '—' : formatPower(Math.round(summary.averagePoints))}
           hint={summary.bestPoints === null ? undefined : `Best ${formatPower(summary.bestPoints)}`}
         />
-        <StatTile label="Results" value={resultsText || "—"} />
+        <StatTile label="Results" value={resultsText || '—'} />
         <StatTile label="MVP" value={String(summary.mvps)} hint={`${summary.substitute} as substitute`} />
       </div>
 
@@ -154,7 +148,7 @@ function EventTypeSection({ type, entries }: { type: EventType; entries: PlayerE
           formatValue={formatPower}
           emptyMessage="No power saved with these events."
           controls={
-            type === "swordland" && (
+            type === 'swordland' && (
               <select
                 className={styles.chartSelect}
                 value={powerView}
@@ -191,9 +185,9 @@ function EventTypeSection({ type, entries }: { type: EventType; entries: PlayerE
           <tbody>
             {[...ofType].reverse().map((e) => (
               <tr key={e.allianceEventId}>
-                <td>{formatDate(e.startsAt, { month: "short", day: "numeric", year: "numeric" })}</td>
+                <td>{formatDate(e.startsAt, { month: 'short', day: 'numeric', year: 'numeric' })}</td>
                 <td>
-                  {e.alliance ? formatAllianceLabel(e.alliance) : "—"}
+                  {e.alliance ? formatAllianceLabel(e.alliance) : '—'}
                   {e.isSsl && (
                     <span className={styles.sslBadge} title="Swordland Summit League">
                       SSL
@@ -211,10 +205,10 @@ function EventTypeSection({ type, entries }: { type: EventType; entries: PlayerE
                 </td>
                 <td>
                   {e.opponents.length === 0
-                    ? "—"
+                    ? '—'
                     : e.opponents.map((o, i) => (
                         <span key={`${o.kingdomId}-${o.allianceTag}`}>
-                          {i > 0 && ", "}
+                          {i > 0 && ', '}
                           {o.alliance ? (
                             <Link
                               href={`/${o.alliance.kingdomId}/${getAllianceSlug(o.alliance.id)}`}
@@ -230,24 +224,24 @@ function EventTypeSection({ type, entries }: { type: EventType; entries: PlayerE
                       ))}
                 </td>
                 <td>
-                  {e.position ?? "—"}
+                  {e.position ?? '—'}
                   {e.positionRole && <span className={styles.muted}> · {e.positionRole}</span>}
                 </td>
                 <td>
-                  <span className={`${styles.status} ${STATUS_STYLES[e.status] ?? ""}`}>
-                    {e.status.replace("-", " ")}
+                  <span className={`${styles.status} ${STATUS_STYLES[e.status] ?? ''}`}>
+                    {e.status.replace('-', ' ')}
                   </span>
                 </td>
                 <td>
-                  {e.result ? <ResultLabel result={e.result} /> : "—"}
+                  {e.result ? <ResultLabel result={e.result} /> : '—'}
                   {e.mvpLabels.map((label) => (
                     <span key={label} className={styles.mvpBadge}>
                       {label}
                     </span>
                   ))}
                 </td>
-                <td className={styles.numeric}>{e.points === null ? "—" : formatPower(e.points)}</td>
-                <td>{e.attended === null ? "—" : e.attended ? "Yes" : "No"}</td>
+                <td className={styles.numeric}>{e.points === null ? '—' : formatPower(e.points)}</td>
+                <td>{e.attended === null ? '—' : e.attended ? 'Yes' : 'No'}</td>
                 <td>
                   {e.href && (
                     <Link href={e.href} className={styles.link}>
@@ -289,9 +283,9 @@ export default function PlayerPage({ params }: PlayerPageProps) {
   };
 
   const handleEditSubmit = async (
-    formData: Omit<Player, "id" | "created_at" | "updated_at">,
+    formData: Omit<Player, 'id' | 'created_at' | 'updated_at'>,
     _existingId?: string,
-    meta?: PlayerFormSubmitMeta,
+    meta?: PlayerFormSubmitMeta
   ) => {
     if (!player) return;
     try {
@@ -304,8 +298,8 @@ export default function PlayerPage({ params }: PlayerPageProps) {
       setIsEditOpen(false);
       toast.success(`Updated ${updated.aliasName || updated.name}`);
     } catch (err) {
-      console.error("Failed to update player:", err);
-      toast.error(err instanceof Error ? err.message : "Failed to update player");
+      console.error('Failed to update player:', err);
+      toast.error(err instanceof Error ? err.message : 'Failed to update player');
     }
   };
 
@@ -316,7 +310,7 @@ export default function PlayerPage({ params }: PlayerPageProps) {
       try {
         // In-game id in the URL; the database id also works
         const id = decodeURIComponent(playerId);
-        const found = (await getPlayerByPlayerId(id)) ?? (id.includes("-") ? await getPlayerById(id) : null);
+        const found = (await getPlayerByPlayerId(id)) ?? (id.includes('-') ? await getPlayerById(id) : null);
         if (!isMounted) return;
         setPlayer(found);
         if (!found) return;
@@ -329,8 +323,8 @@ export default function PlayerPage({ params }: PlayerPageProps) {
         setAlliance(ownAlliance);
         setEntries(history);
       } catch (err) {
-        console.error("Failed to load player:", err);
-        if (isMounted) setError(err instanceof Error ? err.message : "Failed to load player");
+        console.error('Failed to load player:', err);
+        if (isMounted) setError(err instanceof Error ? err.message : 'Failed to load player');
       }
     })();
 
@@ -343,9 +337,9 @@ export default function PlayerPage({ params }: PlayerPageProps) {
     const trail: Crumb[] = [{ label: `Kingdom ${kingdomId}`, href: `/${kingdomId}` }];
     if (alliance) {
       const base = `/${alliance.kingdomId}/${getAllianceSlug(alliance.id)}`;
-      trail.push({ label: formatAllianceLabel(alliance), href: base }, { label: "Players", href: `${base}/players` });
+      trail.push({ label: formatAllianceLabel(alliance), href: base }, { label: 'Players', href: `${base}/players` });
     }
-    trail.push({ label: player?.name ?? "Player" });
+    trail.push({ label: player?.name ?? 'Player' });
     return trail;
   }, [kingdomId, alliance, player]);
 
@@ -394,35 +388,35 @@ export default function PlayerPage({ params }: PlayerPageProps) {
                     {player.aliasName && <p className={styles.alias}>{player.aliasName}</p>}
                     <p className={styles.meta}>
                       ID {player.playerId} · Kingdom {player.kingdomId}
-                      {alliance ? ` · ${formatAllianceLabel(alliance)}` : " · No alliance"}
+                      {alliance ? ` · ${formatAllianceLabel(alliance)}` : ' · No alliance'}
                     </p>
                   </div>
                 </div>
 
                 <div className={styles.powers}>
                   {canEdit && (
-                  <button type="button" className={styles.editButton} onClick={openEdit} title="Edit player">
-                    <svg
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M12 20h9" />
-                      <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
-                    </svg>
-                    Edit
-                  </button>
+                    <button type="button" className={styles.editButton} onClick={openEdit} title="Edit player">
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M12 20h9" />
+                        <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                      </svg>
+                      Edit
+                    </button>
                   )}
                   <StatTile label="Power" value={formatPower(player.power)} />
                   <StatTile label="Swordland power" value={formatPower(player.swordlandPower)} />
                   <StatTile label="Tri Alliance power" value={formatPower(player.trialliancePower)} />
-                  <StatTile label="Kills" value={player.kills != null ? formatPower(player.kills) : "—"} />
+                  <StatTile label="Kills" value={player.kills != null ? formatPower(player.kills) : '—'} />
                 </div>
               </header>
 
@@ -439,7 +433,7 @@ export default function PlayerPage({ params }: PlayerPageProps) {
           <PlayerForm
             player={player}
             kingdomId={player.kingdomId}
-            allianceId={player.allianceId ? String(player.allianceId) : ""}
+            allianceId={player.allianceId ? String(player.allianceId) : ''}
             alliances={kingdomAlliances}
             onSubmit={handleEditSubmit}
             onCancel={() => setIsEditOpen(false)}

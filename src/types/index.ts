@@ -1,6 +1,6 @@
-import type { JailTrial } from "@/utils/jailTrials";
-import type { TriColor } from "@/utils/triAllianceColors";
-import type { LegionStats } from "@/utils/eventStats";
+import type { JailTrial } from '@/utils/jailTrials';
+import type { TriColor } from '@/utils/triAllianceColors';
+import type { LegionStats } from '@/utils/eventStats';
 
 export interface Kingdom {
   id: number;
@@ -80,10 +80,10 @@ export interface AllianceLegion {
 }
 
 // Event Management Types
-export type EventType = "swordland" | "tri-alliance";
-export type EventStatus = "not-started" | "ongoing" | "completed";
+export type EventType = 'swordland' | 'tri-alliance';
+export type EventStatus = 'not-started' | 'ongoing' | 'completed';
 /** Swordland variant: standard (own alliance) or SSL - Swordland Summit League (whole kingdom) */
-export type EventVariant = "standard" | "sls";
+export type EventVariant = 'standard' | 'sls';
 
 export interface AllianceEvent {
   id?: number;
@@ -99,7 +99,7 @@ export interface AllianceEvent {
   /** Legacy JSON of the assignments: only read by the migration, players live in event_player */
   assignments?: string | null;
   /** Swordland: power the assignments are built from */
-  powerMode?: "swordland" | "power" | null;
+  powerMode?: 'swordland' | 'power' | null;
   /** Legion start times (UTC), e.g. "14:00"; the weekday comes from startsAt */
   legion1StartTime?: string | null;
   legion2StartTime?: string | null;
@@ -147,9 +147,9 @@ export interface EventPlayer {
   isSubstitute: boolean;
   /** Swordland building / Tri Alliance team */
   position: string | null;
-  positionRole: "leader" | "support" | "offense" | null;
+  positionRole: 'leader' | 'support' | 'offense' | null;
   powerAtEvent: number | null;
-  powerType: "swordland" | "power" | "tri_alliance" | null;
+  powerType: 'swordland' | 'power' | 'tri_alliance' | null;
   /** Points */
   score: number | null;
   /** Completed events: score > 0 */
@@ -205,24 +205,24 @@ export interface PlayerAssignment {
   totalPower?: number;
   /** Swordland building / Tri Alliance team when saved */
   position?: string;
-  positionRole?: "leader" | "support" | "offense";
+  positionRole?: 'leader' | 'support' | 'offense';
   points?: number;
 }
 
 // Results of a completed event (editor state): legion result/MVP live on alliance_event,
 // the points on event_player
-export type LegionResultKey = "legion_1" | "legion_2";
+export type LegionResultKey = 'legion_1' | 'legion_2';
 
 /** Final place in a Tri Alliance battle */
-export type TriAlliancePlace = "1st" | "2nd" | "3rd";
+export type TriAlliancePlace = '1st' | '2nd' | '3rd';
 export const TRI_ALLIANCE_PLACES: { value: TriAlliancePlace; label: string }[] = [
-  { value: "1st", label: "1st place" },
-  { value: "2nd", label: "2nd place" },
-  { value: "3rd", label: "3rd place" },
+  { value: '1st', label: '1st place' },
+  { value: '2nd', label: '2nd place' },
+  { value: '3rd', label: '3rd place' },
 ];
 
 /** Swordland MVP awards (one player per type and legion, losers included) */
-export type SwordlandMvpType = "control" | "loot" | "gathering" | "ko";
+export type SwordlandMvpType = 'control' | 'loot' | 'gathering' | 'ko';
 export type SwordlandMvps = Partial<Record<SwordlandMvpType, string>>;
 
 export interface LegionResult {
@@ -256,7 +256,7 @@ export interface LegionBuildingData {
 }
 
 // Gift codes
-export type GiftCodeStatus = "active" | "inactive";
+export type GiftCodeStatus = 'active' | 'inactive';
 
 /** `count` x `amount` of an in-game item (e.g. 100 x 1000 wood, 20 x 5 min speedup). See utils/items. */
 export interface ItemQuantity {
@@ -266,9 +266,7 @@ export interface ItemQuantity {
 }
 
 /** What a gift code gives, as listed on kingshot.net */
-export type GiftCodeReward =
-  | { kind: "items"; items: ItemQuantity[] }
-  | { kind: "text"; text: string };
+export type GiftCodeReward = { kind: 'items'; items: ItemQuantity[] } | { kind: 'text'; text: string };
 
 export interface GiftCode {
   id: number;
@@ -284,7 +282,7 @@ export interface GiftCodeRedemption {
   id: number;
   giftCodeId: number;
   playerId: number; // player.id (NOT the in-game player.playerId)
-  status: "redeemed" | null;
+  status: 'redeemed' | null;
   reason: string | null;
   redeemed_at: string | null;
   last_attempt_at: string | null;
@@ -295,6 +293,6 @@ export interface GiftCodeRedemption {
 /** Result of redeeming one code for one player (see /api/gift-codes/redemptions) */
 export interface GiftCodeRedeemResult {
   giftCodeId: number;
-  outcome: "redeemed" | "failed" | "retry";
+  outcome: 'redeemed' | 'failed' | 'retry';
   reason: string | null; // e.g. RECEIVED, TIME_ERROR, CDK_NOT_FOUND, RATE_LIMITED
 }

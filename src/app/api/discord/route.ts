@@ -59,7 +59,11 @@ export async function GET(request: NextRequest) {
 }
 
 export async function PUT(request: NextRequest) {
-  const body = (await request.json().catch(() => null)) as { kingdomId?: unknown; allianceId?: unknown; url?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as {
+    kingdomId?: unknown;
+    allianceId?: unknown;
+    url?: unknown;
+  } | null;
   const target = parseTarget(body);
   if (!target) return fail(400, 'Send kingdomId or allianceId');
   if (!mayUse(await getAccess(), target)) return forbidden(target);

@@ -277,7 +277,12 @@ export default function PlayerForm({ player, kingdomId, allianceId, alliances, o
     }
 
     onSubmit(
-      { ...formData, kingdomId, allianceId: targetAllianceId, allianceRank: (targetAllianceId && formData.allianceRank) || null },
+      {
+        ...formData,
+        kingdomId,
+        allianceId: targetAllianceId,
+        allianceRank: (targetAllianceId && formData.allianceRank) || null,
+      },
       foundPlayerId ?? undefined,
       { createdAlliance }
     );
@@ -335,7 +340,9 @@ export default function PlayerForm({ player, kingdomId, allianceId, alliances, o
           </option>
         ))}
       </select>
-      <small className={styles.readOnlyHint}>Rank in the alliance; Update Alliance keeps it in sync with the game</small>
+      <small className={styles.readOnlyHint}>
+        Rank in the alliance; Update Alliance keeps it in sync with the game
+      </small>
     </div>
   );
 
@@ -514,11 +521,7 @@ export default function PlayerForm({ player, kingdomId, allianceId, alliances, o
           <button type="button" onClick={onCancel} className={styles.cancelButton}>
             Cancel
           </button>
-          <button
-            type="submit"
-            className={styles.submitButton}
-            disabled={isLoading || !formData.playerId}
-          >
+          <button type="submit" className={styles.submitButton} disabled={isLoading || !formData.playerId}>
             {isLoading ? 'Fetching...' : 'Fetch Player'}
           </button>
         </div>

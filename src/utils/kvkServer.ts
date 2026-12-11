@@ -22,7 +22,7 @@ const INFO_MISSING_RETRY_MS = DAY_MS;
 export class KingshotNetError extends Error {
   constructor(
     message: string,
-    readonly status: number,
+    readonly status: number
   ) {
     super(message);
     this.name = 'KingshotNetError';
@@ -38,7 +38,7 @@ async function kingshotGet<T>(path: string, query: Record<string, string | numbe
   } catch (error) {
     throw new KingshotNetError(
       `Couldn't load the KvK data: ${error instanceof Error ? error.message : 'network error'}`,
-      503,
+      503
     );
   }
   if (response.status === 429) {
@@ -47,7 +47,10 @@ async function kingshotGet<T>(path: string, query: Record<string, string | numbe
   }
   const body = (await response.json().catch(() => null)) as { status?: string; error?: string } | null;
   if (!response.ok || !body || body.status === 'error') {
-    throw new KingshotNetError(body?.error ?? `Couldn't load the KvK data (HTTP ${response.status})`, response.status || 502);
+    throw new KingshotNetError(
+      body?.error ?? `Couldn't load the KvK data (HTTP ${response.status})`,
+      response.status || 502
+    );
   }
   return body as T;
 }
@@ -57,7 +60,7 @@ const dbError = (what: string, error: { message: string }) => {
   if (missing) return new Error('The KvK tables are missing: run the KvK migration in Supabase first.');
   if (/lastKvkMatchId|nextKvkSeasonId|nextKvkMatchId/.test(error.message)) {
     return new Error(
-      'kingdom_info has no last / next KvK columns yet: run in Supabase: alter table kingdom_info add column "lastKvkMatchId" bigint, add column "nextKvkSeasonId" integer, add column "nextKvkMatchId" bigint;',
+      'kingdom_info has no last / next KvK columns yet: run in Supabase: alter table kingdom_info add column "lastKvkMatchId" bigint, add column "nextKvkSeasonId" integer, add column "nextKvkMatchId" bigint;'
     );
   }
   return new Error(`${what}: ${error.message}`);
@@ -263,7 +266,7 @@ async function syncMatches(db: SupabaseClient, kingdomId: number, seasons: KvkSe
       nextKvkSeasonId: nextSeasonId,
       nextKvkMatchId: next?.id ?? null,
     },
-    { onConflict: 'kingdomId' },
+    { onConflict: 'kingdomId' }
   );
   if (error) throw dbError('Failed to save the kingdom info', error);
 }
@@ -320,7 +323,7 @@ async function refreshMatchesIfDue(db: SupabaseClient, kingdomId: number, season
 export async function getKingdomMatches(
   db: SupabaseClient,
   kingdomId: number,
-  seasons: KvkSeason[],
+  seasons: KvkSeason[]
 ): Promise<KvkMatch[]> {
   await refreshMatchesIfDue(db, kingdomId, seasons);
   return readMatches(db, kingdomId);
@@ -330,7 +333,7 @@ export async function getKingdomMatches(
 export async function getLastKvkMatch(
   db: SupabaseClient,
   kingdomId: number,
-  seasons: KvkSeason[],
+  seasons: KvkSeason[]
 ): Promise<KvkMatch | null> {
   const row = await refreshMatchesIfDue(db, kingdomId, seasons);
   if (row?.lastKvkMatchId == null) return null;

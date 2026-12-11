@@ -40,11 +40,7 @@ export function createPlayerObject(body: any): Player {
   };
 }
 
-export function updatePlayerObject(
-  id: string,
-  body: any,
-  currentPlayer: Player
-): Player {
+export function updatePlayerObject(id: string, body: any, currentPlayer: Player): Player {
   return {
     id,
     playerId: body.playerId,

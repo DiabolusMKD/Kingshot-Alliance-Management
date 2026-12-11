@@ -1,4 +1,4 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   // Removed 'output: export' to support dynamic API routes
@@ -10,12 +10,12 @@ const nextConfig: NextConfig = {
   async rewrites() {
     if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
       throw new Error(
-        "NEXT_PUBLIC_SUPABASE_URL is not set. Copy your Supabase credentials into .env.local (see SETUP_GUIDE.md)."
+        'NEXT_PUBLIC_SUPABASE_URL is not set. Copy your Supabase credentials into .env.local (see SETUP_GUIDE.md).'
       );
     }
     return [
       {
-        source: "/supabase/:path*",
+        source: '/supabase/:path*',
         destination: `${process.env.NEXT_PUBLIC_SUPABASE_URL}/:path*`,
       },
     ];

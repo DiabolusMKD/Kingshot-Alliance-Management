@@ -35,6 +35,9 @@ export async function GET(_request: NextRequest, ctx: { params: Promise<{ kingdo
       },
     });
   } catch (error) {
-    return fail(error instanceof KingshotNetError ? error.status : 500, error instanceof Error ? error.message : 'Failed');
+    return fail(
+      error instanceof KingshotNetError ? error.status : 500,
+      error instanceof Error ? error.message : 'Failed'
+    );
   }
 }

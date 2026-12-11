@@ -56,7 +56,7 @@ export class MightpulseError extends Error {
   constructor(
     message: string,
     readonly status: number,
-    readonly code?: string,
+    readonly code?: string
   ) {
     super(message);
     this.name = 'MightpulseError';
@@ -86,7 +86,7 @@ export async function mightpulseGet<T>(path: string, query: Record<string, strin
     throw new MightpulseError(
       `Couldn't load the data: ${error instanceof Error ? error.message : 'network error'}`,
       503,
-      'unreachable',
+      'unreachable'
     );
   }
 
@@ -110,7 +110,7 @@ export async function mightpulseGet<T>(path: string, query: Record<string, strin
 export function getMightpulseAlliance(kingdomId: number, tag: string, wait = 30) {
   return mightpulseGet<MightpulseAllianceResponse>(
     `/alliances/${encodeURIComponent(String(kingdomId))}/${encodeURIComponent(tag)}`,
-    { wait },
+    { wait }
   );
 }
 
@@ -142,7 +142,7 @@ interface MightpulseRanksResponse {
 export async function getMightpulseKingdomAlliances(kingdomId: number, limit = 100) {
   const body = await mightpulseGet<MightpulseRanksResponse>(
     `/kingdoms/${encodeURIComponent(String(kingdomId))}/ranks`,
-    { board: 'alliance_power', limit },
+    { board: 'alliance_power', limit }
   );
   return { alliances: body.board?.rows ?? [], capturedAt: body.board?.captured_at ?? null };
 }

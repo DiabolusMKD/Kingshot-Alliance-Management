@@ -18,10 +18,7 @@ export default function JailedBadge({ player, size = 'default' }: JailedBadgePro
   if (!trial) return null;
 
   return (
-    <span
-      className={`${styles.badge} ${size === 'small' ? styles.small : ''}`}
-      aria-label={`Jailed: ${trial.name}`}
-    >
+    <span className={`${styles.badge} ${size === 'small' ? styles.small : ''}`} aria-label={`Jailed: ${trial.name}`}>
       Jailed
       <span className={styles.tooltip} role="tooltip">
         <strong>{trial.name}</strong>

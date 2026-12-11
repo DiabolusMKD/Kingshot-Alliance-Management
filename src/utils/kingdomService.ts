@@ -11,9 +11,7 @@ import { supabase } from './supabaseClient';
  */
 export async function getKingdomCount(): Promise<number> {
   try {
-    const { count, error } = await supabase
-      .from('kingdom')
-      .select('*', { count: 'exact', head: true });
+    const { count, error } = await supabase.from('kingdom').select('*', { count: 'exact', head: true });
 
     if (error) {
       throw new Error(`Failed to fetch kingdom count: ${error.message}`);
@@ -31,11 +29,7 @@ export async function getKingdomCount(): Promise<number> {
  */
 export async function getKingdomById(id: number): Promise<Kingdom | null> {
   try {
-    const { data, error } = await supabase
-      .from('kingdom')
-      .select('*')
-      .eq('id', id)
-      .single();
+    const { data, error } = await supabase.from('kingdom').select('*').eq('id', id).single();
 
     if (error && error.code !== 'PGRST116') {
       throw new Error(`Failed to fetch kingdom: ${error.message}`);

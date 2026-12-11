@@ -1,37 +1,37 @@
-"use client";
+'use client';
 
-import { use, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { Alliance, AllianceEvent, LegionBuildingData, LegionResultKey, Player } from "@/types";
-import Navigation from "@/components/Navigation";
-import Breadcrumbs from "@/components/Breadcrumbs";
-import EventOpponents, { OpponentsState } from "@/components/EventOpponents";
-import { useEventEditorData } from "@/components/useEventEditorData";
-import { getPlayers } from "@/utils/playerService";
-import { getAlliancesByKingdomId } from "@/utils/allianceService";
-import { findAllianceBySlug } from "@/utils/allianceSlug";
-import { findEventBySlug } from "@/utils/eventSlug";
-import { getAllianceEvents } from "@/utils/eventService";
-import { getPowerMode, getPlayerPower, getPowerLabel } from "@/utils/powerMode";
-import { formatEventDateTimeUtc, formatLegionTitle, getLegionSchedules } from "@/utils/legionSchedule";
+import { use, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { Alliance, AllianceEvent, LegionBuildingData, LegionResultKey, Player } from '@/types';
+import Navigation from '@/components/Navigation';
+import Breadcrumbs from '@/components/Breadcrumbs';
+import EventOpponents, { OpponentsState } from '@/components/EventOpponents';
+import { useEventEditorData } from '@/components/useEventEditorData';
+import { getPlayers } from '@/utils/playerService';
+import { getAlliancesByKingdomId } from '@/utils/allianceService';
+import { findAllianceBySlug } from '@/utils/allianceSlug';
+import { findEventBySlug } from '@/utils/eventSlug';
+import { getAllianceEvents } from '@/utils/eventService';
+import { getPowerMode, getPlayerPower, getPowerLabel } from '@/utils/powerMode';
+import { formatEventDateTimeUtc, formatLegionTitle, getLegionSchedules } from '@/utils/legionSchedule';
 import {
   BUILDINGS,
   SwordlandLegion,
   UNDERCELLARS,
   buildingsFromPlacements,
   generateBuildings,
-} from "@/utils/swordlandBuildings";
-import { formatAllianceLabel } from "@/utils/allianceLabel";
-import { formatCompactPower, formatNumbers } from "@/utils/formatNumbers";
-import { MAX_LEGION_PLAYERS, MAX_LEGION_SUBSTITUTES } from "@/utils/constants";
-import { useCanEdit } from "@/components/EditMode";
-import styles from "@/components/EventAssignments.module.css";
+} from '@/utils/swordlandBuildings';
+import { formatAllianceLabel } from '@/utils/allianceLabel';
+import { formatCompactPower, formatNumbers } from '@/utils/formatNumbers';
+import { MAX_LEGION_PLAYERS, MAX_LEGION_SUBSTITUTES } from '@/utils/constants';
+import { useCanEdit } from '@/components/EditMode';
+import styles from '@/components/EventAssignments.module.css';
 
 const EVENT_ID = 1; // Swordland
 
 const LEGIONS: { key: SwordlandLegion; resultKey: LegionResultKey; title: string }[] = [
-  { key: "legion1", resultKey: "legion_1", title: "Legion 1" },
-  { key: "legion2", resultKey: "legion_2", title: "Legion 2" },
+  { key: 'legion1', resultKey: 'legion_1', title: 'Legion 1' },
+  { key: 'legion2', resultKey: 'legion_2', title: 'Legion 2' },
 ];
 
 interface PageProps {
@@ -84,9 +84,9 @@ export default function SwordlandAssignmentsPage({ params, searchParams }: PageP
         ]);
         if (!isMounted) return;
         setPlayers(playerRows);
-        setEvent(eventSlug ? findEventBySlug(events, eventSlug) ?? null : null);
+        setEvent(eventSlug ? (findEventBySlug(events, eventSlug) ?? null) : null);
       } catch (error) {
-        console.error("Failed to load the assignments:", error);
+        console.error('Failed to load the assignments:', error);
         if (isMounted) setEvent(null);
       }
     })();
@@ -102,12 +102,10 @@ export default function SwordlandAssignmentsPage({ params, searchParams }: PageP
   // Our buildings, as saved (generated like the editor when a player has no saved building)
   const ours = useMemo(() => {
     if (!editorData.ready || !editorData.assignments) return null;
-    const pool = new Map(
-      [...editorData.players, ...(editorData.extraPlayers ?? [])].map((p) => [String(p.id), p]),
-    );
+    const pool = new Map([...editorData.players, ...(editorData.extraPlayers ?? [])].map((p) => [String(p.id), p]));
     const powerOf = (p: Player) => getPlayerPower(p, powerMode);
     const placements = new Map(
-      editorData.assignments.map((a) => [String(a.playerId), { position: a.position, positionRole: a.positionRole }]),
+      editorData.assignments.map((a) => [String(a.playerId), { position: a.position, positionRole: a.positionRole }])
     );
     const inLegion = (legion: string) =>
       editorData
@@ -124,7 +122,7 @@ export default function SwordlandAssignmentsPage({ params, searchParams }: PageP
           ? { buildings: saved, substitutes }
           : generateBuildings(list, substitutes, powerOf);
         return [key, data];
-      }),
+      })
     ) as Record<SwordlandLegion, LegionBuildingData>;
   }, [editorData.ready, editorData.assignments, editorData.players, editorData.extraPlayers, powerMode]);
 
@@ -138,9 +136,17 @@ export default function SwordlandAssignmentsPage({ params, searchParams }: PageP
         const opponentAlliance =
           opponent.allianceId != null ? opponents.alliances.get(Number(opponent.allianceId)) : undefined;
         const label = opponentAlliance ? formatAllianceLabel(opponentAlliance) : `[${opponent.allianceTag}]`;
-        const roster = opponent.allianceId != null ? opponents.players.get(Number(opponent.allianceId)) ?? [] : [];
+        const roster = opponent.allianceId != null ? (opponents.players.get(Number(opponent.allianceId)) ?? []) : [];
         if (roster.length === 0) {
-          return [key, { opponentLabel: label, kingdomId: opponent.kingdomId, data: null, note: "No players of this alliance in the app." }];
+          return [
+            key,
+            {
+              opponentLabel: label,
+              kingdomId: opponent.kingdomId,
+              data: null,
+              note: 'No players of this alliance in the app.',
+            },
+          ];
         }
 
         const sorted = [...roster].sort((a, b) => (b.power ?? 0) - (a.power ?? 0));
@@ -159,7 +165,7 @@ export default function SwordlandAssignmentsPage({ params, searchParams }: PageP
               : undefined,
         };
         return [key, prediction];
-      }),
+      })
     ) as Record<SwordlandLegion, Prediction | null>;
   }, [opponents]);
 
@@ -191,7 +197,7 @@ export default function SwordlandAssignmentsPage({ params, searchParams }: PageP
         <div>
           <h1 className={styles.title}>Swordland Assignments</h1>
           <p className={styles.subtitle}>
-            {formatAllianceLabel(alliance)} · {formatEventDateTimeUtc(event.startsAt) ?? "No date set"} · by{" "}
+            {formatAllianceLabel(alliance)} · {formatEventDateTimeUtc(event.startsAt) ?? 'No date set'} · by{' '}
             {getPowerLabel(powerMode)}
           </p>
         </div>
@@ -269,7 +275,7 @@ export default function SwordlandAssignmentsPage({ params, searchParams }: PageP
           eventId={event.id!}
           eventType="swordland"
           ownAllianceId={alliance.id}
-          readOnly={event.status === "completed" || !canEdit}
+          readOnly={event.status === 'completed' || !canEdit}
           onChange={setOpponents}
         />
         <div>
@@ -278,9 +284,9 @@ export default function SwordlandAssignmentsPage({ params, searchParams }: PageP
             className={styles.primaryButton}
             onClick={() => setShowSimulation((v) => !v)}
             disabled={!ours || !opponents || opponents.opponents.length === 0}
-            title={opponents?.opponents.length === 0 ? "Add an opponent first" : undefined}
+            title={opponents?.opponents.length === 0 ? 'Add an opponent first' : undefined}
           >
-            {showSimulation ? "Hide the simulation" : "Simulate opponents' assignments"}
+            {showSimulation ? 'Hide the simulation' : "Simulate opponents' assignments"}
           </button>
         </div>
       </section>
@@ -289,9 +295,9 @@ export default function SwordlandAssignmentsPage({ params, searchParams }: PageP
         <section className={styles.simulation}>
           <h2 className={styles.sectionTitle}>Predicted Assignments</h2>
           <p className={styles.hint}>
-            A guess: the opponent&apos;s strongest players by power, as many as they registered, then their
-            substitutes, placed on the buildings the same way as ours. Their Swordland power isn&apos;t known, so both
-            sides are compared by power; the stronger side of each building is highlighted.
+            A guess: the opponent&apos;s strongest players by power, as many as they registered, then their substitutes,
+            placed on the buildings the same way as ours. Their Swordland power isn&apos;t known, so both sides are
+            compared by power; the stronger side of each building is highlighted.
           </p>
           {LEGIONS.map(({ key, resultKey, title }) => {
             const prediction = predictions[key];
@@ -313,8 +319,8 @@ export default function SwordlandAssignmentsPage({ params, searchParams }: PageP
                   <>
                     {prediction.note && <p className={styles.warning}>{prediction.note}</p>}
                     <div className={styles.matchGrid}>
-                      {[...BUILDINGS, "Substitutes"].map((building) => {
-                        const isSubs = building === "Substitutes";
+                      {[...BUILDINGS, 'Substitutes'].map((building) => {
+                        const isSubs = building === 'Substitutes';
                         const left = isSubs ? ours[key].substitutes : buildingPlayers(ours[key], building);
                         const right = isSubs
                           ? prediction.data!.substitutes
@@ -339,7 +345,7 @@ export default function SwordlandAssignmentsPage({ params, searchParams }: PageP
           })}
         </section>
       )}
-    </>,
+    </>
   );
 }
 
@@ -362,8 +368,8 @@ function Matchup({
 }) {
   const leftTotal = left.reduce((sum, p) => sum + power(p), 0);
   const rightTotal = right.reduce((sum, p) => sum + power(p), 0);
-  const side = (list: Player[], align: "left" | "right") => (
-    <ol className={`${styles.matchSide} ${align === "right" ? styles.matchRight : ""}`}>
+  const side = (list: Player[], align: 'left' | 'right') => (
+    <ol className={`${styles.matchSide} ${align === 'right' ? styles.matchRight : ''}`}>
       {list.length === 0 ? (
         <li className={styles.muted}>None</li>
       ) : (
@@ -386,12 +392,12 @@ function Matchup({
         <span>{title}</span>
         <span className={rightTotal > leftTotal ? styles.stronger : undefined}>{formatCompactPower(rightTotal)}</span>
       </h4>
-      <div className={`${styles.matchBody} ${scroll ? styles.scrollBox : ""}`}>
-        {side(left, "left")}
+      <div className={`${styles.matchBody} ${scroll ? styles.scrollBox : ''}`}>
+        {side(left, 'left')}
         <span className={styles.vs} aria-label="versus">
           vs
         </span>
-        {side(right, "right")}
+        {side(right, 'right')}
       </div>
     </article>
   );

@@ -79,7 +79,6 @@ export default function PlayerCard({ player, allianceLabel, href }: PlayerCardPr
           </div>
         )}
       </div>
-
     </>
   );
 

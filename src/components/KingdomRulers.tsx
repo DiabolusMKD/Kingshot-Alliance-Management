@@ -99,7 +99,10 @@ export default function KingdomRulers({ kingdomId }: { kingdomId: number }) {
     setIsSaving(true);
     try {
       const { key, kingdomId: keyKingdom } = await generateKingKey(kingdomId);
-      setKingLink({ url: `${window.location.origin}/${keyKingdom}?mode=${encodeURIComponent(key)}`, kingdomId: keyKingdom });
+      setKingLink({
+        url: `${window.location.origin}/${keyKingdom}?mode=${encodeURIComponent(key)}`,
+        kingdomId: keyKingdom,
+      });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Failed to generate the King link');
     } finally {
@@ -159,7 +162,9 @@ export default function KingdomRulers({ kingdomId }: { kingdomId: number }) {
           <span className={styles.none}>No ruler set</span>
         )}
         {ruler && until && (
-          <span className={styles.term}>{termEnded ? `Term ended ${formatDate(until)}` : `Until ${formatDate(until)}`}</span>
+          <span className={styles.term}>
+            {termEnded ? `Term ended ${formatDate(until)}` : `Until ${formatDate(until)}`}
+          </span>
         )}
         {ruleNote && <span className={styles.ruleNote}>{ruleNote}</span>}
       </div>
@@ -171,7 +176,7 @@ export default function KingdomRulers({ kingdomId }: { kingdomId: number }) {
             className={styles.button}
             onClick={() => setPicking('king')}
             disabled={isSaving || rule.kind === 'highKing'}
-            title={rule.kind === 'highKing' ? 'Only a High King can rule until the High King\'s term ends' : undefined}
+            title={rule.kind === 'highKing' ? "Only a High King can rule until the High King's term ends" : undefined}
           >
             {isKing ? 'Change King' : 'Set King'}
           </button>
@@ -231,7 +236,7 @@ export default function KingdomRulers({ kingdomId }: { kingdomId: number }) {
             onPick={(p) =>
               save(
                 picking === 'highKing' ? { highKingPlayerId: Number(p.id) } : { kingPlayerId: Number(p.id) },
-                `${p.aliasName || p.name} is now ${picking === 'highKing' ? 'High King' : 'King'}`,
+                `${p.aliasName || p.name} is now ${picking === 'highKing' ? 'High King' : 'King'}`
               )
             }
           />
@@ -246,11 +251,13 @@ export default function KingdomRulers({ kingdomId }: { kingdomId: number }) {
           browser: kingdom-wide gift codes, updating every player and the Jail
           {isHighKing && highKingWindow
             ? ` (which also takes players of Kingdom ${
-                kingLink?.kingdomId === highKingWindow.fromKingdom ? highKingWindow.otherKingdom : highKingWindow.fromKingdom
+                kingLink?.kingdomId === highKingWindow.fromKingdom
+                  ? highKingWindow.otherKingdom
+                  : highKingWindow.fromKingdom
               })`
             : ''}
-          . It stops working when the term ends{until ? ` (${formatDate(until)})` : ''} or the ruler changes. It
-          is shown only once; generate a new one to revoke it.
+          . It stops working when the term ends{until ? ` (${formatDate(until)})` : ''} or the ruler changes. It is
+          shown only once; generate a new one to revoke it.
         </p>
         <div className={styles.linkRow}>
           <input className={styles.linkInput} value={kingLink?.url ?? ''} readOnly onFocus={(e) => e.target.select()} />

@@ -7,30 +7,30 @@
  *   formatNumbers(1234567.89) => "1,234,567.89"
  */
 export const formatNumbers = (num: number): string => {
-    if (isNaN(num)) {
-        return "0";
+  if (isNaN(num)) {
+    return '0';
+  }
+  const formatted = num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  if (formatted.includes('.')) {
+    const [integer, decimal] = formatted.split('.');
+    if (decimal === '00') {
+      return integer;
     }
-    const formatted = num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-    if (formatted.includes(".")) {
-        const [integer, decimal] = formatted.split(".");
-        if (decimal === "00") {
-            return integer;
-        }
-    }
-    return formatted;
-}
+  }
+  return formatted;
+};
 
 /**
  * Formats a power value with a space between each group of three digits.
  * Uses a non-breaking space so a number never wraps onto two lines.
  * Example: formatPower(152384920) => "152 384 920"
  */
-export const formatPower = (num: number): string => formatNumbers(Number(num)).replace(/,/g, " ");
+export const formatPower = (num: number): string => formatNumbers(Number(num)).replace(/,/g, ' ');
 
 const COMPACT_UNITS: { value: number; suffix: string }[] = [
-  { value: 1_000_000_000, suffix: "B" },
-  { value: 1_000_000, suffix: "M" },
-  { value: 1_000, suffix: "K" },
+  { value: 1_000_000_000, suffix: 'B' },
+  { value: 1_000_000, suffix: 'M' },
+  { value: 1_000, suffix: 'K' },
 ];
 
 /**
@@ -40,8 +40,8 @@ const COMPACT_UNITS: { value: number; suffix: string }[] = [
  */
 export const formatCompactPower = (num: number): string => {
   const value = Number(num);
-  if (!Number.isFinite(value)) return "0";
-  const sign = value < 0 ? "-" : "";
+  if (!Number.isFinite(value)) return '0';
+  const sign = value < 0 ? '-' : '';
   const abs = Math.abs(value);
   const unit = COMPACT_UNITS.find((u) => abs >= u.value);
   if (!unit) return `${sign}${Math.floor(abs)}`;
@@ -49,5 +49,5 @@ export const formatCompactPower = (num: number): string => {
   const tenths = Math.floor(abs / (unit.value / 10));
   const whole = Math.floor(tenths / 10);
   const decimal = tenths % 10;
-  return `${sign}${whole}${decimal ? `,${decimal}` : ""}${unit.suffix}`;
+  return `${sign}${whole}${decimal ? `,${decimal}` : ''}${unit.suffix}`;
 };

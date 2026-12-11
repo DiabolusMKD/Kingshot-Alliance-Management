@@ -80,7 +80,11 @@ async function resolveKingKeyHash(keyHash: string): Promise<KingAccess | null> {
 export async function getJailKingdoms(db: SupabaseClient, kingdomId: number): Promise<number[]> {
   const { data: kingdom } = await db.from('kingdom').select('*').eq('id', kingdomId).maybeSingle();
   if (!kingdom?.highKingPlayerId || !isActive(kingdom.rulerUntil)) return [kingdomId];
-  const { data: highKing } = await db.from('player').select('kingdomId').eq('id', kingdom.highKingPlayerId).maybeSingle();
+  const { data: highKing } = await db
+    .from('player')
+    .select('kingdomId')
+    .eq('id', kingdom.highKingPlayerId)
+    .maybeSingle();
   if (!highKing || Number(highKing.kingdomId) !== kingdomId) return [kingdomId];
 
   const { data: ruled } = await db.from('kingdom').select('*').eq('highKingPlayerId', kingdom.highKingPlayerId);

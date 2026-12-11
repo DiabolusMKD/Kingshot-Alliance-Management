@@ -42,7 +42,7 @@ export class AllianceNotFoundError extends Error {
 export class AllianceCooldownError extends Error {
   constructor(
     message: string,
-    readonly retryAt?: string,
+    readonly retryAt?: string
   ) {
     super(message);
     this.name = 'AllianceCooldownError';
@@ -97,7 +97,7 @@ async function inBatches<T>(items: T[], size: number, task: (item: T) => Promise
 export async function importGameAlliance(
   kingdomId: number,
   game: GameAlliance,
-  onProgress?: (done: number, total: number) => void,
+  onProgress?: (done: number, total: number) => void
 ): Promise<AllianceImportResult> {
   const tag = game.alliance.abbr;
   const name = game.alliance.name || tag;
@@ -130,7 +130,14 @@ export async function importGameAlliance(
   if (error) throw new Error(`Failed to load players: ${error.message}`);
   const byGameId = new Map((data as Player[]).map((p) => [String(p.playerId), p]));
 
-  const result: AllianceImportResult = { alliance, createdAlliance: !existing, added: 0, updated: 0, removed: [], failed: [] };
+  const result: AllianceImportResult = {
+    alliance,
+    createdAlliance: !existing,
+    added: 0,
+    updated: 0,
+    removed: [],
+    failed: [],
+  };
   let done = 0;
   onProgress?.(0, game.members.length);
 
@@ -184,14 +191,17 @@ export async function importGameAlliance(
     .eq('allianceId', alliance.id);
   if (membersError) throw new Error(`Failed to load the alliance's players: ${membersError.message}`);
   const leavers = (members as Pick<Player, 'id' | 'playerId' | 'name' | 'aliasName'>[]).filter(
-    (p) => !roster.has(String(p.playerId)),
+    (p) => !roster.has(String(p.playerId))
   );
   // An empty roster is an API hiccup, not everyone leaving: never empty the alliance
   if (leavers.length > 0 && game.members.length > 0) {
     const { error: removeError } = await supabase
       .from('player')
       .update({ allianceId: null, allianceRank: null })
-      .in('id', leavers.map((p) => p.id));
+      .in(
+        'id',
+        leavers.map((p) => p.id)
+      );
     if (removeError) throw new Error(`Failed to remove players who left: ${removeError.message}`);
     result.removed = leavers.map((p) => p.name || p.aliasName);
   }
@@ -240,7 +250,7 @@ export const findAppAlliance = (alliances: Alliance[], game: Pick<KingdomGameAll
  */
 export async function addKingdomGameAlliances(
   kingdomId: number,
-  picked: KingdomGameAlliance[],
+  picked: KingdomGameAlliance[]
 ): Promise<{ added: Alliance[]; failed: { tag: string; error: string }[] }> {
   const existing = await getAlliancesByKingdomId(kingdomId);
   const added: Alliance[] = [];

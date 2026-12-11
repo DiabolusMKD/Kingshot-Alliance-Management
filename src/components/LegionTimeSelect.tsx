@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { LEGION_START_TIMES, LegionSchedule } from "@/utils/legionSchedule";
-import { useCanEdit } from "./EditMode";
-import styles from "./LegionTimeSelect.module.css";
+import { LEGION_START_TIMES, LegionSchedule } from '@/utils/legionSchedule';
+import { useCanEdit } from './EditMode';
+import styles from './LegionTimeSelect.module.css';
 
 interface LegionTimeSelectProps {
   /** Used for the accessible name, e.g. "Legion 1" */
@@ -25,7 +25,7 @@ export default function LegionTimeSelect({ legionTitle, schedule, onChange }: Le
       {schedule.weekday && <span className={styles.weekday}>{schedule.weekday}</span>}
       <select
         className={styles.select}
-        value={schedule.time ?? ""}
+        value={schedule.time ?? ''}
         onChange={(e) => onChange(e.target.value || null)}
         disabled={!canEdit}
         aria-label={`${legionTitle} start time`}

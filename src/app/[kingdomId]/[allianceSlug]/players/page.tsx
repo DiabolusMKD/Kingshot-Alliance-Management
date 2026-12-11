@@ -56,8 +56,8 @@ export default function PlayersPage({ params }: PlayersPageProps) {
   const [viewMode, setViewMode] = useState<'table' | 'card'>('table');
   const [isExportDialogOpen, setIsExportDialogOpen] = useState(false);
   const [isSwordlandDialogOpen, setIsSwordlandDialogOpen] = useState(false);
-  const [selectedColumns, setSelectedColumns] = useState<Record<string, boolean>>(
-    () => Object.fromEntries(CSV_COLUMNS.map((column) => [column.key, true]))
+  const [selectedColumns, setSelectedColumns] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(CSV_COLUMNS.map((column) => [column.key, true]))
   );
 
   const loadPlayers = async (allianceId: number) => {
@@ -147,9 +147,13 @@ export default function PlayersPage({ params }: PlayersPageProps) {
           <div key={label} className={styles.changeRow}>
             <span className={styles.changeLabel}>{label}</span>
             <span className={styles.changeValues}>
-              <span className={styles.changeValue} title={oldValue || '-'}>{oldValue || '-'}</span>
+              <span className={styles.changeValue} title={oldValue || '-'}>
+                {oldValue || '-'}
+              </span>
               <span className={styles.changeArrow}>→</span>
-              <span className={styles.changeValue} title={newValue || '-'}>{newValue || '-'}</span>
+              <span className={styles.changeValue} title={newValue || '-'}>
+                {newValue || '-'}
+              </span>
             </span>
           </div>
         ))}
@@ -195,7 +199,11 @@ export default function PlayersPage({ params }: PlayersPageProps) {
     }
   };
 
-  const { startUpdate, isUpdating: isUpdatingPlayers, dialog: updatePlayersDialog } = usePlayersUpdater({
+  const {
+    startUpdate,
+    isUpdating: isUpdatingPlayers,
+    dialog: updatePlayersDialog,
+  } = usePlayersUpdater({
     kingdomId: kingdomIdNumber,
     kingdomAlliances,
     onFinished: async () => {
@@ -290,25 +298,25 @@ export default function PlayersPage({ params }: PlayersPageProps) {
                 </button>
               </div>
               {canEdit && (
-              <>
-              <button onClick={handleAddPlayer} className={styles.addButton}>
-                + Add Player
-              </button>
-              <button
-                onClick={() => startUpdate(players)}
-                className={styles.secondaryButton}
-                disabled={isUpdatingPlayers || players.length === 0}
-              >
-                {isUpdatingPlayers ? 'Updating...' : 'Update All Players'}
-              </button>
-              <button
-                onClick={() => setIsSwordlandDialogOpen(true)}
-                className={styles.secondaryButton}
-                disabled={players.length === 0}
-              >
-                Update Swordland Power
-              </button>
-              </>
+                <>
+                  <button onClick={handleAddPlayer} className={styles.addButton}>
+                    + Add Player
+                  </button>
+                  <button
+                    onClick={() => startUpdate(players)}
+                    className={styles.secondaryButton}
+                    disabled={isUpdatingPlayers || players.length === 0}
+                  >
+                    {isUpdatingPlayers ? 'Updating...' : 'Update All Players'}
+                  </button>
+                  <button
+                    onClick={() => setIsSwordlandDialogOpen(true)}
+                    className={styles.secondaryButton}
+                    disabled={players.length === 0}
+                  >
+                    Update Swordland Power
+                  </button>
+                </>
               )}
             </div>
           </div>
@@ -358,11 +366,7 @@ export default function PlayersPage({ params }: PlayersPageProps) {
         />
       </Dialog>
 
-      <Dialog
-        isOpen={isExportDialogOpen}
-        title="Export to CSV"
-        onClose={() => setIsExportDialogOpen(false)}
-      >
+      <Dialog isOpen={isExportDialogOpen} title="Export to CSV" onClose={() => setIsExportDialogOpen(false)}>
         <div className={styles.exportDialog}>
           <p className={styles.exportHint}>Choose which columns to include:</p>
           <div className={styles.exportColumns}>
@@ -378,11 +382,7 @@ export default function PlayersPage({ params }: PlayersPageProps) {
             ))}
           </div>
           <div className={styles.exportActions}>
-            <button
-              type="button"
-              className={styles.cancelButton}
-              onClick={() => setIsExportDialogOpen(false)}
-            >
+            <button type="button" className={styles.cancelButton} onClick={() => setIsExportDialogOpen(false)}>
               Cancel
             </button>
             <button

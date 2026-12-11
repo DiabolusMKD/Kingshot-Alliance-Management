@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
-import styles from "./Toast.module.css";
+import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
+import styles from './Toast.module.css';
 
-export type ToastType = "success" | "warning" | "error" | "info";
+export type ToastType = 'success' | 'warning' | 'error' | 'info';
 
 interface ToastItem {
   id: number;
@@ -65,18 +65,18 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       setToasts((prev) => [...prev, { id, type, message }]);
       setTimeout(() => dismiss(id), duration);
     },
-    [dismiss],
+    [dismiss]
   );
 
   const api = useMemo<ToastApi>(
     () => ({
       show,
-      success: (message, duration) => show("success", message, duration),
-      warning: (message, duration) => show("warning", message, duration),
-      error: (message, duration) => show("error", message, duration),
-      info: (message, duration) => show("info", message, duration),
+      success: (message, duration) => show('success', message, duration),
+      warning: (message, duration) => show('warning', message, duration),
+      error: (message, duration) => show('error', message, duration),
+      info: (message, duration) => show('info', message, duration),
     }),
-    [show],
+    [show]
   );
 
   return (
@@ -87,7 +87,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           <div
             key={toast.id}
             className={`${styles.toast} ${styles[toast.type]}`}
-            role={toast.type === "error" ? "alert" : "status"}
+            role={toast.type === 'error' ? 'alert' : 'status'}
           >
             <svg
               className={styles.icon}
@@ -122,7 +122,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 export function useToast(): ToastApi {
   const context = useContext(ToastContext);
   if (!context) {
-    throw new Error("useToast must be used within a ToastProvider");
+    throw new Error('useToast must be used within a ToastProvider');
   }
   return context;
 }

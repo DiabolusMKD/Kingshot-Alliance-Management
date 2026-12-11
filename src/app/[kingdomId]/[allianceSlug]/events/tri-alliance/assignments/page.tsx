@@ -1,18 +1,18 @@
-"use client";
+'use client';
 
-import { use, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { Alliance, AllianceEvent, LegionResultKey, Player } from "@/types";
-import Navigation from "@/components/Navigation";
-import Breadcrumbs from "@/components/Breadcrumbs";
-import EventOpponents, { OpponentsState } from "@/components/EventOpponents";
-import { useEventEditorData } from "@/components/useEventEditorData";
-import { getPlayers } from "@/utils/playerService";
-import { getAlliancesByKingdomId } from "@/utils/allianceService";
-import { findAllianceBySlug } from "@/utils/allianceSlug";
-import { findEventBySlug } from "@/utils/eventSlug";
-import { getAllianceEvents } from "@/utils/eventService";
-import { formatEventDateTimeUtc, formatLegionTitle, getLegionSchedules } from "@/utils/legionSchedule";
+import { use, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { Alliance, AllianceEvent, LegionResultKey, Player } from '@/types';
+import Navigation from '@/components/Navigation';
+import Breadcrumbs from '@/components/Breadcrumbs';
+import EventOpponents, { OpponentsState } from '@/components/EventOpponents';
+import { useEventEditorData } from '@/components/useEventEditorData';
+import { getPlayers } from '@/utils/playerService';
+import { getAlliancesByKingdomId } from '@/utils/allianceService';
+import { findAllianceBySlug } from '@/utils/allianceSlug';
+import { findEventBySlug } from '@/utils/eventSlug';
+import { getAllianceEvents } from '@/utils/eventService';
+import { formatEventDateTimeUtc, formatLegionTitle, getLegionSchedules } from '@/utils/legionSchedule';
 import {
   Placements,
   TEAM_LABELS,
@@ -22,7 +22,7 @@ import {
   splitLegion,
   teamPlayers,
   triPower,
-} from "@/utils/triAllianceTeams";
+} from '@/utils/triAllianceTeams';
 import {
   OWN_BATTLE_COLOR,
   SIDE_TEAMS,
@@ -33,20 +33,20 @@ import {
   legionSides,
   resolveColors,
   sideFacing,
-} from "@/utils/triAllianceColors";
-import { formatAllianceLabel } from "@/utils/allianceLabel";
-import { formatCompactPower, formatNumbers } from "@/utils/formatNumbers";
-import { MAX_LEGION_PLAYERS, MAX_LEGION_SUBSTITUTES } from "@/utils/constants";
-import { useCanEdit } from "@/components/EditMode";
-import styles from "@/components/EventAssignments.module.css";
+} from '@/utils/triAllianceColors';
+import { formatAllianceLabel } from '@/utils/allianceLabel';
+import { formatCompactPower, formatNumbers } from '@/utils/formatNumbers';
+import { MAX_LEGION_PLAYERS, MAX_LEGION_SUBSTITUTES } from '@/utils/constants';
+import { useCanEdit } from '@/components/EditMode';
+import styles from '@/components/EventAssignments.module.css';
 
 const EVENT_ID = 2; // Tri-Alliance
 
-type TriLegion = "legion1" | "legion2";
+type TriLegion = 'legion1' | 'legion2';
 
 const LEGIONS: { key: TriLegion; substitutes: string; resultKey: LegionResultKey; title: string }[] = [
-  { key: "legion1", substitutes: "substituteLegion1", resultKey: "legion_1", title: "Legion 1" },
-  { key: "legion2", substitutes: "substituteLegion2", resultKey: "legion_2", title: "Legion 2" },
+  { key: 'legion1', substitutes: 'substituteLegion1', resultKey: 'legion_1', title: 'Legion 1' },
+  { key: 'legion2', substitutes: 'substituteLegion2', resultKey: 'legion_2', title: 'Legion 2' },
 ];
 
 interface PageProps {
@@ -106,9 +106,9 @@ export default function TriAllianceAssignmentsPage({ params, searchParams }: Pag
         ]);
         if (!isMounted) return;
         setPlayers(playerRows);
-        setEvent(eventSlug ? findEventBySlug(events, eventSlug) ?? null : null);
+        setEvent(eventSlug ? (findEventBySlug(events, eventSlug) ?? null) : null);
       } catch (error) {
-        console.error("Failed to load the assignments:", error);
+        console.error('Failed to load the assignments:', error);
         if (isMounted) setEvent(null);
       }
     })();
@@ -123,11 +123,9 @@ export default function TriAllianceAssignmentsPage({ params, searchParams }: Pag
   // Our teams, as saved (generated like the editor when a player has no saved team)
   const ours = useMemo(() => {
     if (!editorData.ready || !editorData.assignments) return null;
-    const pool = new Map(
-      [...editorData.players, ...(editorData.extraPlayers ?? [])].map((p) => [String(p.id), p]),
-    );
+    const pool = new Map([...editorData.players, ...(editorData.extraPlayers ?? [])].map((p) => [String(p.id), p]));
     const placements: Placements = new Map(
-      editorData.assignments.map((a) => [String(a.playerId), { position: a.position, positionRole: a.positionRole }]),
+      editorData.assignments.map((a) => [String(a.playerId), { position: a.position, positionRole: a.positionRole }])
     );
     const inLegion = (legion: string) =>
       editorData
@@ -142,7 +140,7 @@ export default function TriAllianceAssignmentsPage({ params, searchParams }: Pag
           teams: savedOrGeneratedTeams(inLegion(key), placements).map(sortedTeam),
           substitutes: inLegion(substitutes).sort(byTriPower),
         },
-      ]),
+      ])
     ) as Record<TriLegion, LegionTeams>;
   }, [editorData.ready, editorData.assignments, editorData.players, editorData.extraPlayers]);
 
@@ -157,15 +155,15 @@ export default function TriAllianceAssignmentsPage({ params, searchParams }: Pag
           .map((opponent, index, legionOpponents): Prediction => {
             const color = resolveColors(
               opponents.ownColors[resultKey],
-              legionOpponents.map((o) => o.color ?? null),
+              legionOpponents.map((o) => o.color ?? null)
             ).opponents[index];
             const opponentAlliance =
               opponent.allianceId != null ? opponents.alliances.get(Number(opponent.allianceId)) : undefined;
             const label = opponentAlliance ? formatAllianceLabel(opponentAlliance) : `[${opponent.allianceTag}]`;
             const base = { opponentId: opponent.id, color, opponentLabel: label, kingdomId: opponent.kingdomId };
             const roster =
-              opponent.allianceId != null ? opponents.players.get(Number(opponent.allianceId)) ?? [] : [];
-            if (roster.length === 0) return { ...base, data: null, note: "No players of this alliance in the app." };
+              opponent.allianceId != null ? (opponents.players.get(Number(opponent.allianceId)) ?? []) : [];
+            if (roster.length === 0) return { ...base, data: null, note: 'No players of this alliance in the app.' };
 
             const sorted = [...roster].sort((a, b) => (b.power ?? 0) - (a.power ?? 0));
             const combatantCount = Math.min(opponent.registeredCombatants, MAX_LEGION_PLAYERS);
@@ -182,7 +180,7 @@ export default function TriAllianceAssignmentsPage({ params, searchParams }: Pag
                   : undefined,
             };
           }),
-      ]),
+      ])
     ) as Record<TriLegion, Prediction[]>;
   }, [opponents]);
 
@@ -195,7 +193,7 @@ export default function TriAllianceAssignmentsPage({ params, searchParams }: Pag
       LEGIONS.map(({ key, resultKey }) => {
         const legionOpponents = opponents.opponents.filter((o) => o.legion === resultKey);
         return [key, legionSides(opponents.ownColors[resultKey], legionOpponents)];
-      }),
+      })
     ) as Record<TriLegion, ReturnType<typeof legionSides>>;
   }, [opponents]);
   // The simulation compares by power on both sides: the opponents' tri-alliance power isn't known
@@ -235,7 +233,7 @@ export default function TriAllianceAssignmentsPage({ params, searchParams }: Pag
         <div>
           <h1 className={styles.title}>Tri-Alliance Assignments</h1>
           <p className={styles.subtitle}>
-            {formatAllianceLabel(alliance)} · {formatEventDateTimeUtc(event.startsAt) ?? "No date set"} · by
+            {formatAllianceLabel(alliance)} · {formatEventDateTimeUtc(event.startsAt) ?? 'No date set'} · by
             Tri-Alliance Power
           </p>
         </div>
@@ -272,11 +270,11 @@ export default function TriAllianceAssignmentsPage({ params, searchParams }: Pag
                     <PlayerCount players={teamPlayers(team)} power={triPower} />
                   </h3>
                   {(() => {
-                    const facing = sides?.[key][index < 2 ? "right" : "left"];
+                    const facing = sides?.[key][index < 2 ? 'right' : 'left'];
                     return facing ? (
                       <p className={styles.facingLine}>
                         vs <ColorName color={facing.color} />
-                        {facing.tag && ` [${facing.tag}]`} {index < 2 ? "left" : "right"} side
+                        {facing.tag && ` [${facing.tag}]`} {index < 2 ? 'left' : 'right'} side
                       </p>
                     ) : null;
                   })()}
@@ -315,8 +313,8 @@ export default function TriAllianceAssignmentsPage({ params, searchParams }: Pag
           eventId={event.id!}
           eventType="tri-alliance"
           ownAllianceId={alliance.id}
-          readOnly={event.status === "completed" || !canEdit}
-          isCompleted={event.status === "completed"}
+          readOnly={event.status === 'completed' || !canEdit}
+          isCompleted={event.status === 'completed'}
           onChange={setOpponents}
         />
         {/* Only once there's someone to simulate */}
@@ -328,7 +326,7 @@ export default function TriAllianceAssignmentsPage({ params, searchParams }: Pag
               onClick={() => setShowSimulation((v) => !v)}
               disabled={!ours}
             >
-              {showSimulation ? "Hide the simulation" : "Simulate opponents' assignments"}
+              {showSimulation ? 'Hide the simulation' : "Simulate opponents' assignments"}
             </button>
           </div>
         )}
@@ -340,8 +338,8 @@ export default function TriAllianceAssignmentsPage({ params, searchParams }: Pag
           <p className={styles.hint}>
             A guess: each opponent&apos;s strongest players by power, as many as they registered, then their
             substitutes, split into the teams the same way as ours. Their tri-alliance power isn&apos;t known, so both
-            sides are compared by power; the stronger side of each team is highlighted. Once the matchmaking is done
-            and the colors are set (ours too), each side is matched with the side it fights: Purple is on Yellow&apos;s
+            sides are compared by power; the stronger side of each team is highlighted. Once the matchmaking is done and
+            the colors are set (ours too), each side is matched with the side it fights: Purple is on Yellow&apos;s
             right, Red on Purple&apos;s right and Yellow on Red&apos;s right.
           </p>
           {LEGIONS.map(({ key, resultKey, title }) => (
@@ -359,8 +357,8 @@ export default function TriAllianceAssignmentsPage({ params, searchParams }: Pag
                         const side = sideFacing(sides?.[key].own ?? null, prediction.color);
                         return side ? (
                           <span className={styles.sideHint}>
-                            our {side} side (Team {side === "right" ? "1 + 2" : "3 + 4"}) vs their{" "}
-                            {side === "right" ? "left" : "right"} side
+                            our {side} side (Team {side === 'right' ? '1 + 2' : '3 + 4'}) vs their{' '}
+                            {side === 'right' ? 'left' : 'right'} side
                           </span>
                         ) : (
                           <span className={styles.sideHint}>set the colors to see which sides fight</span>
@@ -377,7 +375,7 @@ export default function TriAllianceAssignmentsPage({ params, searchParams }: Pag
                             const side = sideFacing(sides?.[key].own ?? null, prediction.color);
                             // Colors known: our side against the side of theirs it faces
                             if (side) {
-                              const theirSide: TriSide = side === "right" ? "left" : "right";
+                              const theirSide: TriSide = side === 'right' ? 'left' : 'right';
                               return SIDE_TEAMS[side].map((ourIndex, i) => {
                                 const theirIndex = SIDE_TEAMS[theirSide][i];
                                 return (
@@ -418,16 +416,16 @@ export default function TriAllianceAssignmentsPage({ params, searchParams }: Pag
           ))}
         </section>
       )}
-    </>,
+    </>
   );
 }
 
 /** An opponent's color, or ours (own): always Blue in the battle */
 function ColorName({ color, own = false }: { color?: TriColor; own?: boolean }) {
   const hex = own ? OWN_BATTLE_COLOR.hex : color ? TRI_COLOR_HEX[color] : undefined;
-  const label = own ? OWN_BATTLE_COLOR.label : color ? TRI_COLOR_LABELS[color] : "";
+  const label = own ? OWN_BATTLE_COLOR.label : color ? TRI_COLOR_LABELS[color] : '';
   return (
-    <span className={styles.colorName} style={{ "--swatch": hex } as React.CSSProperties}>
+    <span className={styles.colorName} style={{ '--swatch': hex } as React.CSSProperties}>
       {label}
     </span>
   );
@@ -451,10 +449,10 @@ function Matchup({
   const sum = (team: Team) => teamPlayers(team).reduce((total, p) => total + power(p), 0);
   const leftTotal = sum(left);
   const rightTotal = sum(right);
-  const side = (team: Team, align: "left" | "right") => {
+  const side = (team: Team, align: 'left' | 'right') => {
     const list = teamPlayers(team);
     return (
-      <ol className={`${styles.matchSide} ${align === "right" ? styles.matchRight : ""}`}>
+      <ol className={`${styles.matchSide} ${align === 'right' ? styles.matchRight : ''}`}>
         {list.length === 0 ? (
           <li className={styles.muted}>None</li>
         ) : (
@@ -478,12 +476,12 @@ function Matchup({
         <span>{title}</span>
         <span className={rightTotal > leftTotal ? styles.stronger : undefined}>{formatCompactPower(rightTotal)}</span>
       </h4>
-      <div className={`${styles.matchBody} ${scroll ? styles.scrollBox : ""}`}>
-        {side(left, "left")}
+      <div className={`${styles.matchBody} ${scroll ? styles.scrollBox : ''}`}>
+        {side(left, 'left')}
         <span className={styles.vs} aria-label="versus">
           vs
         </span>
-        {side(right, "right")}
+        {side(right, 'right')}
       </div>
     </article>
   );

@@ -11,11 +11,7 @@ export const SETTING_KEYS = {
 } as const;
 
 export async function getSetting<T = unknown>(key: string): Promise<T | null> {
-  const { data, error } = await supabase
-    .from('app_settings')
-    .select('value')
-    .eq('key', key)
-    .maybeSingle();
+  const { data, error } = await supabase.from('app_settings').select('value').eq('key', key).maybeSingle();
 
   if (error) {
     console.error(`[settings] Failed to read "${key}":`, error.message);

@@ -156,76 +156,72 @@ export default function EventList({
 
   const playerCount = (event: AllianceEvent) => event.event_player?.[0]?.count ?? 0;
 
-  type CardOptions = { allowDelete: boolean; /** SSL badge text after "SSL · " (default: the season's name) */ sslLabel?: string };
+  type CardOptions = {
+    allowDelete: boolean;
+    /** SSL badge text after "SSL · " (default: the season's name) */ sslLabel?: string;
+  };
 
   const renderEventCard = (event: AllianceEvent, { allowDelete, sslLabel }: CardOptions) => (
-        <div key={event.id} className={styles.eventCard}>
-          {/* The whole card opens the event (a full-card button under the content) */}
-          <button
-            type="button"
-            className={styles.cardOpen}
-            onClick={() => onEventClick(event)}
-            aria-label={`Open event of ${formatDate(event.startsAt)}`}
-          />
-          <div className={styles.cardHeader}>
-            <div className={styles.dateInfo}>
-              <span className={styles.date}>{formatDate(event.startsAt)}</span>
-              <span className={`${styles.status} ${getStatusColor(event.status)}`}>
-                {event.status}
-              </span>
-              {event.eventVariant === 'sls' && (
-                <span className={styles.variantBadge} title="Swordland Summit League">
-                  SSL
-                  {sslLabel
-                    ? ` · ${sslLabel}`
-                    : seasons.find((s) => s.id === event.seasonId)
-                      ? ` · ${seasons.find((s) => s.id === event.seasonId)!.name}`
-                      : ''}
-                </span>
-              )}
-            </div>
-            {/* Completed events keep their results and player history: they can't be deleted */}
-            {allowDelete && canEdit && event.status !== 'completed' && (
-              <button
-                onClick={() => onDeleteEvent(event.id!)}
-                className={styles.deleteBtn}
-                title="Delete event"
-              >
-                ✕
-              </button>
-            )}
-          </div>
-
-          <div className={styles.cardBody}>
-            {event.rules && (
-              <div className={styles.field}>
-                <label>Rules:</label>
-                <p>{event.rules}</p>
-              </div>
-            )}
-
-            {renderOpponents(event)}
-
-            {renderResults(event)}
-
-            {event.notes && (
-              <div className={styles.field}>
-                <label>Notes:</label>
-                <p className={styles.notes}>{event.notes}</p>
-              </div>
-            )}
-
-            <div className={styles.field}>
-              <label>Assignments:</label>
-              <p>
-                {playerCount(event) > 0
-                  ? `${playerCount(event)} player${playerCount(event) === 1 ? '' : 's'}`
-                  : 'Not configured'}
-              </p>
-            </div>
-          </div>
-
+    <div key={event.id} className={styles.eventCard}>
+      {/* The whole card opens the event (a full-card button under the content) */}
+      <button
+        type="button"
+        className={styles.cardOpen}
+        onClick={() => onEventClick(event)}
+        aria-label={`Open event of ${formatDate(event.startsAt)}`}
+      />
+      <div className={styles.cardHeader}>
+        <div className={styles.dateInfo}>
+          <span className={styles.date}>{formatDate(event.startsAt)}</span>
+          <span className={`${styles.status} ${getStatusColor(event.status)}`}>{event.status}</span>
+          {event.eventVariant === 'sls' && (
+            <span className={styles.variantBadge} title="Swordland Summit League">
+              SSL
+              {sslLabel
+                ? ` · ${sslLabel}`
+                : seasons.find((s) => s.id === event.seasonId)
+                  ? ` · ${seasons.find((s) => s.id === event.seasonId)!.name}`
+                  : ''}
+            </span>
+          )}
         </div>
+        {/* Completed events keep their results and player history: they can't be deleted */}
+        {allowDelete && canEdit && event.status !== 'completed' && (
+          <button onClick={() => onDeleteEvent(event.id!)} className={styles.deleteBtn} title="Delete event">
+            ✕
+          </button>
+        )}
+      </div>
+
+      <div className={styles.cardBody}>
+        {event.rules && (
+          <div className={styles.field}>
+            <label>Rules:</label>
+            <p>{event.rules}</p>
+          </div>
+        )}
+
+        {renderOpponents(event)}
+
+        {renderResults(event)}
+
+        {event.notes && (
+          <div className={styles.field}>
+            <label>Notes:</label>
+            <p className={styles.notes}>{event.notes}</p>
+          </div>
+        )}
+
+        <div className={styles.field}>
+          <label>Assignments:</label>
+          <p>
+            {playerCount(event) > 0
+              ? `${playerCount(event)} player${playerCount(event) === 1 ? '' : 's'}`
+              : 'Not configured'}
+          </p>
+        </div>
+      </div>
+    </div>
   );
 
   const renderEventCards = (eventList: AllianceEvent[], options: CardOptions) => (
@@ -233,7 +229,8 @@ export default function EventList({
   );
 
   // ---------------- Past events: one card per SSL season ----------------
-  type PastItem = { kind: 'event'; event: AllianceEvent } | { kind: 'season'; seasonId: number; matches: AllianceEvent[] };
+  type PastItem =
+    { kind: 'event'; event: AllianceEvent } | { kind: 'season'; seasonId: number; matches: AllianceEvent[] };
   const pastItems: PastItem[] = [];
   const seasonItems = new Map<number, Extract<PastItem, { kind: 'season' }>>();
   for (const event of pastEvents) {
@@ -334,16 +331,12 @@ export default function EventList({
         </div>
 
         {/* The season's past matches, expanded below its card (full row) */}
-        <div
-          id={panelId}
-          className={`${styles.seasonPanel} ${isOpen ? styles.seasonPanelOpen : ''}`}
-          inert={!isOpen}
-        >
+        <div id={panelId} className={`${styles.seasonPanel} ${isOpen ? styles.seasonPanelOpen : ''}`} inert={!isOpen}>
           <div className={styles.seasonPanelInner}>
             <div className={styles.seasonMatches}>
               <div className={styles.eventsGrid}>
                 {pastMatches.map((event) =>
-                  renderEventCard(event, { allowDelete: true, sslLabel: `Match ${matchNumber(event)}` }),
+                  renderEventCard(event, { allowDelete: true, sslLabel: `Match ${matchNumber(event)}` })
                 )}
               </div>
             </div>
@@ -368,7 +361,7 @@ export default function EventList({
           <h2 className={styles.title}>Past Events</h2>
           <div className={styles.eventsGrid}>
             {pastItems.map((item) =>
-              item.kind === 'season' ? renderSeason(item) : renderEventCard(item.event, { allowDelete: true }),
+              item.kind === 'season' ? renderSeason(item) : renderEventCard(item.event, { allowDelete: true })
             )}
           </div>
         </div>

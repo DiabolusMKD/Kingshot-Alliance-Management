@@ -12,8 +12,7 @@ export function describeSavedPlayer(
   createdAlliance?: Alliance
 ): string {
   const name = player.aliasName || player.name;
-  const alliance =
-    createdAlliance ?? alliances.find((a) => String(a.id) === String(player.allianceId));
+  const alliance = createdAlliance ?? alliances.find((a) => String(a.id) === String(player.allianceId));
   if (!alliance) return `${verb} ${name} (no alliance)`;
   return `${verb} ${name} in ${formatAllianceLabel(alliance)}${createdAlliance ? ' (new alliance created)' : ''}`;
 }

@@ -126,7 +126,7 @@ export async function fetchGiftCodeRewards(): Promise<Map<string, GiftCodeReward
   const rewards = new Map<string, GiftCodeReward | null>();
   const marker = /\{"code":"([A-Za-z0-9_-]{3,50})","reward":\{/g;
 
-  for (let match; (match = marker.exec(html)); ) {
+  for (let match; (match = marker.exec(html));) {
     const code = match[1];
     if (rewards.get(code)) continue; // already have a non-empty reward for it
     const json = sliceObject(html, match.index + match[0].length - 1);
@@ -169,7 +169,9 @@ export function signParams(params: Record<string, string>): string {
     .sort()
     .map((key) => `${key}=${params[key]}`)
     .join('&');
-  return createHash('md5').update(query + SIGN_SALT).digest('hex');
+  return createHash('md5')
+    .update(query + SIGN_SALT)
+    .digest('hex');
 }
 
 /** "TIME ERROR." -> "TIME_ERROR" */
@@ -177,7 +179,10 @@ function normalizeMessage(msg: string | undefined): string {
   return (msg ?? '').trim().replace(/\.+$/, '').replace(/\s+/g, '_').toUpperCase() || 'UNKNOWN';
 }
 
-async function centuryPost(path: string, params: Record<string, string>): Promise<{ httpStatus: number; body: CenturyResponse | null }> {
+async function centuryPost(
+  path: string,
+  params: Record<string, string>
+): Promise<{ httpStatus: number; body: CenturyResponse | null }> {
   const form = new URLSearchParams({ sign: signParams(params), ...params });
   try {
     const res = await fetch(`${CENTURY_API}/${path}`, {

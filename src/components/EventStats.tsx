@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import { Player } from "@/types";
+import { Player } from '@/types';
 import {
   EVENT_STATS,
   EventStatInput,
@@ -8,9 +8,9 @@ import {
   LegionStatsInput,
   formatStatValue,
   parseStatNumber,
-} from "@/utils/eventStats";
-import type { PointsLegion } from "./EventPoints";
-import styles from "./EventStats.module.css";
+} from '@/utils/eventStats';
+import type { PointsLegion } from './EventPoints';
+import styles from './EventStats.module.css';
 
 const showedUp = (points: Record<string, string>, player: Player) => (Number(points[player.id]) || 0) > 0;
 
@@ -28,7 +28,8 @@ export function Attendance({
   const players = legion.players.filter((p) => showedUp(points, p)).length;
   const substitutes = legion.substitutes.filter((p) => showedUp(points, p)).length;
   const noShows = legion.players.length - players + (legion.substitutes.length - substitutes);
-  const mvpPlayer = mvp != null ? [...legion.players, ...legion.substitutes].find((p) => String(p.id) === String(mvp)) : null;
+  const mvpPlayer =
+    mvp != null ? [...legion.players, ...legion.substitutes].find((p) => String(p.id) === String(mvp)) : null;
 
   if (legion.players.length + legion.substitutes.length === 0) {
     return <p className={styles.muted}>No players in this legion.</p>;
@@ -43,13 +44,13 @@ export function Attendance({
         </dd>
       </div>
       {/* Players and substitutes together */}
-      <div className={`${styles.tile} ${noShows > 0 ? styles.tileBad : ""}`}>
+      <div className={`${styles.tile} ${noShows > 0 ? styles.tileBad : ''}`}>
         <dt>Didn&apos;t show up</dt>
         <dd>
           {noShows}
           {legion.substitutes.length > 0 && (
             <span className={styles.of}>
-              {" "}
+              {' '}
               ({legion.players.length - players} + {legion.substitutes.length - substitutes} subs)
             </span>
           )}
@@ -90,7 +91,8 @@ export default function EventStats({
   readOnly: boolean;
 }) {
   const members = [...legion.players, ...legion.substitutes];
-  const nameOf = (id: string | null) => (id != null ? members.find((p) => String(p.id) === String(id))?.name : undefined);
+  const nameOf = (id: string | null) =>
+    id != null ? members.find((p) => String(p.id) === String(id))?.name : undefined;
 
   if (readOnly) {
     const entered = EVENT_STATS.filter(({ key }) => stats[key].total.trim() || nameOf(stats[key].mvp));
@@ -106,16 +108,16 @@ export default function EventStats({
             return (
               <div key={key} className={styles.row}>
                 <dt>{label}</dt>
-                <dd className={styles.total}>{total !== null ? formatStatValue(key, total) : "—"}</dd>
+                <dd className={styles.total}>{total !== null ? formatStatValue(key, total) : '—'}</dd>
                 <dd className={styles.mvp}>
-                  <span className={styles.mvpLabel}>MVP</span>{" "}
+                  <span className={styles.mvpLabel}>MVP</span>{' '}
                   {mvpName ? (
                     <>
                       <span className={styles.mvpName}>{mvpName}</span>
                       {mvpValue !== null && `: ${formatStatValue(key, mvpValue)}`}
                     </>
                   ) : (
-                    "None"
+                    'None'
                   )}
                 </dd>
               </div>
@@ -129,12 +131,14 @@ export default function EventStats({
   return (
     <div className={styles.section}>
       <h4 className={styles.title}>Player stats</h4>
-      <p className={styles.hint}>From the battle report: the total, and the player with the most (MVP). E.g. 45.4M or 1233.</p>
+      <p className={styles.hint}>
+        From the battle report: the total, and the player with the most (MVP). E.g. 45.4M or 1233.
+      </p>
       <div className={styles.editList}>
         {EVENT_STATS.map(({ key, label, compact }) => {
           const stat = stats[key];
           const id = `stat-${legion.key}-${key}`;
-          const invalid = (raw: string) => raw.trim() !== "" && parseStatNumber(raw) === null;
+          const invalid = (raw: string) => raw.trim() !== '' && parseStatNumber(raw) === null;
           return (
             <div key={key} className={styles.editRow}>
               <label htmlFor={id} className={styles.editLabel}>
@@ -143,15 +147,15 @@ export default function EventStats({
               <input
                 id={id}
                 type="text"
-                inputMode={compact ? "decimal" : "numeric"}
-                placeholder={compact ? "e.g. 45.4M" : "Total"}
+                inputMode={compact ? 'decimal' : 'numeric'}
+                placeholder={compact ? 'e.g. 45.4M' : 'Total'}
                 value={stat.total}
                 onChange={(e) => onChange(key, { total: e.target.value })}
-                className={`${styles.input} ${invalid(stat.total) ? styles.invalid : ""}`}
+                className={`${styles.input} ${invalid(stat.total) ? styles.invalid : ''}`}
                 aria-invalid={invalid(stat.total)}
               />
               <select
-                value={stat.mvp ?? ""}
+                value={stat.mvp ?? ''}
                 onChange={(e) => onChange(key, { mvp: e.target.value || null })}
                 className={styles.select}
                 aria-label={`${label} MVP`}
@@ -165,12 +169,12 @@ export default function EventStats({
               </select>
               <input
                 type="text"
-                inputMode={compact ? "decimal" : "numeric"}
-                placeholder={compact ? "e.g. 2.9M" : "MVP's"}
+                inputMode={compact ? 'decimal' : 'numeric'}
+                placeholder={compact ? 'e.g. 2.9M' : "MVP's"}
                 value={stat.mvpValue}
                 onChange={(e) => onChange(key, { mvpValue: e.target.value })}
                 disabled={!stat.mvp}
-                className={`${styles.input} ${invalid(stat.mvpValue) ? styles.invalid : ""}`}
+                className={`${styles.input} ${invalid(stat.mvpValue) ? styles.invalid : ''}`}
                 aria-label={`${label}: the MVP's value`}
                 aria-invalid={invalid(stat.mvpValue)}
               />

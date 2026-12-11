@@ -8,11 +8,7 @@ import { AllianceEvent } from '@/types';
  */
 export async function createAllianceEvent(event: Omit<AllianceEvent, 'id' | 'createdAt' | 'updatedAt'>) {
   try {
-    const { data, error } = await supabase
-      .from('alliance_event')
-      .insert([event])
-      .select()
-      .single();
+    const { data, error } = await supabase.from('alliance_event').insert([event]).select().single();
 
     if (error) throw error;
     return data;
@@ -48,11 +44,7 @@ export async function getAllianceEvents(allianceId: number, eventId: number) {
  */
 export async function getAllianceEventById(id: number) {
   try {
-    const { data, error } = await supabase
-      .from('alliance_event')
-      .select('*')
-      .eq('id', id)
-      .single();
+    const { data, error } = await supabase.from('alliance_event').select('*').eq('id', id).single();
 
     if (error && error.code !== 'PGRST116') throw error;
     return data;
@@ -65,17 +57,9 @@ export async function getAllianceEventById(id: number) {
 /**
  * Update alliance event
  */
-export async function updateAllianceEvent(
-  id: number,
-  updates: Partial<AllianceEvent>
-) {
+export async function updateAllianceEvent(id: number, updates: Partial<AllianceEvent>) {
   try {
-    const { data, error } = await supabase
-      .from('alliance_event')
-      .update(updates)
-      .eq('id', id)
-      .select()
-      .single();
+    const { data, error } = await supabase.from('alliance_event').update(updates).eq('id', id).select().single();
 
     if (error) throw error;
     return data;
@@ -90,10 +74,7 @@ export async function updateAllianceEvent(
  */
 export async function deleteAllianceEvent(id: number) {
   try {
-    const { error } = await supabase
-      .from('alliance_event')
-      .delete()
-      .eq('id', id);
+    const { error } = await supabase.from('alliance_event').delete().eq('id', id);
 
     if (error) throw error;
   } catch (error) {

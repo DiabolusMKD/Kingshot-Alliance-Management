@@ -1,14 +1,14 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { EventResults, LegionResultKey, Player, PlayerAssignment, SwordlandMvpType, SwordlandMvps } from "@/types";
-import { getResultsPoints } from "@/utils/eventResults";
-import { LegionSchedules } from "@/utils/legionSchedule";
-import { EventStatInput, EventStatKey, LegionStatsInput, buildLegionStats, toStatsInput } from "@/utils/eventStats";
-import EventStats, { Attendance } from "./EventStats";
-import ResultLabel from "./ResultLabel";
-import PointsChart from "./PointsChart";
-import styles from "./EventPoints.module.css";
+import { useState } from 'react';
+import { EventResults, LegionResultKey, Player, PlayerAssignment, SwordlandMvpType, SwordlandMvps } from '@/types';
+import { getResultsPoints } from '@/utils/eventResults';
+import { LegionSchedules } from '@/utils/legionSchedule';
+import { EventStatInput, EventStatKey, LegionStatsInput, buildLegionStats, toStatsInput } from '@/utils/eventStats';
+import EventStats, { Attendance } from './EventStats';
+import ResultLabel from './ResultLabel';
+import PointsChart from './PointsChart';
+import styles from './EventPoints.module.css';
 
 export interface PointsLegion {
   key: LegionResultKey;
@@ -51,15 +51,12 @@ function getLegacyPoints(assignments: PlayerAssignment[]): Record<string, string
  * Holds the editable points, legion result and MVP state of a completed event,
  * prepopulated from the saved results (alliance_event.notes).
  */
-export function useEventPoints(
-  initialAssignments: PlayerAssignment[],
-  initialResults: EventResults | null,
-) {
+export function useEventPoints(initialAssignments: PlayerAssignment[], initialResults: EventResults | null) {
   // Points per player id, kept as input strings until save
   const [points, setPoints] = useState<Record<string, string>>(() => {
     if (!initialResults) return getLegacyPoints(initialAssignments);
     return Object.fromEntries(
-      Object.entries(getResultsPoints(initialResults)).map(([id, value]) => [id, String(value)]),
+      Object.entries(getResultsPoints(initialResults)).map(([id, value]) => [id, String(value)])
     );
   });
 
@@ -78,8 +75,7 @@ export function useEventPoints(
     },
   }));
 
-  const setPoint = (playerId: string, value: string) =>
-    setPoints((prev) => ({ ...prev, [playerId]: value }));
+  const setPoint = (playerId: string, value: string) => setPoints((prev) => ({ ...prev, [playerId]: value }));
 
   const setStatus = (key: LegionResultKey, status: string | null) =>
     setLegionMeta((prev) => ({ ...prev, [key]: { ...prev[key], status } }));
@@ -113,7 +109,7 @@ export function useEventPoints(
       const { status, mvp, mvps, stats } = legionMeta[legion.key];
       // MVPs moved out of this legion are dropped
       const legionMvps = Object.fromEntries(
-        Object.entries(mvps).filter(([, id]) => id != null && memberIds.has(String(id))),
+        Object.entries(mvps).filter(([, id]) => id != null && memberIds.has(String(id)))
       ) as SwordlandMvps;
 
       results[legion.key] = {
@@ -122,9 +118,7 @@ export function useEventPoints(
         mvp: mvp != null && memberIds.has(String(mvp)) ? String(mvp) : null,
         mvps: legionMvps,
         stats: buildLegionStats(stats, memberIds),
-        players_points: members
-          .filter((p) => points[p.id]?.trim())
-          .map((p) => ({ [p.id]: Number(points[p.id]) })),
+        players_points: members.filter((p) => points[p.id]?.trim()).map((p) => ({ [p.id]: Number(points[p.id]) })),
       };
     });
 
@@ -170,14 +164,14 @@ function MvpPicker({
     <div className={styles.mvpPicker}>
       {mvpTypes.map((type) => {
         const id = `mvp-${legion.key}-${type.value}`;
-        const selected = mvps[type.value] ?? "";
+        const selected = mvps[type.value] ?? '';
         if (readOnly) {
           const winner = members.find((p) => String(p.id) === selected);
           return (
             <div key={type.value} className={styles.mvpField}>
               <span className={styles.mvpLabel}>{type.label}</span>
-              <span className={`${styles.readOnlyValue} ${winner ? styles.mvpWinner : ""}`}>
-                {winner ? winner.name : "—"}
+              <span className={`${styles.readOnlyValue} ${winner ? styles.mvpWinner : ''}`}>
+                {winner ? winner.name : '—'}
               </span>
             </div>
           );
@@ -191,7 +185,7 @@ function MvpPicker({
               id={id}
               value={selected}
               onChange={(e) => state.setTypedMvp(legion.key, type.value, e.target.value || null)}
-              className={`${styles.select} ${selected ? styles.mvpSelected : ""}`}
+              className={`${styles.select} ${selected ? styles.mvpSelected : ''}`}
             >
               <option value="">None</option>
               {members.map((player) => (
@@ -239,28 +233,25 @@ function PointsList({
               type="number"
               min="0"
               inputMode="numeric"
-              placeholder={readOnly ? "—" : "Points"}
-              value={state.points[player.id] ?? ""}
+              placeholder={readOnly ? '—' : 'Points'}
+              value={state.points[player.id] ?? ''}
               onChange={(e) => state.setPoint(player.id, e.target.value)}
               readOnly={readOnly}
-              className={`${styles.input} ${readOnly ? styles.inputReadOnly : ""}`}
+              className={`${styles.input} ${readOnly ? styles.inputReadOnly : ''}`}
             />
             {showMvpSelect && readOnly && isMvp(player) && <span className={styles.mvpTag}>MVP</span>}
             {showMvpSelect && !readOnly && (
-            <select
-              value={isMvp(player) ? "mvp" : ""}
-              onChange={(e) =>
-                state.setMvp(
-                  legionKey,
-                  e.target.value === "mvp" ? String(player.id) : isMvp(player) ? null : mvp,
-                )
-              }
-              className={`${styles.select} ${isMvp(player) ? styles.mvpSelected : ""}`}
-              aria-label={`MVP for ${player.name}`}
-            >
-              <option value="">None</option>
-              <option value="mvp">MVP</option>
-            </select>
+              <select
+                value={isMvp(player) ? 'mvp' : ''}
+                onChange={(e) =>
+                  state.setMvp(legionKey, e.target.value === 'mvp' ? String(player.id) : isMvp(player) ? null : mvp)
+                }
+                className={`${styles.select} ${isMvp(player) ? styles.mvpSelected : ''}`}
+                aria-label={`MVP for ${player.name}`}
+              >
+                <option value="">None</option>
+                <option value="mvp">MVP</option>
+              </select>
             )}
           </div>
         ))}
@@ -290,13 +281,11 @@ export default function EventPoints({
     const meta = state.legionMeta[key];
     if (mvpTypes) mvpTypes.forEach((type) => add(meta.mvps[type.value], type.label));
     // Older Swordland events / Tri Alliance: one MVP
-    add(meta.mvp, "MVP");
+    add(meta.mvp, 'MVP');
     return labels;
   };
 
-  const hasPlayers = legions.some(
-    (legion) => legion.players.length > 0 || legion.substitutes.length > 0,
-  );
+  const hasPlayers = legions.some((legion) => legion.players.length > 0 || legion.substitutes.length > 0);
 
   return (
     <section>
@@ -312,33 +301,35 @@ export default function EventPoints({
                 <div className={styles.legionGroupHeader}>
                   <h3 className={styles.legionGroupTitle}>{legion.title}</h3>
                   <div className={styles.legionGroupMeta}>
-                  {/* Start time, then the result */}
-                  {schedules?.[legion.key].time && (
-                    <span className={styles.legionStart}>
-                      {[schedules[legion.key].weekday, `${schedules[legion.key].time} UTC`].filter(Boolean).join(", ")}
-                    </span>
-                  )}
-                  {readOnly ? (
-                    state.legionMeta[legion.key].status ? (
-                      <ResultLabel result={state.legionMeta[legion.key].status!} className={styles.resultLabel} />
+                    {/* Start time, then the result */}
+                    {schedules?.[legion.key].time && (
+                      <span className={styles.legionStart}>
+                        {[schedules[legion.key].weekday, `${schedules[legion.key].time} UTC`]
+                          .filter(Boolean)
+                          .join(', ')}
+                      </span>
+                    )}
+                    {readOnly ? (
+                      state.legionMeta[legion.key].status ? (
+                        <ResultLabel result={state.legionMeta[legion.key].status!} className={styles.resultLabel} />
+                      ) : (
+                        <span className={styles.noResult}>No {resultLabel.toLowerCase()}</span>
+                      )
                     ) : (
-                      <span className={styles.noResult}>No {resultLabel.toLowerCase()}</span>
-                    )
-                  ) : (
-                  <select
-                    value={state.legionMeta[legion.key].status ?? ""}
-                    onChange={(e) => state.setStatus(legion.key, e.target.value || null)}
-                    className={styles.resultSelect}
-                    aria-label={`${legion.title} ${resultLabel.toLowerCase()}`}
-                  >
-                    <option value="">{resultLabel}</option>
-                    {resultOptions.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                  )}
+                      <select
+                        value={state.legionMeta[legion.key].status ?? ''}
+                        onChange={(e) => state.setStatus(legion.key, e.target.value || null)}
+                        className={styles.resultSelect}
+                        aria-label={`${legion.title} ${resultLabel.toLowerCase()}`}
+                      >
+                        <option value="">{resultLabel}</option>
+                        {resultOptions.map((option) => (
+                          <option key={option.value} value={option.value}>
+                            {option.label}
+                          </option>
+                        ))}
+                      </select>
+                    )}
                   </div>
                 </div>
                 {mvpTypes && <MvpPicker legion={legion} mvpTypes={mvpTypes} state={state} readOnly={readOnly} />}
@@ -359,14 +350,14 @@ export default function EventPoints({
                   />
                 )}
                 {!readOnly && (
-                <PointsList
-                  title={`Players (${legion.players.length})`}
-                  legionKey={legion.key}
-                  players={legion.players}
-                  state={state}
-                  showMvpSelect={!mvpTypes}
-                  readOnly={readOnly}
-                />
+                  <PointsList
+                    title={`Players (${legion.players.length})`}
+                    legionKey={legion.key}
+                    players={legion.players}
+                    state={state}
+                    showMvpSelect={!mvpTypes}
+                    readOnly={readOnly}
+                  />
                 )}
                 {!readOnly && legion.substitutes.length > 0 && (
                   <PointsList
@@ -386,9 +377,7 @@ export default function EventPoints({
             legions={legions.map((legion) => ({
               key: legion.key,
               title: legion.title,
-              result:
-                resultOptions.find((o) => o.value === state.legionMeta[legion.key].status)
-                  ?.label ?? null,
+              result: resultOptions.find((o) => o.value === state.legionMeta[legion.key].status)?.label ?? null,
               mvpLabels: mvpLabels(legion.key),
               players: legion.players,
               substitutes: legion.substitutes,

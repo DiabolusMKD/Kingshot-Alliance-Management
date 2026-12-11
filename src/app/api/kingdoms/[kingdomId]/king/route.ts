@@ -48,7 +48,12 @@ async function loadRule(db: SupabaseClient, kingdomId: number): Promise<{ rule: 
   const last = await getLastKvkMatch(db, kingdomId, seasons);
   const rule = getRulerRule(last ? [last] : [], seasons);
   const seasonName =
-    rule.kind === 'highKing' ? seasonTitle(seasons.find((s) => s.id === rule.seasonId), rule.seasonId) : '';
+    rule.kind === 'highKing'
+      ? seasonTitle(
+          seasons.find((s) => s.id === rule.seasonId),
+          rule.seasonId
+        )
+      : '';
   return { rule, seasonName };
 }
 
@@ -135,7 +140,7 @@ export async function PUT(request: NextRequest, ctx: { params: Promise<{ kingdom
       if (rule.kind === 'highKing') {
         return fail(
           400,
-          `Kingdom ${rule.fromKingdom} won ${seasonName} on preparation and battle: only a High King from kingdom ${rule.fromKingdom} until ${rule.until.slice(0, 10)}`,
+          `Kingdom ${rule.fromKingdom} won ${seasonName} on preparation and battle: only a High King from kingdom ${rule.fromKingdom} until ${rule.until.slice(0, 10)}`
         );
       }
       if (playerKingdom !== kingdomId) return fail(400, `The King must be a player of kingdom ${kingdomId}`);
@@ -176,7 +181,7 @@ export async function POST(_request: NextRequest, ctx: { params: Promise<{ kingd
   const rulerId = row?.kingPlayerId ?? row?.highKingPlayerId;
   if (!row || rulerId == null) return fail(400, 'Set a King or a High King first');
   if (row.rulerUntil && new Date(row.rulerUntil).getTime() <= Date.now()) {
-    return fail(400, 'The ruler\'s term has ended: set a new King or High King first');
+    return fail(400, "The ruler's term has ended: set a new King or High King first");
   }
 
   // A King's key is for this kingdom; a High King's for their own kingdom (the KvK winner)
@@ -192,7 +197,7 @@ export async function POST(_request: NextRequest, ctx: { params: Promise<{ kingd
     .from('kingdom_king_key')
     .upsert(
       { kingdomId: keyKingdomId, key_hash: hashKingKey(key), created_at: new Date().toISOString() },
-      { onConflict: 'kingdomId' },
+      { onConflict: 'kingdomId' }
     );
   if (error) return fail(500, error.message);
 

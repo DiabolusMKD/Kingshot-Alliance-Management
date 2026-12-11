@@ -10,7 +10,9 @@ import { TriColor, toTriColor } from './triAllianceColors';
 
 /** The event_opponent table doesn't exist yet (the migration wasn't run) */
 export const isMissingOpponentTable = (error: unknown) =>
-  /event_opponent/.test(error instanceof Error ? error.message : String((error as { message?: string })?.message ?? ''));
+  /event_opponent/.test(
+    error instanceof Error ? error.message : String((error as { message?: string })?.message ?? '')
+  );
 
 export async function getEventOpponents(eventId: number): Promise<EventOpponent[]> {
   const { data, error } = await supabase
@@ -23,7 +25,7 @@ export async function getEventOpponents(eventId: number): Promise<EventOpponent[
 }
 
 export async function addEventOpponent(
-  opponent: Omit<EventOpponent, 'id' | 'createdAt' | 'updatedAt'>,
+  opponent: Omit<EventOpponent, 'id' | 'createdAt' | 'updatedAt'>
 ): Promise<EventOpponent> {
   const { data, error } = await supabase.from('event_opponent').insert([opponent]).select().single();
   if (error) throw new Error(`Failed to add the opponent (event_opponent): ${error.message}`);
@@ -32,7 +34,7 @@ export async function addEventOpponent(
 
 export async function updateOpponentRegistration(
   id: number,
-  changes: Partial<Pick<EventOpponent, 'registeredCombatants' | 'registeredSubstitutes'>>,
+  changes: Partial<Pick<EventOpponent, 'registeredCombatants' | 'registeredSubstitutes'>>
 ): Promise<void> {
   const { error } = await supabase
     .from('event_opponent')
@@ -41,8 +43,7 @@ export async function updateOpponentRegistration(
   if (error) throw new Error(`Failed to update the opponent: ${error.message}`);
 }
 
-const MISSING_COLOR_MESSAGE =
-  'Colors need the color columns. Run the Tri-Alliance colors migration in Supabase first.';
+const MISSING_COLOR_MESSAGE = 'Colors need the color columns. Run the Tri-Alliance colors migration in Supabase first.';
 const colorError = (error: { message: string }) =>
   new Error(/color/i.test(error.message) ? MISSING_COLOR_MESSAGE : `Failed to save the color: ${error.message}`);
 
@@ -65,7 +66,7 @@ export async function updateOpponentPlace(id: number, place: TriAlliancePlace | 
     throw new Error(
       /place/i.test(error.message)
         ? 'Places need the place column. Run the Tri-Alliance opponent place migration in Supabase first.'
-        : `Failed to save the place: ${error.message}`,
+        : `Failed to save the place: ${error.message}`
     );
   }
 }
@@ -80,7 +81,7 @@ export async function updateOpponentLegion(id: number, opponentLegion: LegionRes
     throw new Error(
       /opponentLegion/i.test(error.message)
         ? "The opponent's legion needs the opponentLegion column. Run the opponent legion migration in Supabase first."
-        : `Failed to save the opponent's legion: ${error.message}`,
+        : `Failed to save the opponent's legion: ${error.message}`
     );
   }
 }
@@ -102,7 +103,10 @@ export async function getOwnColors(eventId: number): Promise<Record<LegionResult
 
 export async function setOwnColor(eventId: number, legion: LegionResultKey, color: TriColor | null): Promise<void> {
   const column = legion === 'legion_1' ? 'legion1Color' : 'legion2Color';
-  const { error } = await supabase.from('alliance_event').update({ [column]: color }).eq('id', eventId);
+  const { error } = await supabase
+    .from('alliance_event')
+    .update({ [column]: color })
+    .eq('id', eventId);
   if (error) throw colorError(error);
 }
 
@@ -139,7 +143,7 @@ export type OpponentLookupProgress = { kind: 'fetching' } | { kind: 'saving'; do
 export async function lookupOpponentAlliance(
   kingdomId: number,
   tag: string,
-  onProgress?: (progress: OpponentLookupProgress) => void,
+  onProgress?: (progress: OpponentLookupProgress) => void
 ): Promise<Alliance> {
   // Tags are case-sensitive
   const existing = (await getAlliancesByKingdomId(kingdomId)).find((a) => a.nameTag === tag);
@@ -157,7 +161,7 @@ export async function lookupOpponentAlliance(
 
   onProgress?.({ kind: 'saving', done: 0, total: game.members.length });
   const result = await importGameAlliance(kingdomId, game, (done, total) =>
-    onProgress?.({ kind: 'saving', done, total }),
+    onProgress?.({ kind: 'saving', done, total })
   );
   if (result.failed.length > 0) {
     console.warn(`[opponents] ${result.failed.length} player(s) of [${tag}] couldn't be saved`, result.failed);
@@ -182,8 +186,8 @@ export async function saveDraftOpponents(eventId: number, drafts: EventOpponent[
         registeredSubstitutes: draft.registeredSubstitutes,
         ...(draft.color ? { color: draft.color } : {}),
         ...(draft.opponentLegion ? { opponentLegion: draft.opponentLegion } : {}),
-      }),
-    ),
+      })
+    )
   );
   results.forEach((r) => r.status === 'rejected' && console.error('Failed to save an opponent:', r.reason));
   return results.filter((r) => r.status === 'rejected').length;
@@ -195,7 +199,7 @@ export const newOpponent = (
   alliance: Alliance,
   tag: string,
   registeredCombatants = DEFAULT_REGISTERED_COMBATANTS,
-  registeredSubstitutes = DEFAULT_REGISTERED_SUBSTITUTES,
+  registeredSubstitutes = DEFAULT_REGISTERED_SUBSTITUTES
 ): Omit<EventOpponent, 'id' | 'createdAt' | 'updatedAt'> => ({
   alliance_event_id: eventId,
   legion,
@@ -242,7 +246,7 @@ export async function getOpponentsByEvent(eventIds: number[]): Promise<Map<numbe
     alliance: OpponentSummary['alliance'] | OpponentSummary['alliance'][];
   };
   ((data ?? []) as unknown as Row[]).forEach((row) => {
-    const alliance = Array.isArray(row.alliance) ? row.alliance[0] ?? null : row.alliance;
+    const alliance = Array.isArray(row.alliance) ? (row.alliance[0] ?? null) : row.alliance;
     const list = byEvent.get(row.alliance_event_id) ?? [];
     list.push({ legion: row.legion, kingdomId: row.kingdomId, allianceTag: row.allianceTag, alliance });
     byEvent.set(row.alliance_event_id, list);

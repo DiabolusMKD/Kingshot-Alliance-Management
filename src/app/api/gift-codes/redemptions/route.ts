@@ -56,7 +56,9 @@ export async function POST(request: NextRequest) {
 
   const kid = player.kingdomId ? String(player.kingdomId) : null;
   if (!kid) {
-    results.push(...activeCodes.map((c) => ({ giftCodeId: c.id, outcome: 'failed' as const, reason: 'KINGDOM_REQUIRED' })));
+    results.push(
+      ...activeCodes.map((c) => ({ giftCodeId: c.id, outcome: 'failed' as const, reason: 'KINGDOM_REQUIRED' }))
+    );
   } else {
     for (const [index, code] of activeCodes.entries()) {
       if (index > 0) await sleep(DELAY_BETWEEN_CODES_MS);
@@ -67,7 +69,9 @@ export async function POST(request: NextRequest) {
       if (attempt.outcome === 'retry') {
         // Rate limited / server trouble: hand the rest back to the client to retry later
         results.push(
-          ...activeCodes.slice(index + 1).map((c) => ({ giftCodeId: c.id, outcome: 'retry' as const, reason: attempt.reason }))
+          ...activeCodes
+            .slice(index + 1)
+            .map((c) => ({ giftCodeId: c.id, outcome: 'retry' as const, reason: attempt.reason }))
         );
         break;
       }
@@ -88,7 +92,14 @@ async function recordResults(
   const now = new Date().toISOString();
   const redeemedRows = results
     .filter((r) => r.outcome === 'redeemed')
-    .map((r) => ({ giftCodeId: r.giftCodeId, playerId, status: 'redeemed', reason: r.reason, redeemed_at: now, last_attempt_at: now }));
+    .map((r) => ({
+      giftCodeId: r.giftCodeId,
+      playerId,
+      status: 'redeemed',
+      reason: r.reason,
+      redeemed_at: now,
+      last_attempt_at: now,
+    }));
   // No `status` column here, so a previously redeemed row is never downgraded
   const failedRows = results
     .filter((r) => r.outcome === 'failed' && r.reason !== 'CODE_INACTIVE')

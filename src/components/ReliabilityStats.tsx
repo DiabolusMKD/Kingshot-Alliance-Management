@@ -73,14 +73,11 @@ export default function ReliabilityStats({ events, seasons = [] }: ReliabilitySt
     const eventIds = new Set(shown.map((e) => e.id));
     // The latest event's points are shown next to each total
     const latest = [...shown].sort(
-      (a, b) => new Date(b.startsAt ?? 0).getTime() - new Date(a.startsAt ?? 0).getTime(),
+      (a, b) => new Date(b.startsAt ?? 0).getTime() - new Date(a.startsAt ?? 0).getTime()
     )[0];
     const shownRows = rows.filter((r) => eventIds.has(r.alliance_event_id));
     const names = new Map([...players].map(([id, p]) => [id, p.name]));
-    return summarizeReliability(
-      [...shownRows, ...seasonNotAssignedRows(shown, shownRows, rosters, names)],
-      latest?.id,
-    );
+    return summarizeReliability([...shownRows, ...seasonNotAssignedRows(shown, shownRows, rosters, names)], latest?.id);
   }, [rows, completed, filter, rosters, players]);
   const showNotAssigned = summary.some((entry) => entry.notAssigned > 0);
 
@@ -135,88 +132,92 @@ export default function ReliabilityStats({ events, seasons = [] }: ReliabilitySt
         <p className={styles.message}>No players in these events.</p>
       ) : (
         <>
-        <div className={styles.searchWrapper}>
-          <input
-            className={styles.searchInput}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search players..."
-            aria-label="Search players"
-          />
-          <button
-            type="button"
-            className={styles.clearButton}
-            onClick={() => setSearch('')}
-            disabled={!search}
-            aria-label="Clear search"
-            title="Clear search"
-          >
-            ✕
-          </button>
-        </div>
-        {visible.length === 0 ? (
-          <p className={styles.message}>No players match &quot;{search.trim()}&quot;.</p>
-        ) : (
-        <div className={styles.tableWrapper}>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Player</th>
-                <th title="Events the player was in">Events</th>
-                <th title="Assigned to a building / team and showed up">Showed up</th>
-                <th title="Assigned to a building / team but scored 0">No-shows</th>
-                <th title="Substitute: showed up / times substitute">Substitute</th>
-                {showNotAssigned && (
-                  <th title="SSL: registered for the season but not assigned at all in an event">Not assigned</th>
-                )}
-                <th title="Total points + points of the latest event">Points</th>
-              </tr>
-            </thead>
-            <tbody>
-              {visible.map(({ entry, rank }) => {
-                const player = entry.playerId ? players.get(entry.playerId) : undefined;
-                return (
-                  <tr key={entry.key}>
-                    <td className={styles.rank}>{rank}</td>
-                    <td className={styles.playerCell}>
-                      {player ? (
-                        <Link href={getPlayerHref(player)} className={styles.playerLink}>
-                          <PlayerIdentity player={player} size={40} />
-                        </Link>
-                      ) : (
-                        <span className={styles.deleted}>{entry.name}</span>
-                      )}
-                    </td>
-                    <td>{entry.events}</td>
-                    <td>{entry.assigned > 0 ? `${entry.showedUp} / ${entry.assigned}` : '–'}</td>
-                    <td className={entry.noShows > 0 ? styles.noShows : undefined}>{entry.noShows}</td>
-                    <td>{entry.substitutes > 0 ? `${entry.substitutesShowedUp} / ${entry.substitutes}` : '–'}</td>
+          <div className={styles.searchWrapper}>
+            <input
+              className={styles.searchInput}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search players..."
+              aria-label="Search players"
+            />
+            <button
+              type="button"
+              className={styles.clearButton}
+              onClick={() => setSearch('')}
+              disabled={!search}
+              aria-label="Clear search"
+              title="Clear search"
+            >
+              ✕
+            </button>
+          </div>
+          {visible.length === 0 ? (
+            <p className={styles.message}>No players match &quot;{search.trim()}&quot;.</p>
+          ) : (
+            <div className={styles.tableWrapper}>
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Player</th>
+                    <th title="Events the player was in">Events</th>
+                    <th title="Assigned to a building / team and showed up">Showed up</th>
+                    <th title="Assigned to a building / team but scored 0">No-shows</th>
+                    <th title="Substitute: showed up / times substitute">Substitute</th>
                     {showNotAssigned && (
-                      <td className={entry.notAssigned > 0 ? styles.noShows : undefined}>{entry.notAssigned}</td>
+                      <th title="SSL: registered for the season but not assigned at all in an event">Not assigned</th>
                     )}
-                    <td className={styles.points}>
-                      <span className={entry.points > 0 ? styles.positive : entry.points < 0 ? styles.negative : undefined}>
-                        {entry.points}
-                      </span>
-                      {entry.latest !== null && (
-                        <span
-                          className={`${styles.latest} ${
-                            entry.latest > 0 ? styles.positive : entry.latest < 0 ? styles.negative : ''
-                          }`}
-                          title="Points of the latest event"
-                        >
-                          ({entry.latest < 0 ? `−${Math.abs(entry.latest)}` : `+${entry.latest}`})
-                        </span>
-                      )}
-                    </td>
+                    <th title="Total points + points of the latest event">Points</th>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-        )}
+                </thead>
+                <tbody>
+                  {visible.map(({ entry, rank }) => {
+                    const player = entry.playerId ? players.get(entry.playerId) : undefined;
+                    return (
+                      <tr key={entry.key}>
+                        <td className={styles.rank}>{rank}</td>
+                        <td className={styles.playerCell}>
+                          {player ? (
+                            <Link href={getPlayerHref(player)} className={styles.playerLink}>
+                              <PlayerIdentity player={player} size={40} />
+                            </Link>
+                          ) : (
+                            <span className={styles.deleted}>{entry.name}</span>
+                          )}
+                        </td>
+                        <td>{entry.events}</td>
+                        <td>{entry.assigned > 0 ? `${entry.showedUp} / ${entry.assigned}` : '–'}</td>
+                        <td className={entry.noShows > 0 ? styles.noShows : undefined}>{entry.noShows}</td>
+                        <td>{entry.substitutes > 0 ? `${entry.substitutesShowedUp} / ${entry.substitutes}` : '–'}</td>
+                        {showNotAssigned && (
+                          <td className={entry.notAssigned > 0 ? styles.noShows : undefined}>{entry.notAssigned}</td>
+                        )}
+                        <td className={styles.points}>
+                          <span
+                            className={
+                              entry.points > 0 ? styles.positive : entry.points < 0 ? styles.negative : undefined
+                            }
+                          >
+                            {entry.points}
+                          </span>
+                          {entry.latest !== null && (
+                            <span
+                              className={`${styles.latest} ${
+                                entry.latest > 0 ? styles.positive : entry.latest < 0 ? styles.negative : ''
+                              }`}
+                              title="Points of the latest event"
+                            >
+                              ({entry.latest < 0 ? `−${Math.abs(entry.latest)}` : `+${entry.latest}`})
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
         </>
       )}
     </section>

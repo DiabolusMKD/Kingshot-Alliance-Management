@@ -39,7 +39,7 @@ const startTime = (event: AllianceEvent) => (event.startsAt ? new Date(event.sta
 export function getLastSeasonEvent(
   events: AllianceEvent[],
   seasonId: number,
-  before?: AllianceEvent,
+  before?: AllianceEvent
 ): AllianceEvent | null {
   const candidates = events
     .filter((e) => e.seasonId === seasonId && e.id !== before?.id)
@@ -55,10 +55,7 @@ export function getLastSeasonEvent(
  * power mode) into a new event, with each player's current power. Points aren't copied.
  * Returns the saved target event.
  */
-export async function copyAssignmentsFromEvent(
-  source: AllianceEvent,
-  target: AllianceEvent,
-): Promise<AllianceEvent> {
+export async function copyAssignmentsFromEvent(source: AllianceEvent, target: AllianceEvent): Promise<AllianceEvent> {
   const { assignments } = toEditorData(source, await getEventPlayers(source.id!));
   if (assignments.length === 0) return target;
 
@@ -148,7 +145,7 @@ const rosterFromRows = (rows: EventPlayer[]): SeasonRoster =>
  */
 export async function getSeasonRosters(
   seasonIds: number[],
-  events: AllianceEvent[],
+  events: AllianceEvent[]
 ): Promise<Map<number, SeasonRoster>> {
   const ids = [...new Set(seasonIds)];
   const rosters = await getStoredRosters(ids);
@@ -161,24 +158,20 @@ export async function getSeasonRosters(
         const roster = rosterFromRows(await getEventPlayers(first.id));
         if (roster.size === 0) return;
         rosters.set(seasonId, roster);
-        await addToSeasonRoster(
-          [...roster].map(([playerId, legion]) => ({ seasonId, playerId, legion })),
-        ).catch((error) => console.warn('Season roster not stored:', error));
-      }),
+        await addToSeasonRoster([...roster].map(([playerId, legion]) => ({ seasonId, playerId, legion }))).catch(
+          (error) => console.warn('Season roster not stored:', error)
+        );
+      })
   );
   return rosters;
 }
 
 /** After saving the season's first event: its players join the roster (nobody is removed) */
-export async function registerFirstEventPlayers(
-  seasonId: number,
-  assignments: PlayerAssignment[],
-): Promise<void> {
-  const rows = assignments
-    .map((a) => {
-      const legion = String(a.legion).toLowerCase().endsWith('legion1') ? 'legion_1' : 'legion_2';
-      return { seasonId, playerId: String(a.playerId), legion: legion as LegionResultKey };
-    });
+export async function registerFirstEventPlayers(seasonId: number, assignments: PlayerAssignment[]): Promise<void> {
+  const rows = assignments.map((a) => {
+    const legion = String(a.legion).toLowerCase().endsWith('legion1') ? 'legion_1' : 'legion_2';
+    return { seasonId, playerId: String(a.playerId), legion: legion as LegionResultKey };
+  });
   await addToSeasonRoster(rows);
 }
 
@@ -201,7 +194,7 @@ export type NoShows = Map<string, NoShowRecord>;
 export async function getSeasonNoShows(
   events: AllianceEvent[],
   seasonId: number,
-  before: AllianceEvent,
+  before: AllianceEvent
 ): Promise<NoShows> {
   const eventIds = events
     .filter((e) => e.seasonId === seasonId && e.id !== before.id && e.status === 'completed')
@@ -228,10 +221,7 @@ export async function getSeasonNoShows(
 /** event_player rows of the given events */
 export async function getEventPlayersOfEvents(eventIds: number[]): Promise<EventPlayer[]> {
   if (eventIds.length === 0) return [];
-  const { data, error } = await supabase
-    .from('event_player')
-    .select('*')
-    .in('alliance_event_id', eventIds);
+  const { data, error } = await supabase.from('event_player').select('*').in('alliance_event_id', eventIds);
   if (error) throw new Error(`Failed to load event players: ${error.message}`);
   return (data ?? []) as EventPlayer[];
 }

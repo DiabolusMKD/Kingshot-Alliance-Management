@@ -25,7 +25,7 @@ export function seasonNotAssignedRows(
   events: Pick<AllianceEvent, 'id' | 'seasonId'>[],
   rows: EventPlayer[],
   rosters: Map<number, Map<string, LegionResultKey>>,
-  names: Map<string, string>,
+  names: Map<string, string>
 ): ReliabilityRow[] {
   const inEvent = new Map<number, Set<string>>();
   rows.forEach((row) => {
@@ -39,11 +39,11 @@ export function seasonNotAssignedRows(
     const roster = event.seasonId != null ? rosters.get(event.seasonId) : undefined;
     if (!roster || event.id == null) return [];
     const present = inEvent.get(event.id) ?? new Set<string>();
-    return [...roster]
-      // Deleted players (no name any more) aren't counted
-      .filter(([playerId]) => !present.has(playerId) && names.has(playerId))
-      .map(
-        ([playerId, legion]): ReliabilityRow => ({
+    return (
+      [...roster]
+        // Deleted players (no name any more) aren't counted
+        .filter(([playerId]) => !present.has(playerId) && names.has(playerId))
+        .map(([playerId, legion]): ReliabilityRow => ({
           playerId,
           playerName: names.get(playerId),
           alliance_event_id: event.id!,
@@ -57,8 +57,8 @@ export function seasonNotAssignedRows(
           didShowUp: false,
           reliability: RELIABILITY_POINTS.seasonNotAssigned,
           notAssigned: true,
-        }),
-      );
+        }))
+    );
   });
 }
 
@@ -144,6 +144,6 @@ export function summarizeReliability(rows: ReliabilityRow[], latestEventId?: num
   });
 
   return [...byPlayer.values()].sort(
-    (a, b) => b.points - a.points || b.score - a.score || a.name.localeCompare(b.name),
+    (a, b) => b.points - a.points || b.score - a.score || a.name.localeCompare(b.name)
   );
 }

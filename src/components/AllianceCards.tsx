@@ -15,11 +15,7 @@ export default function AllianceCards({ alliances, kingdomId }: AllianceCardsPro
   return (
     <div className={styles.grid}>
       {alliances.map((alliance) => (
-        <Link
-          key={alliance.id}
-          href={`/${kingdomId}/${getAllianceSlug(alliance.id)}`}
-          className={styles.card}
-        >
+        <Link key={alliance.id} href={`/${kingdomId}/${getAllianceSlug(alliance.id)}`} className={styles.card}>
           <AllianceAvatar alliance={alliance} className={styles.image} />
           <div className={styles.info}>
             <h3 className={styles.name}>{alliance.name}</h3>

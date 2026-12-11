@@ -1,10 +1,18 @@
-"use client";
+'use client';
 
-import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Alliance, EventOpponent, EventType, LegionResultKey, Player, TRI_ALLIANCE_PLACES, TriAlliancePlace } from "@/types";
-import { AllianceCooldownError, AllianceNotFoundError } from "@/utils/allianceImport";
+import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import {
+  Alliance,
+  EventOpponent,
+  EventType,
+  LegionResultKey,
+  Player,
+  TRI_ALLIANCE_PLACES,
+  TriAlliancePlace,
+} from '@/types';
+import { AllianceCooldownError, AllianceNotFoundError } from '@/utils/allianceImport';
 import {
   OpponentLookupProgress,
   addEventOpponent,
@@ -21,7 +29,7 @@ import {
   updateOpponentLegion,
   updateOpponentPlace,
   updateOpponentRegistration,
-} from "@/utils/opponentService";
+} from '@/utils/opponentService';
 import {
   OWN_BATTLE_COLOR,
   TRI_COLORS,
@@ -31,35 +39,35 @@ import {
   leftOpponentColor,
   resolveColors,
   rightOpponentColor,
-} from "@/utils/triAllianceColors";
+} from '@/utils/triAllianceColors';
 import {
   DEFAULT_REGISTERED_COMBATANTS,
   DEFAULT_REGISTERED_SUBSTITUTES,
   MAX_LEGION_SUBSTITUTES,
   OPPONENTS_PER_LEGION,
-} from "@/utils/constants";
-import { compareByRankThenPower, getRankOrder } from "@/utils/allianceRank";
-import { getPlayerHref } from "@/utils/playerLinks";
-import { formatAllianceLabel } from "@/utils/allianceLabel";
-import { getAllianceSlug } from "@/utils/allianceSlug";
-import { formatCompactPower, formatNumbers } from "@/utils/formatNumbers";
-import { isImageUrl, truncateLevelLabel } from "@/utils/isImageUrl";
-import ZoomableImage from "./ZoomableImage";
-import Dialog from "./Dialog";
-import { useToast } from "./Toast";
-import styles from "./EventOpponents.module.css";
+} from '@/utils/constants';
+import { compareByRankThenPower, getRankOrder } from '@/utils/allianceRank';
+import { getPlayerHref } from '@/utils/playerLinks';
+import { formatAllianceLabel } from '@/utils/allianceLabel';
+import { getAllianceSlug } from '@/utils/allianceSlug';
+import { formatCompactPower, formatNumbers } from '@/utils/formatNumbers';
+import { isImageUrl, truncateLevelLabel } from '@/utils/isImageUrl';
+import ZoomableImage from './ZoomableImage';
+import Dialog from './Dialog';
+import { useToast } from './Toast';
+import styles from './EventOpponents.module.css';
 
 const LEGIONS: { key: LegionResultKey; title: string }[] = [
-  { key: "legion_1", title: "Legion 1" },
-  { key: "legion_2", title: "Legion 2" },
+  { key: 'legion_1', title: 'Legion 1' },
+  { key: 'legion_2', title: 'Legion 2' },
 ];
 
 const MISSING_TABLE_MESSAGE =
-  "Opponents need the event_opponent table. Run the event_opponent migration in Supabase first.";
+  'Opponents need the event_opponent table. Run the event_opponent migration in Supabase first.';
 
 const isValidTag = (tag: string) => [...tag].length === 3 && !/\s/.test(tag);
 
-type Registration = Pick<EventOpponent, "registeredCombatants" | "registeredSubstitutes">;
+type Registration = Pick<EventOpponent, 'registeredCombatants' | 'registeredSubstitutes'>;
 
 const isValidCombatants = (value: number) => Number.isInteger(value) && value > 0;
 /** 0 up to 20 substitutes */
@@ -120,7 +128,7 @@ export default function EventOpponents({
   const [alliances, setAlliances] = useState<Map<number, Alliance>>(new Map());
   const [players, setPlayers] = useState<Map<number, Player[]>>(new Map());
   // Tri Alliance: the 3 alliances of a battle are told apart by color
-  const usesColors = eventType === "tri-alliance";
+  const usesColors = eventType === 'tri-alliance';
   const showPlaces = usesColors && isCompleted && !isDraft;
   const [ownColors, setOwnColors] = useState<OwnColors>(NO_COLORS);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -152,9 +160,9 @@ export default function EventOpponents({
         setPlayers(new Map(ids.map((id, i) => [id, playerLists[i]])));
         setLoadError(null);
       } catch (error) {
-        console.error("Failed to load the opponents:", error);
+        console.error('Failed to load the opponents:', error);
         if (isMounted) {
-          setLoadError(isMissingOpponentTable(error) ? MISSING_TABLE_MESSAGE : "Failed to load the opponents.");
+          setLoadError(isMissingOpponentTable(error) ? MISSING_TABLE_MESSAGE : 'Failed to load the opponents.');
         }
       } finally {
         if (isMounted) setIsLoading(false);
@@ -180,7 +188,7 @@ export default function EventOpponents({
       toast.success(`${label} removed`);
     } catch (error) {
       console.error(error);
-      toast.error("Failed to remove the opponent");
+      toast.error('Failed to remove the opponent');
     }
   };
 
@@ -188,10 +196,10 @@ export default function EventOpponents({
     try {
       if (!isDraft) await updateOpponentRegistration(opponent.id, changes);
       setOpponents((prev) => prev.map((o) => (o.id === opponent.id ? { ...o, ...changes } : o)));
-      if (!isDraft) toast.success("Saved");
+      if (!isDraft) toast.success('Saved');
     } catch (error) {
       console.error(error);
-      toast.error("Failed to save the opponent");
+      toast.error('Failed to save the opponent');
     }
   };
 
@@ -201,7 +209,7 @@ export default function EventOpponents({
       setOpponents((prev) => prev.map((o) => (o.id === opponent.id ? { ...o, color } : o)));
     } catch (error) {
       console.error(error);
-      toast.error(error instanceof Error ? error.message : "Failed to save the color");
+      toast.error(error instanceof Error ? error.message : 'Failed to save the color');
     }
   };
 
@@ -209,7 +217,7 @@ export default function EventOpponents({
     try {
       if (!isDraft) await updateOpponentLegion(opponent.id, opponentLegion);
       setOpponents((prev) => prev.map((o) => (o.id === opponent.id ? { ...o, opponentLegion } : o)));
-      if (!isDraft) toast.success("Saved");
+      if (!isDraft) toast.success('Saved');
     } catch (error) {
       console.error(error);
       toast.error(error instanceof Error ? error.message : "Failed to save the opponent's legion");
@@ -220,10 +228,10 @@ export default function EventOpponents({
     try {
       await updateOpponentPlace(opponent.id, place);
       setOpponents((prev) => prev.map((o) => (o.id === opponent.id ? { ...o, place } : o)));
-      toast.success("Saved");
+      toast.success('Saved');
     } catch (error) {
       console.error(error);
-      toast.error(error instanceof Error ? error.message : "Failed to save the place");
+      toast.error(error instanceof Error ? error.message : 'Failed to save the place');
     }
   };
 
@@ -234,7 +242,7 @@ export default function EventOpponents({
       setOwnColors((prev) => ({ ...prev, [legion]: color }));
     } catch (error) {
       console.error(error);
-      toast.error(error instanceof Error ? error.message : "Failed to save the color");
+      toast.error(error instanceof Error ? error.message : 'Failed to save the color');
     }
   };
 
@@ -246,14 +254,14 @@ export default function EventOpponents({
             Opponents
           </h2>
           <p className={styles.subtitle}>
-            {maxPerLegion === 1 ? "1 opponent per legion" : `${maxPerLegion} opponents per legion`}.{" "}
+            {maxPerLegion === 1 ? '1 opponent per legion' : `${maxPerLegion} opponents per legion`}.{' '}
             {usesColors
               ? isDraft
-                ? "Our color can be picked once the event is created."
-                : "Pick our color once the matchmaking is done: the generated string then names the opponents by color (who each side fights). The opponents themselves are only known once the battle starts, so add them then (server and alliance tag) and give each its color: their tags are added to the string."
+                ? 'Our color can be picked once the event is created.'
+                : 'Pick our color once the matchmaking is done: the generated string then names the opponents by color (who each side fights). The opponents themselves are only known once the battle starts, so add them then (server and alliance tag) and give each its color: their tags are added to the string.'
               : isDraft
-              ? "Optional: enter the server and the alliance tag if the matchmaking is already known. The alliance is looked up in the game now and saved as an opponent when the event is created."
-              : "Enter the server and the alliance tag once the matchmaking is known: the alliance and its players are looked up in the game and saved right away."}
+                ? 'Optional: enter the server and the alliance tag if the matchmaking is already known. The alliance is looked up in the game now and saved as an opponent when the event is created.'
+                : 'Enter the server and the alliance tag once the matchmaking is known: the alliance and its players are looked up in the game and saved right away.'}
           </p>
         </div>
       )}
@@ -270,12 +278,14 @@ export default function EventOpponents({
             // Colors as set, plus the only missing one when the other two are known
             const colors = resolveColors(
               ownColors[legion.key],
-              legionOpponents.map((o) => o.color ?? null),
+              legionOpponents.map((o) => o.color ?? null)
             );
             const takenBy = (except: TriColor | null | undefined) =>
-              new Set([ownColors[legion.key], ...legionOpponents.map((o) => o.color)].filter(
-                (c): c is TriColor => !!c && c !== except,
-              ));
+              new Set(
+                [ownColors[legion.key], ...legionOpponents.map((o) => o.color)].filter(
+                  (c): c is TriColor => !!c && c !== except
+                )
+              );
             return (
               <div key={legion.key} className={styles.legion}>
                 <h3 className={styles.legionTitle}>
@@ -307,7 +317,7 @@ export default function EventOpponents({
                     key={opponent.id}
                     opponent={opponent}
                     alliance={opponent.allianceId != null ? alliances.get(Number(opponent.allianceId)) : undefined}
-                    players={opponent.allianceId != null ? players.get(Number(opponent.allianceId)) ?? [] : []}
+                    players={opponent.allianceId != null ? (players.get(Number(opponent.allianceId)) ?? []) : []}
                     readOnly={readOnly}
                     onRemove={() => handleRemove(opponent)}
                     onRegistrationChange={(changes) => handleRegistrationChange(opponent, changes)}
@@ -334,7 +344,7 @@ export default function EventOpponents({
                             new Set(
                               legionOpponents
                                 .filter((o) => o.id !== opponent.id && o.place)
-                                .map((o) => o.place as TriAlliancePlace),
+                                .map((o) => o.place as TriAlliancePlace)
                             )
                           }
                           readOnly={readOnly}
@@ -353,7 +363,12 @@ export default function EventOpponents({
                     legion={legion.key}
                     ownAllianceId={ownAllianceId}
                     takenAllianceIds={
-                      new Set(legionOpponents.map((o) => o.allianceId).filter((id) => id != null).map(Number))
+                      new Set(
+                        legionOpponents
+                          .map((o) => o.allianceId)
+                          .filter((id) => id != null)
+                          .map(Number)
+                      )
                     }
                     onAdded={handleAdded}
                   />
@@ -383,11 +398,11 @@ function AddOpponentForm({
   onAdded: (opponent: EventOpponent, alliance: Alliance, players: Player[]) => void;
 }) {
   const toast = useToast();
-  const [server, setServer] = useState("");
-  const [tag, setTag] = useState("");
+  const [server, setServer] = useState('');
+  const [tag, setTag] = useState('');
   const [combatants, setCombatants] = useState(String(DEFAULT_REGISTERED_COMBATANTS));
   const [substitutes, setSubstitutes] = useState(String(DEFAULT_REGISTERED_SUBSTITUTES));
-  const [progress, setProgress] = useState<OpponentLookupProgress | { kind: "checking" } | null>(null);
+  const [progress, setProgress] = useState<OpponentLookupProgress | { kind: 'checking' } | null>(null);
   const [error, setError] = useState<{ title: string; message: string } | null>(null);
 
   const serverNumber = Number(server);
@@ -406,7 +421,7 @@ function AddOpponentForm({
     if (!isValid || isBusy) return;
 
     setError(null);
-    setProgress({ kind: "checking" });
+    setProgress({ kind: 'checking' });
     try {
       const alliance = await lookupOpponentAlliance(serverNumber, tag, setProgress);
       const allianceId = Number(alliance.id);
@@ -415,7 +430,7 @@ function AddOpponentForm({
         return;
       }
       if (takenAllianceIds.has(allianceId)) {
-        setError({ title: "Already added", message: `[${tag}] is already an opponent of this legion.` });
+        setError({ title: 'Already added', message: `[${tag}] is already an opponent of this legion.` });
         return;
       }
       // Draft (no event yet): saved with the event, see saveDraftOpponents
@@ -432,15 +447,18 @@ function AddOpponentForm({
       onAdded(opponent, alliance, alliancePlayers);
       toast.success(`${formatAllianceLabel(alliance)} added as opponent`);
     } catch (err) {
-      console.error("Failed to add the opponent:", err);
+      console.error('Failed to add the opponent:', err);
       setError(
         err instanceof AllianceNotFoundError
           ? { title: `[${tag}] not found`, message: err.message }
           : err instanceof AllianceCooldownError
-            ? { title: "Updated recently", message: err.message }
+            ? { title: 'Updated recently', message: err.message }
             : isMissingOpponentTable(err)
-              ? { title: "Database not ready", message: MISSING_TABLE_MESSAGE }
-              : { title: "Something went wrong", message: err instanceof Error ? err.message : "Failed to add the opponent" },
+              ? { title: 'Database not ready', message: MISSING_TABLE_MESSAGE }
+              : {
+                  title: 'Something went wrong',
+                  message: err instanceof Error ? err.message : 'Failed to add the opponent',
+                }
       );
     } finally {
       setProgress(null);
@@ -477,7 +495,7 @@ function AddOpponentForm({
             type="text"
             value={tag}
             onChange={(e) => {
-              setTag(e.target.value.replace(/\s/g, ""));
+              setTag(e.target.value.replace(/\s/g, ''));
               setError(null);
             }}
             className={`${styles.input} ${styles.tagInput}`}
@@ -520,7 +538,7 @@ function AddOpponentForm({
           />
         </label>
         <button type="submit" className={styles.addButton} disabled={!isValid || isBusy}>
-          {isBusy ? "Looking up..." : "Find & add"}
+          {isBusy ? 'Looking up...' : 'Find & add'}
         </button>
       </div>
       <small className={styles.hint}>
@@ -530,11 +548,11 @@ function AddOpponentForm({
       {progress && (
         <div className={styles.progress} aria-live="polite">
           <span className={styles.spinner} aria-hidden="true" />
-          {progress.kind === "saving"
+          {progress.kind === 'saving'
             ? `Saving players ${progress.done} / ${progress.total}...`
-            : progress.kind === "fetching"
-              ? "Looking up the alliance in the game (this can take up to 30 seconds)..."
-              : "Checking the alliance..."}
+            : progress.kind === 'fetching'
+              ? 'Looking up the alliance in the game (this can take up to 30 seconds)...'
+              : 'Checking the alliance...'}
         </div>
       )}
 
@@ -579,7 +597,7 @@ function OpponentCard({
   // Saved on blur; an invalid value goes back to the saved one
   const save = (field: keyof Registration, raw: string, isValid: (value: number) => boolean, reset: () => void) => {
     const value = Number(raw);
-    if (raw === "" || !isValid(value)) return reset();
+    if (raw === '' || !isValid(value)) return reset();
     if (value !== opponent[field]) onRegistrationChange({ [field]: value });
   };
 
@@ -587,7 +605,7 @@ function OpponentCard({
   const combatantsId = `opponent-${opponent.id}-combatants`;
   const substitutesId = `opponent-${opponent.id}-substitutes`;
   const blurOnEnter = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") e.currentTarget.blur();
+    if (e.key === 'Enter') e.currentTarget.blur();
   };
 
   return (
@@ -627,7 +645,11 @@ function OpponentCard({
         <div className={styles.metaItem}>
           <dt>Server</dt>
           <dd>
-            <Link href={`/${opponent.kingdomId}`} className={styles.serverLink} title={`Open Kingdom ${opponent.kingdomId}`}>
+            <Link
+              href={`/${opponent.kingdomId}`}
+              className={styles.serverLink}
+              title={`Open Kingdom ${opponent.kingdomId}`}
+            >
               #{opponent.kingdomId}
             </Link>
           </dd>
@@ -662,8 +684,8 @@ function OpponentCard({
               value={combatants}
               onChange={(e) => setCombatants(e.target.value)}
               onBlur={() =>
-                save("registeredCombatants", combatants, isValidCombatants, () =>
-                  setCombatants(String(opponent.registeredCombatants)),
+                save('registeredCombatants', combatants, isValidCombatants, () =>
+                  setCombatants(String(opponent.registeredCombatants))
                 )
               }
               onKeyDown={blurOnEnter}
@@ -688,8 +710,8 @@ function OpponentCard({
               value={substitutes}
               onChange={(e) => setSubstitutes(e.target.value)}
               onBlur={() =>
-                save("registeredSubstitutes", substitutes, isValidSubstitutes, () =>
-                  setSubstitutes(String(opponent.registeredSubstitutes ?? 0)),
+                save('registeredSubstitutes', substitutes, isValidSubstitutes, () =>
+                  setSubstitutes(String(opponent.registeredSubstitutes ?? 0))
                 )
               }
               onKeyDown={blurOnEnter}
@@ -768,7 +790,7 @@ function OpponentLegionSelect({
       ) : (
         <select
           id={id}
-          value={value ?? ""}
+          value={value ?? ''}
           onChange={(e) => onChange((e.target.value || null) as LegionResultKey | null)}
           className={styles.legionPickerSelect}
           title="Which of the opponent's legions we fought"
@@ -812,11 +834,11 @@ function PlaceSelect({
       </dt>
       <dd>
         {readOnly ? (
-          label ?? <span className={styles.muted}>Not set</span>
+          (label ?? <span className={styles.muted}>Not set</span>)
         ) : (
           <select
             id={id}
-            value={value ?? ""}
+            value={value ?? ''}
             onChange={(e) => onChange((e.target.value || null) as TriAlliancePlace | null)}
             className={`${styles.metaInput} ${styles.metaSelect}`}
           >
@@ -824,7 +846,7 @@ function PlaceSelect({
             {TRI_ALLIANCE_PLACES.map((p) => (
               <option key={p.value} value={p.value} disabled={p.value === ownPlace || taken.has(p.value)}>
                 {p.label}
-                {p.value === ownPlace ? " (ours)" : taken.has(p.value) ? " (taken)" : ""}
+                {p.value === ownPlace ? ' (ours)' : taken.has(p.value) ? ' (taken)' : ''}
               </option>
             ))}
           </select>
@@ -865,8 +887,8 @@ function ColorRow({
             <button
               key={color}
               type="button"
-              className={`${styles.swatch} ${isSelected ? styles.swatchSelected : ""} ${isImplied ? styles.swatchImplied : ""}`}
-              style={{ "--swatch": TRI_COLOR_HEX[color] } as React.CSSProperties}
+              className={`${styles.swatch} ${isSelected ? styles.swatchSelected : ''} ${isImplied ? styles.swatchImplied : ''}`}
+              style={{ '--swatch': TRI_COLOR_HEX[color] } as React.CSSProperties}
               onClick={() => onChange(isSelected ? null : color)}
               disabled={readOnly || (!isSelected && taken.has(color))}
               aria-pressed={isSelected}
@@ -880,7 +902,7 @@ function ColorRow({
             >
               <span className={styles.swatchDot} aria-hidden="true" />
               {TRI_COLOR_LABELS[color]}
-              {isImplied && " (left)"}
+              {isImplied && ' (left)'}
             </button>
           );
         })}
@@ -902,7 +924,7 @@ function Facing({
     const match = opponents.find((o) => o.color === target);
     return (
       <>
-        <span className={styles.colorName} style={{ "--swatch": TRI_COLOR_HEX[target] } as React.CSSProperties}>
+        <span className={styles.colorName} style={{ '--swatch': TRI_COLOR_HEX[target] } as React.CSSProperties}>
           {TRI_COLOR_LABELS[target]}
         </span>
         {match && ` [${match.opponent.allianceTag}]`}
@@ -911,8 +933,8 @@ function Facing({
   };
   return (
     <p className={styles.facing}>
-      In the battle we&apos;re shown as{" "}
-      <span className={styles.colorName} style={{ "--swatch": OWN_BATTLE_COLOR.hex } as React.CSSProperties}>
+      In the battle we&apos;re shown as{' '}
+      <span className={styles.colorName} style={{ '--swatch': OWN_BATTLE_COLOR.hex } as React.CSSProperties}>
         {OWN_BATTLE_COLOR.label}
       </span>
       . Our right side (Team 1 + 2) fights {sideLabel(rightOpponentColor(own))}&apos;s left · our left side (Team 3 + 4)
@@ -925,7 +947,7 @@ function Facing({
 
 function OpponentPlayersTable({ players }: { players: Player[] }) {
   const router = useRouter();
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState('');
 
   const sorted = useMemo(() => [...players].sort(compareByRankThenPower), [players]);
   const term = search.trim().toLowerCase();
@@ -933,8 +955,8 @@ function OpponentPlayersTable({ players }: { players: Player[] }) {
     ? sorted.filter(
         (p) =>
           p.name.toLowerCase().includes(term) ||
-          (p.aliasName ?? "").toLowerCase().includes(term) ||
-          String(p.playerId).includes(term),
+          (p.aliasName ?? '').toLowerCase().includes(term) ||
+          String(p.playerId).includes(term)
       )
     : sorted;
 
@@ -954,7 +976,7 @@ function OpponentPlayersTable({ players }: { players: Player[] }) {
         <button
           type="button"
           className={styles.clearButton}
-          onClick={() => setSearch("")}
+          onClick={() => setSearch('')}
           disabled={!search}
           title="Clear search"
           aria-label="Clear search"
@@ -982,7 +1004,7 @@ function OpponentPlayersTable({ players }: { players: Player[] }) {
                 className={styles.clickableRow}
                 onClick={(e) => {
                   // The name is a link already
-                  if ((e.target as HTMLElement).closest("a")) return;
+                  if ((e.target as HTMLElement).closest('a')) return;
                   open(player);
                 }}
               >
@@ -1002,7 +1024,7 @@ function OpponentPlayersTable({ players }: { players: Player[] }) {
                       </span>
                     )}
                     {player.levelImage ? (
-                      <span className={styles.levelBadge} title={player.level ? `TC ${player.level}` : "Level"}>
+                      <span className={styles.levelBadge} title={player.level ? `TC ${player.level}` : 'Level'}>
                         {isImageUrl(player.levelImage) ? (
                           <ZoomableImage src={player.levelImage} alt={`${player.name} level`} width={26} height={26} />
                         ) : (
@@ -1024,23 +1046,23 @@ function OpponentPlayersTable({ players }: { players: Player[] }) {
                 <td>
                   {player.allianceRank ? (
                     <span
-                      className={`${styles.rankBadge} ${getRankOrder(player.allianceRank) <= 1 ? styles.rankHigh : ""}`}
+                      className={`${styles.rankBadge} ${getRankOrder(player.allianceRank) <= 1 ? styles.rankHigh : ''}`}
                     >
                       {player.allianceRank}
                     </span>
                   ) : (
-                    "—"
+                    '—'
                   )}
                 </td>
                 <td>{player.playerId}</td>
                 <td>{formatNumbers(player.power)}</td>
-                <td>{player.kills != null ? formatNumbers(player.kills) : "—"}</td>
+                <td>{player.kills != null ? formatNumbers(player.kills) : '—'}</td>
               </tr>
             ))}
           </tbody>
         </table>
         {filtered.length === 0 && (
-          <p className={styles.empty}>{search ? "No players match your search." : "No players."}</p>
+          <p className={styles.empty}>{search ? 'No players match your search.' : 'No players.'}</p>
         )}
       </div>
     </div>

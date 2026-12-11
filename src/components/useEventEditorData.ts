@@ -1,15 +1,15 @@
-"use client";
+'use client';
 
-import { useEffect, useMemo, useState } from "react";
-import { AllianceEvent, EventResults, Player, PlayerAssignment } from "@/types";
-import { loadEventEditorData } from "@/utils/eventData";
-import { getPlayersByIds } from "@/utils/playerService";
-import { getPowersAtOrNone, hasEventStarted, PowerSnapshot, withPowersAt } from "@/utils/powerHistory";
+import { useEffect, useMemo, useState } from 'react';
+import { AllianceEvent, EventResults, Player, PlayerAssignment } from '@/types';
+import { loadEventEditorData } from '@/utils/eventData';
+import { getPlayersByIds } from '@/utils/playerService';
+import { getPowersAtOrNone, hasEventStarted, PowerSnapshot, withPowersAt } from '@/utils/powerHistory';
 
 /** The legacy assignments JSON lists at least one player */
 function hasLegacyAssignments(event: AllianceEvent): boolean {
   try {
-    const parsed = JSON.parse(event.assignments ?? "null");
+    const parsed = JSON.parse(event.assignments ?? 'null');
     return Array.isArray(parsed) && parsed.length > 0;
   } catch {
     return false;
@@ -31,12 +31,8 @@ interface LoadedEditorData {
  * Saved players + results of the open event (event_player + the event's columns).
  * Reloads when the event is saved (its updatedAt changes); the editor waits for `ready`.
  */
-export function useEventEditorData(
-  event: AllianceEvent | null,
-  alliancePlayers: Player[],
-  enabled: boolean,
-) {
-  const key = event?.id !== undefined ? `${event.id}:${event.updatedAt ?? ""}` : "";
+export function useEventEditorData(event: AllianceEvent | null, alliancePlayers: Player[], enabled: boolean) {
+  const key = event?.id !== undefined ? `${event.id}:${event.updatedAt ?? ''}` : '';
   const [data, setData] = useState<LoadedEditorData | null>(null);
 
   useEffect(() => {
@@ -51,8 +47,8 @@ export function useEventEditorData(
         // empty editor would remove its players, so the editor isn't shown.
         if (loaded.assignments.length === 0 && hasLegacyAssignments(event)) {
           throw new Error(
-            "this event has saved assignments, but none of its event_player rows could be read. " +
-              "Check that the migration ran and that event_player has a select policy (RLS).",
+            'this event has saved assignments, but none of its event_player rows could be read. ' +
+              'Check that the migration ran and that event_player has a select policy (RLS).'
           );
         }
         const ownIds = new Set(alliancePlayers.map((p) => String(p.id)));
@@ -62,7 +58,7 @@ export function useEventEditorData(
           hasEventStarted(event) && event.startsAt
             ? await getPowersAtOrNone(
                 [...alliancePlayers, ...currentExtraPlayers].map((p) => p.id),
-                event.startsAt,
+                event.startsAt
               )
             : null;
         const extraPlayers = withPowersAt(currentExtraPlayers, startPowers);

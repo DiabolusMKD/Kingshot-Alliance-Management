@@ -96,7 +96,10 @@ export default function GiftCodesManager({
   const canEdit = canRedeem ?? isEditor;
   const [allPlayers, setAllPlayers] = useState<Player[]>([]);
   // Memoize `playerFilter` in the page, or this recomputes on every render
-  const players = useMemo(() => (playerFilter ? playerFilter.apply(allPlayers) : allPlayers), [allPlayers, playerFilter]);
+  const players = useMemo(
+    () => (playerFilter ? playerFilter.apply(allPlayers) : allPlayers),
+    [allPlayers, playerFilter]
+  );
   const [codes, setCodes] = useState<GiftCode[]>([]);
   const [redemptions, setRedemptions] = useState<Map<string, GiftCodeRedemption>>(new Map());
   const [live, setLive] = useState<Map<string, LiveCell>>(new Map());
@@ -245,7 +248,10 @@ export default function GiftCodesManager({
 
       let results: GiftCodeRedeemResult[];
       try {
-        results = await redeemCodesForPlayer(Number(player.id), pending.map((c) => c.id));
+        results = await redeemCodesForPlayer(
+          Number(player.id),
+          pending.map((c) => c.id)
+        );
       } catch (error) {
         const reason = error instanceof Error ? error.message : 'SERVICE_UNAVAILABLE';
         results = pending.map((c) => ({ giftCodeId: c.id, outcome: 'failed', reason }));
@@ -333,9 +339,7 @@ export default function GiftCodesManager({
         if (index < players.length - 1) await sleep(DELAY_BETWEEN_PLAYERS_MS);
       }
 
-      await loadRedemptions(codes, allPlayers).catch((error) =>
-        console.error('Failed to reload redemptions:', error)
-      );
+      await loadRedemptions(codes, allPlayers).catch((error) => console.error('Failed to reload redemptions:', error));
     } finally {
       setSummary(tally);
       setProgress(null);
@@ -419,37 +423,32 @@ export default function GiftCodesManager({
               </p>
             </div>
             {canEdit && (
-            <div className={styles.actions}>
-              <button
-                type="button"
-                className={styles.secondaryButton}
-                onClick={handleCheckForNewCodes}
-                disabled={isBusy}
-              >
-                {isSyncing ? 'Checking...' : 'Check for new codes'}
-              </button>
-              <button
-                type="button"
-                className={styles.primaryButton}
-                onClick={handleRedeem}
-                disabled={isBusy || codes.length === 0 || players.length === 0}
-              >
-                {isRedeeming ? 'Redeeming...' : 'Redeem Codes'}
-              </button>
-            </div>
+              <div className={styles.actions}>
+                <button
+                  type="button"
+                  className={styles.secondaryButton}
+                  onClick={handleCheckForNewCodes}
+                  disabled={isBusy}
+                >
+                  {isSyncing ? 'Checking...' : 'Check for new codes'}
+                </button>
+                <button
+                  type="button"
+                  className={styles.primaryButton}
+                  onClick={handleRedeem}
+                  disabled={isBusy || codes.length === 0 || players.length === 0}
+                >
+                  {isRedeeming ? 'Redeeming...' : 'Redeem Codes'}
+                </button>
+              </div>
             )}
           </div>
 
           {canEdit && (
-          <label className={`${styles.forceOption} ${isBusy ? styles.disabled : ''}`}>
-            <input
-              type="checkbox"
-              checked={force}
-              onChange={(e) => setForce(e.target.checked)}
-              disabled={isBusy}
-            />
-            Also send codes to players already marked as redeemed
-          </label>
+            <label className={`${styles.forceOption} ${isBusy ? styles.disabled : ''}`}>
+              <input type="checkbox" checked={force} onChange={(e) => setForce(e.target.checked)} disabled={isBusy} />
+              Also send codes to players already marked as redeemed
+            </label>
           )}
 
           {canEdit && discordConfigured && (
@@ -469,36 +468,34 @@ export default function GiftCodesManager({
           {/* Sticky right below the header, so the progress stays visible while the table scrolls */}
           {(syncError || progress || summary) && (
             <div className={styles.statusBar}>
-            {syncError && (
-              <div className={`${styles.banner} ${styles.bannerError}`} role="alert">
-                Could not check for new codes ({syncError}). Showing codes already saved.
-              </div>
-            )}
+              {syncError && (
+                <div className={`${styles.banner} ${styles.bannerError}`} role="alert">
+                  Could not check for new codes ({syncError}). Showing codes already saved.
+                </div>
+              )}
 
-            {progress && (
-              <div className={`${styles.banner} ${styles.bannerInfo}`} role="status" aria-live="polite">
-                Redeeming for player {progress.current} / {progress.total}
-                {progress.waitingUntil &&
-                  ` · rate limited by the game server, retrying in ${Math.max(0, Math.ceil((progress.waitingUntil - now) / 1000))}s`}
-              </div>
-            )}
+              {progress && (
+                <div className={`${styles.banner} ${styles.bannerInfo}`} role="status" aria-live="polite">
+                  Redeeming for player {progress.current} / {progress.total}
+                  {progress.waitingUntil &&
+                    ` · rate limited by the game server, retrying in ${Math.max(0, Math.ceil((progress.waitingUntil - now) / 1000))}s`}
+                </div>
+              )}
 
-            {summary && (
-              <div
-                className={`${styles.banner} ${summary.failed > 0 ? styles.bannerWarning : styles.bannerSuccess}`}
-                role="status"
-              >
-                {summary.failed === 0 ? 'Success! ' : 'Finished. '}
-                {summary.redeemed} redeemed, {summary.failed} failed, {summary.skipped} skipped (already redeemed).
-                {summary.failed > 0 && ' Hover a failed cell to see why.'}
-              </div>
-            )}
+              {summary && (
+                <div
+                  className={`${styles.banner} ${summary.failed > 0 ? styles.bannerWarning : styles.bannerSuccess}`}
+                  role="status"
+                >
+                  {summary.failed === 0 ? 'Success! ' : 'Finished. '}
+                  {summary.redeemed} redeemed, {summary.failed} failed, {summary.skipped} skipped (already redeemed).
+                  {summary.failed > 0 && ' Hover a failed cell to see why.'}
+                </div>
+              )}
             </div>
           )}
 
-          {announcement && (
-            <AnnouncementPanel message={announcement} onClose={() => setAnnouncement(null)} />
-          )}
+          {announcement && <AnnouncementPanel message={announcement} onClose={() => setAnnouncement(null)} />}
 
           {codes.length === 0 ? (
             <p className={styles.muted}>No active gift codes right now.</p>
@@ -548,8 +545,12 @@ export default function GiftCodesManager({
                             return (
                               <td key={code.id}>
                                 <span className={`${styles.cell} ${styles[`cell_${cell.state}`]}`} title={title}>
-                                  {cell.state === 'running' && <span className={styles.miniSpinner} aria-hidden="true" />}
-                                  {cell.state === 'failed' ? describeRedemptionReason(cell.reason) : CELL_LABELS[cell.state]}
+                                  {cell.state === 'running' && (
+                                    <span className={styles.miniSpinner} aria-hidden="true" />
+                                  )}
+                                  {cell.state === 'failed'
+                                    ? describeRedemptionReason(cell.reason)
+                                    : CELL_LABELS[cell.state]}
                                 </span>
                               </td>
                             );

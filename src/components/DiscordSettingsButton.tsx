@@ -47,7 +47,10 @@ export default function DiscordSettingsButton({ target, label, className }: Disc
   };
 
   const save = async () => {
-    const ok = await run(() => setDiscordWebhook(target, url.trim()), 'Discord channel saved (a confirmation was posted there)');
+    const ok = await run(
+      () => setDiscordWebhook(target, url.trim()),
+      'Discord channel saved (a confirmation was posted there)'
+    );
     if (ok) {
       setConfigured(true);
       setUrl('');
@@ -65,10 +68,17 @@ export default function DiscordSettingsButton({ target, label, className }: Disc
         Discord{configured ? ' ✓' : ''}
       </button>
 
-      <Dialog isOpen={isOpen} title={`Discord channel · ${label}`} onClose={() => setIsOpen(false)} closeDisabled={isBusy}>
+      <Dialog
+        isOpen={isOpen}
+        title={`Discord channel · ${label}`}
+        onClose={() => setIsOpen(false)}
+        closeDisabled={isBusy}
+      >
         <div className={styles.body}>
           <p className={styles.status}>
-            {configured === null ? 'Checking...' : configured ? (
+            {configured === null ? (
+              'Checking...'
+            ) : configured ? (
               <span className={styles.connected}>● Connected: gift code deliveries are posted there.</span>
             ) : (
               <span className={styles.muted}>No channel set.</span>
@@ -104,7 +114,12 @@ export default function DiscordSettingsButton({ target, label, className }: Disc
               >
                 Send test message
               </button>
-              <button type="button" className={`${styles.secondary} ${styles.danger}`} onClick={remove} disabled={isBusy}>
+              <button
+                type="button"
+                className={`${styles.secondary} ${styles.danger}`}
+                onClick={remove}
+                disabled={isBusy}
+              >
                 Remove
               </button>
             </div>

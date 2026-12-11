@@ -356,7 +356,9 @@
   color: var(--text-secondary);
   font-size: 1.2rem;
   line-height: 1;
-  transition: transform 0.3s ease, color 0.2s ease;
+  transition:
+    transform 0.3s ease,
+    color 0.2s ease;
 }
 
 .chevronOpen {

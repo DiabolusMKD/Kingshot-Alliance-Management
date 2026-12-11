@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { useToast } from "./Toast";
+import { useState } from 'react';
+import { useToast } from './Toast';
 
 interface Props {
   onClose: () => void;
@@ -9,7 +9,7 @@ interface Props {
 }
 
 export default function CreateEventModal({ onClose, onSubmit }: Props) {
-  const [startsAt, setStartsAt] = useState("");
+  const [startsAt, setStartsAt] = useState('');
   const [loading, setLoading] = useState(false);
   const toast = useToast();
 
@@ -19,7 +19,7 @@ export default function CreateEventModal({ onClose, onSubmit }: Props) {
       await onSubmit(startsAt);
     } catch (err) {
       console.error(err);
-      toast.error("Failed to create event");
+      toast.error('Failed to create event');
     } finally {
       setLoading(false);
     }
@@ -30,11 +30,7 @@ export default function CreateEventModal({ onClose, onSubmit }: Props) {
       <div className="modal">
         <h2>Create Event</h2>
 
-        <input
-          type="datetime-local"
-          value={startsAt}
-          onChange={(e) => setStartsAt(e.target.value)}
-        />
+        <input type="datetime-local" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} />
 
         <div>
           <button onClick={onClose}>Cancel</button>

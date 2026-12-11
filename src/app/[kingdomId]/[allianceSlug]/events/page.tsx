@@ -25,9 +25,7 @@ export default function EventsPage({ params }: EventsPageProps) {
             <Link href={`/${kingdomId}/${allianceSlug}/events/swordland`} className={styles.eventCard}>
               <div className={styles.cardContent}>
                 <h2 className={styles.cardTitle}>Swordland</h2>
-                <p className={styles.cardDescription}>
-                  Manage legions and organize players for Swordland events
-                </p>
+                <p className={styles.cardDescription}>Manage legions and organize players for Swordland events</p>
               </div>
               <div className={styles.cardIcon}>⚔️</div>
             </Link>

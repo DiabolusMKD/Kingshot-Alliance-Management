@@ -18,10 +18,7 @@ const error = (status: number, code: string, message: string, extra: Record<stri
  * cooldown. The pull is claimed atomically before calling MightPulse (so parallel clicks
  * can't both go through) and released again when MightPulse fails.
  */
-export async function GET(
-  _request: NextRequest,
-  ctx: { params: Promise<{ kingdomId: string; tag: string }> },
-) {
+export async function GET(_request: NextRequest, ctx: { params: Promise<{ kingdomId: string; tag: string }> }) {
   const { kingdomId, tag } = await ctx.params;
   const kingdom = Number(kingdomId);
   const allianceTag = decodeURIComponent(tag);
@@ -49,7 +46,7 @@ export async function GET(
           429,
           'cooldown',
           `[${allianceTag}] was updated from the game less than ${GAME_SYNC_COOLDOWN_MINUTES} min ago. Try again ${formatTimeUntil(next)}.`,
-          { retryAt: next.toISOString() },
+          { retryAt: next.toISOString() }
         );
       }
 

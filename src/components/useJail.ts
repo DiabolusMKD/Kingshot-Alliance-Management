@@ -57,7 +57,11 @@ export function setJailCache(kingdomId: number, kingdomEntries: JailEntry[]) {
 
 /** The trial a player is serving (in any kingdom's jail), or null. */
 export function useJailTrial(player: { id: string | number } | null | undefined): JailTrial | null {
-  useSyncExternalStore(subscribe, () => version, () => 0);
+  useSyncExternalStore(
+    subscribe,
+    () => version,
+    () => 0
+  );
   const hasPlayer = !!player;
 
   useEffect(() => {

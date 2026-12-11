@@ -28,13 +28,7 @@ export default function PlayerIdentity({ player, label, size = 32, children, sho
     <div className={styles.identity}>
       <span className={styles.photoSlot}>
         {player.profilePhoto ? (
-          <ZoomableImage
-            src={player.profilePhoto}
-            alt={name}
-            width={size}
-            height={size}
-            className={styles.photo}
-          />
+          <ZoomableImage src={player.profilePhoto} alt={name} width={size} height={size} className={styles.photo} />
         ) : (
           <span className={styles.photoPlaceholder} style={{ width: size, height: size }} aria-hidden="true">
             {name.charAt(0).toUpperCase()}

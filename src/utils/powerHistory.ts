@@ -57,7 +57,7 @@ export async function getPowersAt(ids: (string | number)[], at: string): Promise
         triAlliancePower: toNumber(row.trialliancePower),
         recordedAt: row.recordedAt,
       },
-    ]),
+    ])
   );
 }
 

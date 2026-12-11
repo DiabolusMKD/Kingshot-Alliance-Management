@@ -18,8 +18,7 @@ export const KINGSHOT_REDEEM_URL = 'https://kingshot.net/gift-codes/redeem?code=
 
 const KINGSHOT_ORIGIN = 'https://kingshot.net';
 const LOOKUP_ACTION_NAME = 'lookupPlayer';
-const FALLBACK_ACTION_ID =
-  process.env.KINGSHOT_REDEEM_ACTION_ID || '401816bdd6ebcfd1700fae80caafc02d3a0f16ba7b';
+const FALLBACK_ACTION_ID = process.env.KINGSHOT_REDEEM_ACTION_ID || '401816bdd6ebcfd1700fae80caafc02d3a0f16ba7b';
 const CACHE_TTL_MS = 5 * 60 * 1000;
 
 export type ActionIdSource = 'database' | 'env' | 'default' | 'discovered';
@@ -36,7 +35,10 @@ export async function getKingshotRedeemActionId(): Promise<{ id: string; source:
   const resolved =
     typeof fromDb === 'string' && fromDb
       ? { id: fromDb, source: 'database' as const }
-      : { id: FALLBACK_ACTION_ID, source: process.env.KINGSHOT_REDEEM_ACTION_ID ? ('env' as const) : ('default' as const) };
+      : {
+          id: FALLBACK_ACTION_ID,
+          source: process.env.KINGSHOT_REDEEM_ACTION_ID ? ('env' as const) : ('default' as const),
+        };
 
   cachedActionId = { ...resolved, fetchedAt: Date.now() };
   return resolved;

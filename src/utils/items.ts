@@ -47,7 +47,13 @@ export function itemIcon(slug: string): string | null {
 }
 
 export function itemLabel(slug: string): string {
-  return ITEM_LABELS[slug] ?? slug.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  return (
+    ITEM_LABELS[slug] ??
+    slug
+      .split('-')
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+      .join(' ')
+  );
 }
 
 const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });

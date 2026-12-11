@@ -57,14 +57,13 @@ export type KvkPhase = 'upcoming' | 'preparation' | 'battle';
 /** The running KvK, or the next one (null when none is scheduled yet) */
 export function getCurrentOrNextKvk(
   seasons: KvkSeason[],
-  now = new Date(),
+  now = new Date()
 ): { season: KvkSeason; phase: KvkPhase } | null {
   const next = seasons
     .filter((s) => kvkEnd(s).getTime() > now.getTime())
     .sort((a, b) => battleDay(a).getTime() - battleDay(b).getTime())[0];
   if (!next) return null;
-  const phase: KvkPhase =
-    now < kvkStart(next) ? 'upcoming' : now < battleDay(next) ? 'preparation' : 'battle';
+  const phase: KvkPhase = now < kvkStart(next) ? 'upcoming' : now < battleDay(next) ? 'preparation' : 'battle';
   return { season: next, phase };
 }
 

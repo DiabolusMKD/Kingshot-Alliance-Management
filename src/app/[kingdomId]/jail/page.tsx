@@ -188,8 +188,15 @@ export default function JailPage({ params }: JailPageProps) {
 
                     <div className={styles.offender}>
                       {offender ? (
-                        <Link href={`/${offender.kingdomId}/players/${offender.playerId}`} className={styles.offenderLink}>
-                          <PlayerIdentity player={offender} label={offender.aliasName || offender.name} showJailed={false} />
+                        <Link
+                          href={`/${offender.kingdomId}/players/${offender.playerId}`}
+                          className={styles.offenderLink}
+                        >
+                          <PlayerIdentity
+                            player={offender}
+                            label={offender.aliasName || offender.name}
+                            showJailed={false}
+                          />
                           {tag && <span className={styles.tag}>[{tag}]</span>}
                           {Number(offender.kingdomId) !== kingdomIdNumber && (
                             <span className={styles.tag}>K{offender.kingdomId}</span>

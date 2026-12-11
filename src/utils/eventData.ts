@@ -8,14 +8,7 @@ import { SWORDLAND_MVP_TYPES, getEventMvps, getMvpColumn } from './swordlandMvps
 import { getPowersAtOrNone, hasEventStarted, PowerSnapshot } from './powerHistory';
 import { getReliability } from './reliability';
 import { hasStats, toLegionStats } from './eventStats';
-import {
-  AllianceEvent,
-  EventPlayer,
-  EventResults,
-  EventStatus,
-  LegionResultKey,
-  PlayerAssignment,
-} from '@/types';
+import { AllianceEvent, EventPlayer, EventResults, EventStatus, LegionResultKey, PlayerAssignment } from '@/types';
 
 const LEGION_KEYS: LegionResultKey[] = ['legion_1', 'legion_2'];
 const TRI_ALLIANCE_EVENT_ID = 2;
@@ -39,10 +32,7 @@ export function parseEditorLegion(legion: string): { legion: LegionResultKey; is
 // ---------------- LOAD ----------------
 
 export async function getEventPlayers(allianceEventId: number): Promise<EventPlayer[]> {
-  const { data, error } = await supabase
-    .from('event_player')
-    .select('*')
-    .eq('alliance_event_id', allianceEventId);
+  const { data, error } = await supabase.from('event_player').select('*').eq('alliance_event_id', allianceEventId);
   if (error) throw new Error(`Failed to load event players: ${error.message}`);
   return (data ?? []) as EventPlayer[];
 }
@@ -88,10 +78,7 @@ export function toEditorData(event: AllianceEvent, rows: EventPlayer[]): EventEd
   const hasResults =
     LEGION_KEYS.some(
       (key) =>
-        meta[key].status ||
-        meta[key].mvp ||
-        Object.keys(meta[key].mvps ?? {}).length > 0 ||
-        hasStats(meta[key].stats),
+        meta[key].status || meta[key].mvp || Object.keys(meta[key].mvps ?? {}).length > 0 || hasStats(meta[key].stats)
     ) || rows.some((row) => row.score !== null);
 
   const results = hasResults
@@ -104,7 +91,7 @@ export function toEditorData(event: AllianceEvent, rows: EventPlayer[]): EventEd
               .filter((row) => row.legion === key && row.playerId != null && row.score !== null)
               .map((row) => ({ [String(row.playerId)]: row.score! })),
           },
-        ]),
+        ])
       ) as EventResults)
     : null;
 
@@ -132,7 +119,7 @@ export interface EventSaveInput {
 function getPowerAtEvent(
   event: AllianceEvent,
   assignment: PlayerAssignment,
-  powerMode?: PowerMode,
+  powerMode?: PowerMode
 ): Pick<EventPlayer, 'powerAtEvent' | 'powerType'> {
   if (event.eventId === TRI_ALLIANCE_EVENT_ID) {
     return {
@@ -153,7 +140,7 @@ function getPowerAtEvent(
 function getPowerFromSnapshot(
   event: AllianceEvent,
   snapshot: PowerSnapshot,
-  powerMode?: PowerMode,
+  powerMode?: PowerMode
 ): Pick<EventPlayer, 'powerAtEvent' | 'powerType'> | null {
   if (event.eventId === TRI_ALLIANCE_EVENT_ID) {
     return snapshot.triAlliancePower !== null
@@ -163,9 +150,7 @@ function getPowerFromSnapshot(
   if (powerMode === 'power') {
     return snapshot.power !== null ? { powerAtEvent: snapshot.power, powerType: 'power' } : null;
   }
-  return snapshot.swordlandPower !== null
-    ? { powerAtEvent: snapshot.swordlandPower, powerType: 'swordland' }
-    : null;
+  return snapshot.swordlandPower !== null ? { powerAtEvent: snapshot.swordlandPower, powerType: 'swordland' } : null;
 }
 
 /** { playerId: points } from the editor's results */
@@ -175,8 +160,8 @@ function getScores(results: EventResults): Map<string, number> {
     results[key].players_points.forEach((entry) =>
       Object.entries(entry).forEach(([id, value]) => {
         if (typeof value === 'number' && Number.isFinite(value)) scores.set(id, Math.round(value));
-      }),
-    ),
+      })
+    )
   );
   return scores;
 }
@@ -209,8 +194,8 @@ export async function saveEventData(event: AllianceEvent, input: EventSaveInput)
           // so events still save before the stats migration
           ...(event.eventId === TRI_ALLIANCE_EVENT_ID &&
           (LEGION_KEYS.some((key) => hasStats(input.results![key].stats)) ||
-          hasStats(toLegionStats(event.legion1Stats)) ||
-          hasStats(toLegionStats(event.legion2Stats)))
+            hasStats(toLegionStats(event.legion1Stats)) ||
+            hasStats(toLegionStats(event.legion2Stats)))
             ? {
                 legion1Stats: hasStats(input.results.legion_1.stats) ? input.results.legion_1.stats : null,
                 legion2Stats: hasStats(input.results.legion_2.stats) ? input.results.legion_2.stats : null,
@@ -223,8 +208,8 @@ export async function saveEventData(event: AllianceEvent, input: EventSaveInput)
                   SWORDLAND_MVP_TYPES.map(({ value }) => [
                     getMvpColumn(key, value),
                     input.results![key].mvps?.[value] ?? null,
-                  ]),
-                ),
+                  ])
+                )
               )
             : {}),
         }
@@ -240,7 +225,7 @@ export async function saveEventData(event: AllianceEvent, input: EventSaveInput)
     throw new Error(
       /Stats/.test(eventError.message)
         ? 'Player stats need the legion1Stats / legion2Stats columns. Run the event stats migration in Supabase first.'
-        : `Failed to save event: ${eventError.message}`,
+        : `Failed to save event: ${eventError.message}`
     );
   }
 
@@ -252,7 +237,7 @@ export async function saveEventData(event: AllianceEvent, input: EventSaveInput)
     (existing.data ?? [])
       .map((row: { playerId: number | string | null }) => row.playerId)
       .filter((id) => id != null)
-      .map(String),
+      .map(String)
   );
 
   // Started events: each player's power just before the start (player_power_history)
@@ -260,7 +245,7 @@ export async function saveEventData(event: AllianceEvent, input: EventSaveInput)
     hasEventStarted(event) && event.startsAt
       ? await getPowersAtOrNone(
           input.assignments.map((a) => a.playerId),
-          event.startsAt,
+          event.startsAt
         )
       : null;
   const savedPower = (assignment: PlayerAssignment, playerId: string, isNew: boolean) => {
@@ -288,8 +273,8 @@ export async function saveEventData(event: AllianceEvent, input: EventSaveInput)
       playerId,
       legion: legionInfo.legion,
       isSubstitute: legionInfo.isSubstitute,
-      position: legionInfo.isSubstitute ? null : assignment.position ?? null,
-      positionRole: legionInfo.isSubstitute ? null : assignment.positionRole ?? null,
+      position: legionInfo.isSubstitute ? null : (assignment.position ?? null),
+      positionRole: legionInfo.isSubstitute ? null : (assignment.positionRole ?? null),
       updatedAt: now,
       ...savedPower(assignment, playerId, !existingIds.has(playerId)),
       // Points only change when results are saved (completed events)
@@ -313,9 +298,7 @@ export async function saveEventData(event: AllianceEvent, input: EventSaveInput)
     groups.set(key, [...(groups.get(key) ?? []), row]);
   });
   for (const rows of groups.values()) {
-    const { error } = await supabase
-      .from('event_player')
-      .upsert(rows, { onConflict: 'alliance_event_id,playerId' });
+    const { error } = await supabase.from('event_player').upsert(rows, { onConflict: 'alliance_event_id,playerId' });
     if (error) throw new Error(`Failed to update event players: ${error.message}`);
   }
 

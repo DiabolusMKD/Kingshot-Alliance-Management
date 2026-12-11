@@ -65,7 +65,7 @@ export default function AddAllianceForm({
       const game = await fetchGameAlliance(kingdomId, tag);
       setStep({ kind: 'saving', done: 0, total: game.members.length });
       const result = await importGameAlliance(kingdomId, game, (done, total) =>
-        setStep({ kind: 'saving', done, total }),
+        setStep({ kind: 'saving', done, total })
       );
       await onImported(result);
       setStep({ kind: 'done', result });
@@ -76,7 +76,10 @@ export default function AddAllianceForm({
           ? { title: `[${tag}] isn't created yet`, message: err.message }
           : err instanceof AllianceCooldownError
             ? { title: 'Updated recently', message: err.message }
-            : { title: 'Something went wrong', message: err instanceof Error ? err.message : 'Failed to add the alliance' },
+            : {
+                title: 'Something went wrong',
+                message: err instanceof Error ? err.message : 'Failed to add the alliance',
+              }
       );
     }
   };

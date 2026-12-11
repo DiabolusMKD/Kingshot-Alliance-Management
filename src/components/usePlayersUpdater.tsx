@@ -25,7 +25,10 @@ type GameAlliance = NonNullable<KingshotPlayerData['alliance']>;
 
 interface PlacementLookups {
   /** Finds the app alliance for an in-game one; creates it when `createMissingAlliances` is on */
-  matchAlliance: (kingdomId: number, gameAlliance: GameAlliance) => Promise<{ alliance: Alliance; created: boolean } | null>;
+  matchAlliance: (
+    kingdomId: number,
+    gameAlliance: GameAlliance
+  ) => Promise<{ alliance: Alliance; created: boolean } | null>;
   kingdomExists: (kingdomId: number) => Promise<boolean>;
 }
 
@@ -128,7 +131,11 @@ export function usePlayersUpdater({
     const allianceCache = new Map<number, Promise<Alliance[]>>([[kingdomId, Promise.resolve([...kingdomAlliances])]]);
     const kingdomCache = new Map<number, Promise<boolean>>([[kingdomId, Promise.resolve(true)]]);
     const alliancesInKingdom = (id: number) => {
-      if (!allianceCache.has(id)) allianceCache.set(id, getAlliancesByKingdomId(id).catch(() => []));
+      if (!allianceCache.has(id))
+        allianceCache.set(
+          id,
+          getAlliancesByKingdomId(id).catch(() => [])
+        );
       return allianceCache.get(id)!;
     };
     const lookups: PlacementLookups = {
@@ -143,7 +150,13 @@ export function usePlayersUpdater({
         return { alliance: created, created: true };
       },
       kingdomExists: (id) => {
-        if (!kingdomCache.has(id)) kingdomCache.set(id, getKingdomById(id).then(Boolean).catch(() => false));
+        if (!kingdomCache.has(id))
+          kingdomCache.set(
+            id,
+            getKingdomById(id)
+              .then(Boolean)
+              .catch(() => false)
+          );
         return kingdomCache.get(id)!;
       },
     };
@@ -208,9 +221,15 @@ export function usePlayersUpdater({
           <div className={styles.updateInfo}>
             <strong>Each player is refreshed from the game automatically:</strong>
             <ul>
-              <li>Name, power (+ Tri Alliance power), profile photo and TC level are updated; alias and Swordland power are kept.</li>
+              <li>
+                Name, power (+ Tri Alliance power), profile photo and TC level are updated; alias and Swordland power
+                are kept.
+              </li>
               <li>Players who left the alliance are removed from it.</li>
-              <li>Players who joined another alliance are moved to it{createMissingAlliances ? ' (the alliance is created when it isn\'t in the app yet)' : ''}.</li>
+              <li>
+                Players who joined another alliance are moved to it
+                {createMissingAlliances ? " (the alliance is created when it isn't in the app yet)" : ''}.
+              </li>
               <li>Players who transferred to another kingdom are moved there (when that kingdom is in the app).</li>
             </ul>
           </div>

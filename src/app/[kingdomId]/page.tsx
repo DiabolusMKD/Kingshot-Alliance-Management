@@ -150,7 +150,11 @@ export default function KingdomPage({ params }: KingdomPageProps) {
   );
 
   // Players who joined an alliance in the game get it created here if the app doesn't have it yet
-  const { startUpdate, isUpdating, dialog: updatePlayersDialog } = usePlayersUpdater({
+  const {
+    startUpdate,
+    isUpdating,
+    dialog: updatePlayersDialog,
+  } = usePlayersUpdater({
     kingdomId: kingdomIdNumber,
     kingdomAlliances: alliances,
     onFinished: () => loadAlliances({ silent: true }),
@@ -298,11 +302,11 @@ export default function KingdomPage({ params }: KingdomPageProps) {
             <div className={styles.sectionHeader}>
               <div>
                 <h2 className={styles.sectionTitle}>
-                  Alliances{' '}
-                  {!isLoading && <span className={styles.sectionCount}>({alliances.length})</span>}
+                  Alliances {!isLoading && <span className={styles.sectionCount}>({alliances.length})</span>}
                 </h2>
                 <p className={styles.sectionHint}>
-                  {alliances.length > TOP_ALLIANCES_COUNT ? `Top ${TOP_ALLIANCES_COUNT}, r` : 'R'}anked by total power of their players.
+                  {alliances.length > TOP_ALLIANCES_COUNT ? `Top ${TOP_ALLIANCES_COUNT}, r` : 'R'}anked by total power
+                  of their players.
                 </p>
               </div>
               <div className={styles.headerActions}>
@@ -350,7 +354,11 @@ export default function KingdomPage({ params }: KingdomPageProps) {
                   <h2 className={styles.sectionTitle}>
                     Top Players{' '}
                     <span className={styles.sectionCount}>
-                      ({topPlayers.length < topPlayersTotal ? `${topPlayers.length} of ${topPlayersTotal}` : topPlayersTotal})
+                      (
+                      {topPlayers.length < topPlayersTotal
+                        ? `${topPlayers.length} of ${topPlayersTotal}`
+                        : topPlayersTotal}
+                      )
                     </span>
                   </h2>
                   <p className={styles.sectionHint}>
@@ -399,7 +407,11 @@ export default function KingdomPage({ params }: KingdomPageProps) {
                   <h2 className={styles.sectionTitle}>
                     Players Without an Alliance{' '}
                     <span className={styles.sectionCount}>
-                      ({unassignedPlayers.length < unassignedTotal ? `${unassignedPlayers.length} of ${unassignedTotal}` : unassignedTotal})
+                      (
+                      {unassignedPlayers.length < unassignedTotal
+                        ? `${unassignedPlayers.length} of ${unassignedTotal}`
+                        : unassignedTotal}
+                      )
                     </span>
                   </h2>
                   <p className={styles.sectionHint}>
@@ -503,11 +515,7 @@ export default function KingdomPage({ params }: KingdomPageProps) {
 
       <Dialog isOpen={isDialogOpen} title="Add Alliance" onClose={closeDialog}>
         {isDialogOpen && (
-          <AddAllianceForm
-            kingdomId={kingdomIdNumber}
-            onImported={handleAllianceImported}
-            onCancel={closeDialog}
-          />
+          <AddAllianceForm kingdomId={kingdomIdNumber} onImported={handleAllianceImported} onCancel={closeDialog} />
         )}
       </Dialog>
     </>

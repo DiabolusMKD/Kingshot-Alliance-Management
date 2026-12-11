@@ -20,7 +20,8 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10000);
 
-    const { httpResponse, rawText, parsed, actionId, actionIdSource } = await fetchKingshotPlayerViaRedeem(testPlayerId);
+    const { httpResponse, rawText, parsed, actionId, actionIdSource } =
+      await fetchKingshotPlayerViaRedeem(testPlayerId);
 
     clearTimeout(timeout);
 

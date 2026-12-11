@@ -1,15 +1,15 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import { BuildingAssignment, LegionBuildingData, Player } from "@/types";
-import PlayerIdentity from "./PlayerIdentity";
-import NoShowBadge, { noShowRowClass } from "./NoShowBadge";
-import type { NoShowRecord, NoShows } from "@/utils/seasonService";
-import { PowerMode, getPlayerPower } from "@/utils/powerMode";
-import { formatPower } from "@/utils/formatNumbers";
-import styles from "./BuildingPreview.module.css";
+import { useState } from 'react';
+import { BuildingAssignment, LegionBuildingData, Player } from '@/types';
+import PlayerIdentity from './PlayerIdentity';
+import NoShowBadge, { noShowRowClass } from './NoShowBadge';
+import type { NoShowRecord, NoShows } from '@/utils/seasonService';
+import { PowerMode, getPlayerPower } from '@/utils/powerMode';
+import { formatPower } from '@/utils/formatNumbers';
+import styles from './BuildingPreview.module.css';
 
-type Legion = "legion1" | "legion2";
+type Legion = 'legion1' | 'legion2';
 
 interface Props {
   title: string;
@@ -32,7 +32,7 @@ export interface RoleGroup {
 
 function PlayerRow({ player, power, noShow }: { player: Player; power: number; noShow?: NoShowRecord }) {
   return (
-    <div className={`${styles.playerRow} ${noShow ? noShowRowClass : ""}`}>
+    <div className={`${styles.playerRow} ${noShow ? noShowRowClass : ''}`}>
       <PlayerIdentity player={player} size={40}>
         {noShow && <NoShowBadge record={noShow} />}
       </PlayerIdentity>
@@ -52,16 +52,16 @@ export default function BuildingPreview({ title, legion, legionData, BUILDINGS, 
       const leader = building.leader ? [building.leader] : [];
       const support = building.support ?? [];
       const groups: RoleGroup[] =
-        name === "Undercellars"
+        name === 'Undercellars'
           ? [{ players: [...leader, ...support] }]
           : [
-              { role: "Leader", players: leader },
-              { role: "Support", players: support },
+              { role: 'Leader', players: leader },
+              { role: 'Support', players: support },
             ];
       return { name, count: getTotal(building), groups };
     }),
     {
-      name: "Substitutes",
+      name: 'Substitutes',
       count: safe.substitutes?.length ?? 0,
       groups: [{ players: safe.substitutes ?? [] }],
     },
@@ -118,34 +118,27 @@ export function AssignmentCards({
         <button
           type="button"
           className={styles.toggleAllButton}
-          onClick={() =>
-            setExpanded(
-              expanded.size === cards.length ? new Set() : new Set(cards.map((c) => c.name)),
-            )
-          }
+          onClick={() => setExpanded(expanded.size === cards.length ? new Set() : new Set(cards.map((c) => c.name)))}
         >
-          {expanded.size === cards.length ? "Collapse all" : "Expand all"}
+          {expanded.size === cards.length ? 'Collapse all' : 'Expand all'}
         </button>
       </div>
 
       <div className={styles.cardsColumn}>
         {cards.map((card) => {
           const isOpen = expanded.has(card.name);
-          const bodyId = `${idPrefix}-${card.name}-body`.replace(/\s+/g, "-");
+          const bodyId = `${idPrefix}-${card.name}-body`.replace(/\s+/g, '-');
 
           return (
             <div key={`${idPrefix}-${card.name}`} className={styles.card}>
               <button
                 type="button"
-                className={`${styles.cardHeader} ${isOpen ? styles.cardHeaderOpen : ""}`}
+                className={`${styles.cardHeader} ${isOpen ? styles.cardHeaderOpen : ''}`}
                 onClick={() => toggle(card.name)}
                 aria-expanded={isOpen}
                 aria-controls={bodyId}
               >
-                <span
-                  className={`${styles.chevron} ${isOpen ? styles.chevronOpen : ""}`}
-                  aria-hidden="true"
-                >
+                <span className={`${styles.chevron} ${isOpen ? styles.chevronOpen : ''}`} aria-hidden="true">
                   ▸
                 </span>
                 <span className={styles.cardTitle}>{card.name}</span>

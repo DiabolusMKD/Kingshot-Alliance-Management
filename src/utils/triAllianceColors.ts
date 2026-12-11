@@ -5,30 +5,30 @@
 //   Yellow right vs Purple left · Purple right vs Red left · Red right vs Yellow left
 // In the battle the game always shows our own alliance as Blue, whichever color we got.
 
-export const TRI_COLORS = ["yellow", "purple", "red"] as const;
+export const TRI_COLORS = ['yellow', 'purple', 'red'] as const;
 export type TriColor = (typeof TRI_COLORS)[number];
 
 export const TRI_COLOR_LABELS: Record<TriColor, string> = {
-  yellow: "Yellow",
-  purple: "Purple",
-  red: "Red",
+  yellow: 'Yellow',
+  purple: 'Purple',
+  red: 'Red',
 };
 
 export const TRI_COLOR_HEX: Record<TriColor, string> = {
-  yellow: "#eab308",
-  purple: "#a855f7",
-  red: "#ef4444",
+  yellow: '#eab308',
+  purple: '#a855f7',
+  red: '#ef4444',
 };
 
 /** How our own alliance is shown once the matchup is done, whatever its matchmaking color */
-export const OWN_BATTLE_COLOR = { label: "Blue", hex: "#3b82f6" } as const;
+export const OWN_BATTLE_COLOR = { label: 'Blue', hex: '#3b82f6' } as const;
 
 export const isTriColor = (value: unknown): value is TriColor =>
-  typeof value === "string" && (TRI_COLORS as readonly string[]).includes(value);
+  typeof value === 'string' && (TRI_COLORS as readonly string[]).includes(value);
 
 /** A saved color; "blue" (before Purple replaced it) reads as purple, anything else unknown as null */
 export const toTriColor = (value: unknown): TriColor | null =>
-  value === "blue" ? "purple" : isTriColor(value) ? value : null;
+  value === 'blue' ? 'purple' : isTriColor(value) ? value : null;
 
 /** The alliance whose left side our right side fights */
 export const rightOpponentColor = (color: TriColor): TriColor =>
@@ -37,12 +37,12 @@ export const rightOpponentColor = (color: TriColor): TriColor =>
 export const leftOpponentColor = (color: TriColor): TriColor =>
   TRI_COLORS[(TRI_COLORS.indexOf(color) + TRI_COLORS.length - 1) % TRI_COLORS.length];
 
-export type TriSide = "right" | "left";
+export type TriSide = 'right' | 'left';
 
 /** Which side of `color` fights `other` (null when a color is missing or they're the same) */
 export const sideFacing = (color: TriColor | null, other: TriColor | null): TriSide | null => {
   if (!color || !other || color === other) return null;
-  return rightOpponentColor(color) === other ? "right" : "left";
+  return rightOpponentColor(color) === other ? 'right' : 'left';
 };
 
 /** Team indexes of a side: outer first, then inner (Team 1/2 right, Team 3/4 left) */
@@ -57,7 +57,7 @@ export const SIDE_TEAMS: Record<TriSide, [outer: number, inner: number]> = {
  */
 export function resolveColors(
   own: TriColor | null,
-  opponents: (TriColor | null)[],
+  opponents: (TriColor | null)[]
 ): { own: TriColor | null; opponents: (TriColor | null)[] } {
   const known = [own, ...opponents].filter((c): c is TriColor => !!c);
   const missingSlots = [own, ...opponents].filter((c) => !c).length;
@@ -77,9 +77,12 @@ export interface FacingAlliance {
 /** Our color in a legion (set, or the only one left) and who our right and left sides fight */
 export function legionSides(
   own: TriColor | null,
-  opponents: { color?: TriColor | null; allianceTag: string }[],
+  opponents: { color?: TriColor | null; allianceTag: string }[]
 ): { own: TriColor | null; right: FacingAlliance | null; left: FacingAlliance | null } {
-  const resolved = resolveColors(own, opponents.map((o) => o.color ?? null));
+  const resolved = resolveColors(
+    own,
+    opponents.map((o) => o.color ?? null)
+  );
   const facing = (target: TriColor | null): FacingAlliance | null => {
     if (!target) return null;
     const index = resolved.opponents.indexOf(target);
@@ -95,4 +98,4 @@ export function legionSides(
 
 /** "Purple [ABC]" (or just the color) */
 export const formatFacing = (facing: FacingAlliance) =>
-  `${TRI_COLOR_LABELS[facing.color]}${facing.tag ? ` [${facing.tag}]` : ""}`;
+  `${TRI_COLOR_LABELS[facing.color]}${facing.tag ? ` [${facing.tag}]` : ''}`;

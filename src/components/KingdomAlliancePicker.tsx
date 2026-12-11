@@ -62,7 +62,7 @@ export default function KingdomAlliancePicker({
 
   const rows = useMemo(
     () => (list ?? []).map((game) => ({ game, inApp: findAppAlliance(alliances, game) ?? null })),
-    [list, alliances],
+    [list, alliances]
   );
   const term = search.trim().toLowerCase();
   const visible = term
@@ -111,8 +111,8 @@ export default function KingdomAlliancePicker({
               {result.added.length} alliance{result.added.length === 1 ? '' : 's'} added
             </strong>
             <span>
-              Their players aren&apos;t imported yet: open an alliance and use Update Alliance to pull its players
-              from the game.
+              Their players aren&apos;t imported yet: open an alliance and use Update Alliance to pull its players from
+              the game.
             </span>
           </div>
         )}

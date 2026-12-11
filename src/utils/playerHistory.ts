@@ -100,7 +100,7 @@ export function buildPlayerEntries(
   playerId: string,
   alliances: Map<number, Alliance>,
   powerRecords: PowerRecord[] = [],
-  opponentsByEvent: Map<number, OpponentSummary[]> = new Map(),
+  opponentsByEvent: Map<number, OpponentSummary[]> = new Map()
 ): PlayerEventEntry[] {
   const entries: PlayerEventEntry[] = [];
 
@@ -134,14 +134,14 @@ export function buildPlayerEntries(
       isSubstitute: row.isSubstitute,
       position: row.position,
       positionRole: row.positionRole,
-      playerAlliance: row.playerAllianceId != null ? alliances.get(row.playerAllianceId) ?? null : null,
+      playerAlliance: row.playerAllianceId != null ? (alliances.get(row.playerAllianceId) ?? null) : null,
       power: row.powerAtEvent,
       powerType: row.powerType,
       swordlandPower: saved('swordland') ?? record?.swordlandPower ?? null,
       totalPower: saved('power') ?? record?.power ?? null,
       points: row.score,
       // Showed up = score > 0 (stored as didShowUp; derived for rows saved without it)
-      attended: isCompleted ? row.didShowUp ?? (row.score ?? 0) > 0 : null,
+      attended: isCompleted ? (row.didShowUp ?? (row.score ?? 0) > 0) : null,
       result,
       isMvp: mvpLabels.length > 0,
       mvpLabels,
@@ -208,7 +208,7 @@ export async function getPlayerEventHistory(playerId: string): Promise<PlayerEve
   // Alliances that ran these events (names + links) and the player's alliances at the time
   const allianceIds = [
     ...new Set(
-      rows.flatMap((r) => [r.alliance_event?.allianceId, r.playerAllianceId]).filter((id): id is number => id != null),
+      rows.flatMap((r) => [r.alliance_event?.allianceId, r.playerAllianceId]).filter((id): id is number => id != null)
     ),
   ];
   const found = await Promise.all(allianceIds.map((id) => getAllianceById(id).catch(() => null)));

@@ -51,11 +51,7 @@ export default function EventHero({ eventType }: EventHeroProps) {
       {isFullscreen && (
         <div className={styles.fullscreenModal} onClick={handleBackdropClick}>
           <div className={styles.fullscreenContent}>
-            <button
-              className={styles.closeButton}
-              onClick={handleCloseFullscreen}
-              aria-label="Close fullscreen"
-            >
+            <button className={styles.closeButton} onClick={handleCloseFullscreen} aria-label="Close fullscreen">
               ✕
             </button>
             <img src={imageUrl} alt={title} className={styles.fullscreenImage} />

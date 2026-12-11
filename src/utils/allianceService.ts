@@ -30,11 +30,7 @@ export async function getAlliancesByKingdomId(kingdomId: number): Promise<Allian
  */
 export async function getAllianceById(id: number): Promise<Alliance | null> {
   try {
-    const { data, error } = await supabase
-      .from('alliance')
-      .select('*')
-      .eq('id', id)
-      .single();
+    const { data, error } = await supabase.from('alliance').select('*').eq('id', id).single();
 
     if (error && error.code !== 'PGRST116') {
       throw new Error(`Failed to fetch alliance: ${error.message}`);
@@ -52,11 +48,7 @@ export async function getAllianceById(id: number): Promise<Alliance | null> {
  * kingdom. Comparison is case-sensitive, so "RUR" and "rUR" are distinct.
  */
 async function isNameTagTaken(kingdomId: number, nameTag: string, excludeId?: number): Promise<boolean> {
-  let query = supabase
-    .from('alliance')
-    .select('id')
-    .eq('kingdomId', kingdomId)
-    .eq('nameTag', nameTag);
+  let query = supabase.from('alliance').select('id').eq('kingdomId', kingdomId).eq('nameTag', nameTag);
 
   if (excludeId !== undefined) {
     query = query.neq('id', excludeId);
@@ -74,19 +66,13 @@ async function isNameTagTaken(kingdomId: number, nameTag: string, excludeId?: nu
 /**
  * Create a new alliance in Supabase. `id` is autoincremented by the database.
  */
-export async function createAlliance(
-  allianceData: Omit<Alliance, 'id' | 'created_at'>
-): Promise<Alliance> {
+export async function createAlliance(allianceData: Omit<Alliance, 'id' | 'created_at'>): Promise<Alliance> {
   try {
     if (await isNameTagTaken(allianceData.kingdomId, allianceData.nameTag)) {
       throw new Error(`Alliance tag "${allianceData.nameTag}" is already in use in this kingdom`);
     }
 
-    const { data, error } = await supabase
-      .from('alliance')
-      .insert([allianceData])
-      .select()
-      .single();
+    const { data, error } = await supabase.from('alliance').insert([allianceData]).select().single();
 
     if (error) {
       throw new Error(`Failed to create alliance: ${error.message}`);
@@ -106,21 +92,13 @@ export async function createAlliance(
 /**
  * Update an existing alliance in Supabase.
  */
-export async function updateAlliance(
-  id: number,
-  allianceData: Omit<Alliance, 'id' | 'created_at'>
-): Promise<Alliance> {
+export async function updateAlliance(id: number, allianceData: Omit<Alliance, 'id' | 'created_at'>): Promise<Alliance> {
   try {
     if (await isNameTagTaken(allianceData.kingdomId, allianceData.nameTag, id)) {
       throw new Error(`Alliance tag "${allianceData.nameTag}" is already in use in this kingdom`);
     }
 
-    const { data, error } = await supabase
-      .from('alliance')
-      .update(allianceData)
-      .eq('id', id)
-      .select()
-      .single();
+    const { data, error } = await supabase.from('alliance').update(allianceData).eq('id', id).select().single();
 
     if (error) {
       throw new Error(`Failed to update alliance: ${error.message}`);

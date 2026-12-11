@@ -61,7 +61,11 @@ export default function PlayerPicker({
   }, [term, search]);
 
   const lower = term.trim().toLowerCase();
-  const results = search ? (lower.length >= 2 ? remote : []) : (players ?? []).filter((p) => !lower || matches(p, lower)).slice(0, MAX_RESULTS);
+  const results = search
+    ? lower.length >= 2
+      ? remote
+      : []
+    : (players ?? []).filter((p) => !lower || matches(p, lower)).slice(0, MAX_RESULTS);
 
   return (
     <div className={styles.picker}>

@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import { LegionResultKey, Player } from "@/types";
-import styles from "./PointsChart.module.css";
+import { LegionResultKey, Player } from '@/types';
+import styles from './PointsChart.module.css';
 
 interface ChartLegion {
   key: LegionResultKey;
@@ -26,7 +26,7 @@ interface ChartRow {
   mvpLabels: string[];
 }
 
-const formatNumber = (value: number) => value.toLocaleString("en-US");
+const formatNumber = (value: number) => value.toLocaleString('en-US');
 
 function toRows(legion: ChartLegion, points: Record<string, string>): ChartRow[] {
   const rows = [
@@ -82,7 +82,7 @@ export default function PointsChart({ legions, points }: PointsChartProps) {
                 </div>
                 <div className={styles.stat}>
                   <dt>Top scorer</dt>
-                  <dd className={styles.statName}>{top ? top.name : "—"}</dd>
+                  <dd className={styles.statName}>{top ? top.name : '—'}</dd>
                 </div>
               </dl>
 
@@ -92,31 +92,22 @@ export default function PointsChart({ legions, points }: PointsChartProps) {
                 <ol className={styles.bars}>
                   {rows.map((row) => {
                     const description = `${row.name}: ${formatNumber(row.points)} points${
-                      row.isSubstitute ? ", substitute" : ""
-                    }${row.mvpLabels.length ? `, ${row.mvpLabels.join(", ")}` : ""}`;
+                      row.isSubstitute ? ', substitute' : ''
+                    }${row.mvpLabels.length ? `, ${row.mvpLabels.join(', ')}` : ''}`;
 
                     return (
-                      <li
-                        key={row.id}
-                        className={styles.row}
-                        title={description}
-                        aria-label={description}
-                        tabIndex={0}
-                      >
+                      <li key={row.id} className={styles.row} title={description} aria-label={description} tabIndex={0}>
                         <span className={styles.name}>
                           {row.mvpLabels.length > 0 && (
                             <span className={styles.mvp}>
-                              <span aria-hidden="true">★</span> {row.mvpLabels.join(" · ")}
+                              <span aria-hidden="true">★</span> {row.mvpLabels.join(' · ')}
                             </span>
                           )}
                           <span className={styles.nameText}>{row.name}</span>
                           {row.isSubstitute && <span className={styles.sub}>Sub</span>}
                         </span>
                         <span className={styles.track}>
-                          <span
-                            className={styles.bar}
-                            style={{ width: `${(row.points / maxPoints) * 100}%` }}
-                          />
+                          <span className={styles.bar} style={{ width: `${(row.points / maxPoints) * 100}%` }} />
                           <span className={styles.value}>{formatNumber(row.points)}</span>
                         </span>
                       </li>

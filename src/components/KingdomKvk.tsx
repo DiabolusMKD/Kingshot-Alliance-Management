@@ -68,7 +68,7 @@ export default function KingdomKvk({ kingdomId }: { kingdomId: number }) {
         if (isCurrent()) setError(err instanceof Error ? err.message : 'Failed to load the KvK data');
       }
     },
-    [kingdomId],
+    [kingdomId]
   );
 
   useEffect(() => {
@@ -93,7 +93,9 @@ export default function KingdomKvk({ kingdomId }: { kingdomId: number }) {
       const body = await response.json().catch(() => null);
       if (!response.ok || body?.status !== 'success') throw new Error(body?.error ?? `HTTP ${response.status}`);
       const { added, total } = body.data as { added: number; total: number };
-      toast.success(added > 0 ? `${plural(added, 'new season')} saved (${total} in all)` : `No new seasons (${total} in all)`);
+      toast.success(
+        added > 0 ? `${plural(added, 'new season')} saved (${total} in all)` : `No new seasons (${total} in all)`
+      );
       await load();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to fetch the seasons');
@@ -144,7 +146,7 @@ export default function KingdomKvk({ kingdomId }: { kingdomId: number }) {
           <dd className={styles.statSub}>
             {data?.info?.openTime
               ? `Opened ${formatDate(new Date(data.info.openTime))}`
-              : data?.infoError ?? (data ? 'Not listed yet' : '')}
+              : (data?.infoError ?? (data ? 'Not listed yet' : ''))}
           </dd>
         </div>
         <div className={styles.stat}>
@@ -316,7 +318,8 @@ function MatchCard({
   kingdomId: number;
 }) {
   const date = season ? battleDay(season) : match.seasonDate ? new Date(match.seasonDate) : null;
-  const outcome = result.opponent == null ? 'none' : result.battleWon == null ? 'pending' : result.battleWon ? 'won' : 'lost';
+  const outcome =
+    result.opponent == null ? 'none' : result.battleWon == null ? 'pending' : result.battleWon ? 'won' : 'lost';
   return (
     <article className={`${styles.card} ${styles[`card_${outcome}`]}`}>
       <header className={styles.cardHeader}>

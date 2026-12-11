@@ -52,38 +52,40 @@ export default function AllianceTable({ alliances, kingdomId, getStats }: Allian
           {alliances.map((alliance, index) => {
             const { power, count } = getStats(alliance);
             return (
-            <tr
-              key={alliance.id}
-              className={styles.row}
-              onClick={() => router.push(`/${kingdomId}/${getAllianceSlug(alliance.id)}`)}
-            >
-              <td>{index + 1}</td>
-              <td>
-                <AllianceAvatar alliance={alliance} className={styles.allianceImage} />
-              </td>
-              <td>[{alliance.nameTag}]{alliance.name}</td>
-              <td>
-                {leaders.get(alliance.id) ? (
-                  <Link
-                    href={getPlayerHref(leaders.get(alliance.id)!)}
-                    className={styles.leaderLink}
-                    // The row opens the alliance: the link opens the leader instead
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    {leaders.get(alliance.id)!.name}
-                  </Link>
-                ) : (
-                  <span className={styles.noLeader}>—</span>
-                )}
-              </td>
-              <td
-                className={`${styles.powerCell} ${count >= MAX_ALLIANCE_PLAYERS ? styles.full : ''}`}
-                title={`${count} of ${MAX_ALLIANCE_PLAYERS} alliance slots used`}
+              <tr
+                key={alliance.id}
+                className={styles.row}
+                onClick={() => router.push(`/${kingdomId}/${getAllianceSlug(alliance.id)}`)}
               >
-                {count}/{MAX_ALLIANCE_PLAYERS}
-              </td>
-              <td className={`${styles.powerCell} ${styles.powerValue}`}>{formatNumbers(power)}</td>
-            </tr>
+                <td>{index + 1}</td>
+                <td>
+                  <AllianceAvatar alliance={alliance} className={styles.allianceImage} />
+                </td>
+                <td>
+                  [{alliance.nameTag}]{alliance.name}
+                </td>
+                <td>
+                  {leaders.get(alliance.id) ? (
+                    <Link
+                      href={getPlayerHref(leaders.get(alliance.id)!)}
+                      className={styles.leaderLink}
+                      // The row opens the alliance: the link opens the leader instead
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {leaders.get(alliance.id)!.name}
+                    </Link>
+                  ) : (
+                    <span className={styles.noLeader}>—</span>
+                  )}
+                </td>
+                <td
+                  className={`${styles.powerCell} ${count >= MAX_ALLIANCE_PLAYERS ? styles.full : ''}`}
+                  title={`${count} of ${MAX_ALLIANCE_PLAYERS} alliance slots used`}
+                >
+                  {count}/{MAX_ALLIANCE_PLAYERS}
+                </td>
+                <td className={`${styles.powerCell} ${styles.powerValue}`}>{formatNumbers(power)}</td>
+              </tr>
             );
           })}
         </tbody>

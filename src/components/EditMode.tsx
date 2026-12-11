@@ -62,17 +62,29 @@ export const disableEditMode = () => request({ method: 'DELETE' });
 
 /** True when editing is on (always false on the server and until the server answered) */
 export function useCanEdit(): boolean {
-  return useSyncExternalStore(subscribe, () => enabled, () => false);
+  return useSyncExternalStore(
+    subscribe,
+    () => enabled,
+    () => false
+  );
 }
 
 /** Kingdom id this browser is the King of (King key), or null */
 export function useKingOf(): number | null {
-  return useSyncExternalStore(subscribe, () => kingOf, () => null);
+  return useSyncExternalStore(
+    subscribe,
+    () => kingOf,
+    () => null
+  );
 }
 
 /** The King key is a High King's (their kingdom's Jail also takes the KvK loser's players) */
 export function useIsHighKing(): boolean {
-  return useSyncExternalStore(subscribe, () => highKing, () => false);
+  return useSyncExternalStore(
+    subscribe,
+    () => highKing,
+    () => false
+  );
 }
 
 /**
@@ -87,7 +99,11 @@ export function useCanRule(kingdomId: number): boolean {
 
 /** Alliance id this browser is the Leader of (Leader key), or null */
 export function useLeaderOf(): number | null {
-  return useSyncExternalStore(subscribe, () => leaderOf, () => null);
+  return useSyncExternalStore(
+    subscribe,
+    () => leaderOf,
+    () => null
+  );
 }
 
 /** The alliance's Leader, or god: may set the alliance's Discord channel. */

@@ -8,7 +8,6 @@ if (!supabaseUrl || !supabaseKey) {
 }
 
 // In the browser, go through the /supabase rewrite in next.config.ts (same origin, no CORS)
-const clientUrl =
-  typeof window !== 'undefined' ? `${window.location.origin}/supabase` : supabaseUrl;
+const clientUrl = typeof window !== 'undefined' ? `${window.location.origin}/supabase` : supabaseUrl;
 
 export const supabase = createClient(clientUrl, supabaseKey);

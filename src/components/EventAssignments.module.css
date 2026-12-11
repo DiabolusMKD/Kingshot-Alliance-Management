@@ -204,7 +204,7 @@
 }
 
 .leader .playerName::before {
-  content: "★ ";
+  content: '★ ';
   color: #e6b85c;
 }
 
@@ -338,7 +338,7 @@
 }
 
 .colorName::before {
-  content: "";
+  content: '';
   display: inline-block;
   width: 0.6rem;
   height: 0.6rem;

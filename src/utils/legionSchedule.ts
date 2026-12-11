@@ -1,7 +1,7 @@
-import { AllianceEvent, LegionResultKey } from "@/types";
+import { AllianceEvent, LegionResultKey } from '@/types';
 
 /** Start times (UTC) a legion can be scheduled at - add more here */
-export const LEGION_START_TIMES = ["02:00", "12:00", "14:00", "19:00", "21:00"];
+export const LEGION_START_TIMES = ['02:00', '12:00', '14:00', '19:00', '21:00'];
 
 export interface LegionSchedule {
   /** Day of the event start (UTC), e.g. "Sunday" */
@@ -17,12 +17,12 @@ export function getEventWeekday(startsAt?: string | null): string | null {
   if (!startsAt) return null;
   const date = new Date(startsAt);
   if (Number.isNaN(date.getTime())) return null;
-  return date.toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" });
+  return date.toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
 }
 
 /** Legion start times of the event (columns) + the weekday of its start */
 export function getLegionSchedules(
-  event?: Pick<AllianceEvent, "startsAt" | "legion1StartTime" | "legion2StartTime"> | null,
+  event?: Pick<AllianceEvent, 'startsAt' | 'legion1StartTime' | 'legion2StartTime'> | null
 ): LegionSchedules {
   const weekday = getEventWeekday(event?.startsAt);
   return {
@@ -35,7 +35,7 @@ export function getLegionSchedules(
 export function formatLegionTitle(title: string, schedule?: LegionSchedule): string {
   if (!schedule?.time) return title;
   const parts = [schedule.weekday, `${schedule.time} UTC`].filter(Boolean);
-  return `${title} (${parts.join(", ")})`;
+  return `${title} (${parts.join(', ')})`;
 }
 
 /** "Nov 22, 2026, 14:00 UTC" (24-hour, UTC); null without a valid date */
@@ -43,8 +43,13 @@ export function formatEventDateTimeUtc(startsAt?: string | null): string | null 
   if (!startsAt) return null;
   const date = new Date(startsAt);
   if (Number.isNaN(date.getTime())) return null;
-  const day = date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
-  const time = date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" });
+  const day = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  const time = date.toLocaleTimeString('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone: 'UTC',
+  });
   return `${day}, ${time} UTC`;
 }
 
@@ -59,7 +64,7 @@ export function utcInputToIso(value: string): string | null {
 
 /** ISO -> "2026-11-22T14:00" (UTC) for a datetime-local input */
 export function isoToUtcInput(iso?: string | null): string {
-  if (!iso) return "";
+  if (!iso) return '';
   const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? "" : date.toISOString().slice(0, 16);
+  return Number.isNaN(date.getTime()) ? '' : date.toISOString().slice(0, 16);
 }

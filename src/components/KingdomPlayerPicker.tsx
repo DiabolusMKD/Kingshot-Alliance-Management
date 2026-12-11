@@ -156,12 +156,7 @@ export default function KingdomPlayerPicker({
         </div>
 
         {(remaining > 0 || isLoading) && (
-          <button
-            type="button"
-            className={styles.loadMoreButton}
-            onClick={loadMore}
-            disabled={isLoading}
-          >
+          <button type="button" className={styles.loadMoreButton} onClick={loadMore} disabled={isLoading}>
             {isLoading ? 'Loading...' : `Load more (${Math.min(PAGE_SIZE, remaining)} of ${remaining} remaining)`}
           </button>
         )}

@@ -31,9 +31,8 @@ const update = () => {
 
     const height = `${thead.getBoundingClientRect().height}px`;
     const cellBg = getComputedStyle(th).backgroundColor;
-    const bg = cellBg === 'rgba(0, 0, 0, 0)' || cellBg === 'transparent'
-      ? getComputedStyle(thead).backgroundColor
-      : cellBg;
+    const bg =
+      cellBg === 'rgba(0, 0, 0, 0)' || cellBg === 'transparent' ? getComputedStyle(thead).backgroundColor : cellBg;
 
     if (box.style.getPropertyValue('--thead-height') !== height) box.style.setProperty('--thead-height', height);
     if (box.style.getPropertyValue('--thead-bg') !== bg) box.style.setProperty('--thead-bg', bg);

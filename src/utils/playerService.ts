@@ -31,11 +31,7 @@ export async function getPlayers(allianceId: number, kingdomId: number): Promise
  */
 export async function getPlayerById(id: string): Promise<Player | null> {
   try {
-    const { data, error } = await supabase
-      .from('player')
-      .select('*')
-      .eq('id', id)
-      .single();
+    const { data, error } = await supabase.from('player').select('*').eq('id', id).single();
 
     if (error && error.code !== 'PGRST116') {
       throw new Error(`Failed to fetch player: ${error.message}`);
@@ -53,11 +49,7 @@ export async function getPlayerById(id: string): Promise<Player | null> {
  */
 export async function getPlayerByPlayerId(playerId: string): Promise<Player | null> {
   try {
-    const { data, error } = await supabase
-      .from('player')
-      .select('*')
-      .eq('playerId', playerId)
-      .maybeSingle();
+    const { data, error } = await supabase.from('player').select('*').eq('playerId', playerId).maybeSingle();
 
     if (error) {
       throw new Error(`Failed to fetch player: ${error.message}`);
@@ -79,9 +71,7 @@ const withAllianceRule = <T extends Partial<PlayerData>>(playerData: T): T =>
 /**
  * Create a new player in Supabase
  */
-export async function createPlayer(
-  playerData: Omit<Player, 'id' | 'created_at' | 'updated_at'>
-): Promise<Player> {
+export async function createPlayer(playerData: Omit<Player, 'id' | 'created_at' | 'updated_at'>): Promise<Player> {
   try {
     const { data, error } = await supabase
       .from('player')
@@ -186,10 +176,7 @@ export async function removePlayerFromAlliance(id: string): Promise<Player> {
  */
 export async function deactivatePlayer(id: string): Promise<void> {
   try {
-    const { error } = await supabase
-      .from('player')
-      .update({ active: false })
-      .eq('id', id);
+    const { error } = await supabase.from('player').update({ active: false }).eq('id', id);
 
     if (error) {
       throw new Error(`Failed to deactivate player: ${error.message}`);
@@ -205,10 +192,7 @@ export async function deactivatePlayer(id: string): Promise<void> {
  */
 export async function deletePlayer(id: string): Promise<void> {
   try {
-    const { error } = await supabase
-      .from('player')
-      .delete()
-      .eq('id', id);
+    const { error } = await supabase.from('player').delete().eq('id', id);
 
     if (error) {
       throw new Error(`Failed to delete player: ${error.message}`);
@@ -349,7 +333,10 @@ export async function getAllKingdomPlayers(kingdomId: number): Promise<Player[]>
  */
 export async function searchPlayersOutsideKingdom(kingdomId: number, query: string, limit = 20): Promise<Player[]> {
   // Keep the term safe inside the PostgREST or() filter
-  const term = query.trim().replace(/[^\p{L}\p{N} _.-]/gu, '').slice(0, 50);
+  const term = query
+    .trim()
+    .replace(/[^\p{L}\p{N} _.-]/gu, '')
+    .slice(0, 50);
   if (term.length < 2) return [];
   const filters = [`name.ilike.*${term}*`, `aliasName.ilike.*${term}*`];
   if (/^\d+$/.test(term)) filters.push(`playerId.eq.${term}`);
@@ -412,7 +399,10 @@ export async function getAllianceLeaders(alliances: Alliance[]): Promise<Map<num
   const leaders = new Map<number, Player>();
   if (alliances.length === 0) return leaders;
 
-  const leaderIds = alliances.map((a) => a.leaderPlayerId).filter((id) => id != null).map(String);
+  const leaderIds = alliances
+    .map((a) => a.leaderPlayerId)
+    .filter((id) => id != null)
+    .map(String);
   const [byGameId, byRank] = await Promise.all([
     leaderIds.length > 0
       ? supabase.from('player').select('*').in('playerId', leaderIds)
@@ -421,7 +411,10 @@ export async function getAllianceLeaders(alliances: Alliance[]): Promise<Map<num
       .from('player')
       .select('*')
       .eq('allianceRank', 'Leader')
-      .in('allianceId', alliances.map((a) => a.id)),
+      .in(
+        'allianceId',
+        alliances.map((a) => a.id)
+      ),
   ]);
   if (byGameId.error) throw new Error(`Failed to fetch leaders: ${byGameId.error.message}`);
   if (byRank.error) throw new Error(`Failed to fetch leaders: ${byRank.error.message}`);

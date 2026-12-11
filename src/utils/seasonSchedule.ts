@@ -23,10 +23,7 @@ export const isSeasonFull = (events: AllianceEvent[], seasonId: number) =>
  * Start (1st match) and end (6th match, the Friday 5 weeks later) of a season, known as soon as
  * its first match is scheduled. A first match that isn't on a Sunday counts from the Sunday after it.
  */
-export function getSeasonDateRange(
-  events: AllianceEvent[],
-  seasonId: number,
-): { start: Date; end: Date } | null {
+export function getSeasonDateRange(events: AllianceEvent[], seasonId: number): { start: Date; end: Date } | null {
   const first = getSeasonMatches(events, seasonId).find((e) => e.startsAt);
   if (!first?.startsAt) return null;
   const start = new Date(first.startsAt);

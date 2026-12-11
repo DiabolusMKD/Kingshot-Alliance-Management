@@ -7,10 +7,7 @@ export async function GET(request: NextRequest) {
     const playerId = searchParams.get('playerId');
 
     if (!playerId) {
-      return NextResponse.json(
-        { error: 'Player ID is required', status: 'error' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Player ID is required', status: 'error' }, { status: 400 });
     }
 
     console.log('[API Route] Fetching player via redeem action:', KINGSHOT_REDEEM_URL, playerId);
@@ -25,7 +22,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json(
         {
           error: `Failed to load the player: ${errorMsg}`,
-          status: 'error'
+          status: 'error',
         },
         { status: 503 }
       );
@@ -55,7 +52,7 @@ export async function GET(request: NextRequest) {
         {
           error: 'Failed to load the player: unexpected response',
           status: 'error',
-          details: process.env.NODE_ENV === 'development' ? 'Check server logs for details' : undefined
+          details: process.env.NODE_ENV === 'development' ? 'Check server logs for details' : undefined,
         },
         { status: 502 }
       );
@@ -65,10 +62,7 @@ export async function GET(request: NextRequest) {
     if (parsed.status === 'fail' || !parsed.player) {
       const errorMessage = parsed.message || 'Player not found';
       console.error('[API Route] API error status:', errorMessage);
-      return NextResponse.json(
-        { error: errorMessage, status: 'error' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: errorMessage, status: 'error' }, { status: 400 });
     }
 
     console.log('[API Route] Success:', { playerId: parsed.player.playerId, name: parsed.player.name });
@@ -76,10 +70,10 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error('[API Route] Unexpected error:', error);
     return NextResponse.json(
-      { 
+      {
         error: error instanceof Error ? error.message : 'Failed to fetch player data',
         status: 'error',
-        details: process.env.NODE_ENV === 'development' ? String(error) : undefined
+        details: process.env.NODE_ENV === 'development' ? String(error) : undefined,
       },
       { status: 500 }
     );

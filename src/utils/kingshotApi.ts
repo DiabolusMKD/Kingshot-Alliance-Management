@@ -77,10 +77,7 @@ export function findMatchingAlliance(
   const inKingdom = alliances.filter((a) => a.kingdomId === kingdomId);
   const { name, tag } = kingshotAlliance;
 
-  return (
-    inKingdom.find((a) => a.nameTag === tag && a.name === name) ??
-    inKingdom.find((a) => a.nameTag === tag)
-  );
+  return inKingdom.find((a) => a.nameTag === tag && a.name === name) ?? inKingdom.find((a) => a.nameTag === tag);
 }
 
 /**
@@ -136,9 +133,7 @@ export async function fetchPlayerFromKingshot(playerId: string): Promise<Kingsho
       levelImage: mapLevelImageToIconUrl(playerData.levelLabel),
       profilePhoto: playerData.profilePhoto || `/images/default-profile.png`,
       power: Number.isFinite(power) ? power : undefined,
-      alliance: playerData.alliance
-        ? { name: playerData.alliance.name, tag: playerData.alliance.abbr }
-        : undefined,
+      alliance: playerData.alliance ? { name: playerData.alliance.name, tag: playerData.alliance.abbr } : undefined,
     };
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';

@@ -23,7 +23,10 @@ export async function POST() {
   let upstreamCodes;
   let rewards: Map<string, GiftCodeReward | null> | null = null;
   try {
-    const [codes, rewardsResult] = await Promise.all([fetchActiveGiftCodes(), fetchGiftCodeRewards().catch((error) => error as Error)]);
+    const [codes, rewardsResult] = await Promise.all([
+      fetchActiveGiftCodes(),
+      fetchGiftCodeRewards().catch((error) => error as Error),
+    ]);
     upstreamCodes = codes.filter((c) => GIFT_CODE_PATTERN.test(c.code));
     if (rewardsResult instanceof Error) {
       console.warn('[gift-codes/sync] Could not fetch gift code rewards:', rewardsResult.message);
@@ -32,23 +35,25 @@ export async function POST() {
     }
   } catch (error) {
     console.error('[gift-codes/sync] Failed to fetch kingshot.net gift codes:', error);
-    return NextResponse.json(
-      { status: 'error', error: 'Could not fetch the gift codes' },
-      { status: 502 }
-    );
+    return NextResponse.json({ status: 'error', error: 'Could not fetch the gift codes' }, { status: 502 });
   }
 
   if (upstreamCodes.length > 0) {
     const rows = upstreamCodes.map((c) => ({ code: c.code, status: 'active', expires_at: c.expiresAt }));
     // Only codes the page listed get their reward (re)written; a missing scrape never clears one
-    const withReward = rows.filter((r) => rewards?.has(r.code)).map((r) => ({ ...r, reward: rewards!.get(r.code) ?? null }));
+    const withReward = rows
+      .filter((r) => rewards?.has(r.code))
+      .map((r) => ({ ...r, reward: rewards!.get(r.code) ?? null }));
     const withoutReward = rows.filter((r) => !rewards?.has(r.code));
 
     let error = await upsertCodes(db, withReward);
     if (error && /reward/i.test(error)) {
       // gift_code.reward column not created yet: store the codes without rewards
       console.warn('[gift-codes/sync] Storing rewards failed, run the gift_code.reward migration:', error);
-      error = await upsertCodes(db, withReward.map(({ code, status, expires_at }) => ({ code, status, expires_at })));
+      error = await upsertCodes(
+        db,
+        withReward.map(({ code, status, expires_at }) => ({ code, status, expires_at }))
+      );
     }
     error ??= await upsertCodes(db, withoutReward);
     if (error) {

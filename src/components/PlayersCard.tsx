@@ -38,12 +38,7 @@ export default function PlayersCard({ players }: PlayersCardProps) {
 
       <div className={styles.grid}>
         {filteredPlayers.map((player) => (
-          <PlayerCard
-            key={player.id}
-            player={player}
-            readOnly
-            href={getPlayerHref(player)}
-          />
+          <PlayerCard key={player.id} player={player} readOnly href={getPlayerHref(player)} />
         ))}
       </div>
 

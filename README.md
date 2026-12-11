@@ -89,11 +89,13 @@ npm start
 ## Features in Detail
 
 ### Landing Page
+
 - Welcome message with Kingshot Alliance Management branding
 - Two CTAs: Players and Events
 - Responsive design with featured image
 
 ### Players Management
+
 - View all players in a table format
 - Columns: Player ID, Name, Swordland, Tri Alliance, Power, Actions
 - Add new players with dialog form
@@ -102,10 +104,12 @@ npm start
 - Form validation
 
 ### Events
+
 - Two event cards: Swordland and Tri Alliance
 - Navigate to event-specific management pages
 
 ### Swordland & Tri Alliance Management
+
 - Main table showing all unassigned players
 - Two side tables for Legion 1 and Legion 2
 - Dropdown selectors to move players between legions
@@ -117,9 +121,11 @@ npm start
 ## Data Management
 
 Currently, the application uses JSON files for data storage:
+
 - `src/data/players.json`: Player database
 
 To implement persistent storage, you can:
+
 1. Connect to a backend API
 2. Use a database (MongoDB, PostgreSQL, etc.)
 3. Integrate with a headless CMS
@@ -150,15 +156,8 @@ npm run build
 The project uses CSS Modules with a dark theme. Global CSS variables are defined in `src/app/globals.css`:
 
 ```css
---bg-primary: #1a1a1a
---bg-secondary: #2a2a2a
---bg-tertiary: #3a3a3a
---text-primary: #ffffff
---text-secondary: #b0b0b0
---border-color: #404040
---accent-color: #6366f1
---accent-hover: #4f46e5
---danger-color: #ef4444
+--bg-primary: #1a1a1a --bg-secondary: #2a2a2a --bg-tertiary: #3a3a3a --text-primary: #ffffff --text-secondary: #b0b0b0
+  --border-color: #404040 --accent-color: #6366f1 --accent-hover: #4f46e5 --danger-color: #ef4444;
 ```
 
 ## Browser Support
@@ -192,4 +191,5 @@ For issues or questions, please create an issue in the repository.
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
 # Kingshot-Alliance-Management

@@ -24,7 +24,7 @@ export const getMvpColumn = (legion: LegionResultKey, type: SwordlandMvpType) =>
 
 /** Every MVP column (for selects) */
 export const SWORDLAND_MVP_COLUMNS = (['legion_1', 'legion_2'] as LegionResultKey[]).flatMap((legion) =>
-  SWORDLAND_MVP_TYPES.map((t) => getMvpColumn(legion, t.value)),
+  SWORDLAND_MVP_TYPES.map((t) => getMvpColumn(legion, t.value))
 );
 
 /** A legion's MVPs saved on the event (player ids as strings) */
@@ -39,6 +39,4 @@ export function getEventMvps(event: Partial<AllianceEvent>, legion: LegionResult
 
 /** The MVP types a player won in a legion */
 export const getPlayerMvpTypes = (mvps: SwordlandMvps | undefined, playerId: string | number) =>
-  SWORDLAND_MVP_TYPES.filter((t) => mvps?.[t.value] != null && mvps[t.value] === String(playerId)).map(
-    (t) => t.value,
-  );
+  SWORDLAND_MVP_TYPES.filter((t) => mvps?.[t.value] != null && mvps[t.value] === String(playerId)).map((t) => t.value);

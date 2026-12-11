@@ -40,7 +40,9 @@ let hasNavigatedInApp = false;
  * Render it as the first child of a page's `.container` so it lines up with the content.
  * Hidden on the homepage.
  */
-export default function Breadcrumbs({ items }: {
+export default function Breadcrumbs({
+  items,
+}: {
   /** Custom trail after "Home" (e.g. a player page), instead of the one derived from the URL */
   items?: Crumb[];
 } = {}) {
@@ -75,24 +77,25 @@ export default function Breadcrumbs({ items }: {
 
   const crumbs: Crumb[] = [{ label: 'Home', href: '/' }];
   if (items) crumbs.push(...items);
-  else segments.forEach((segment, index) => {
-    const href = `/${segments.slice(0, index + 1).join('/')}`;
-    let label: string;
-    let hasPage = true;
+  else
+    segments.forEach((segment, index) => {
+      const href = `/${segments.slice(0, index + 1).join('/')}`;
+      let label: string;
+      let hasPage = true;
 
-    if (index === 0) {
-      label = `Kingdom ${segment}`;
-    } else if (index === 1 && isAllianceSlug(segment)) {
-      label = allianceLabel?.slug === segment ? allianceLabel.label : 'Alliance';
-    } else {
-      const known = SEGMENT_LABELS[segment];
-      label = known?.label ?? decodeURIComponent(segment);
-      hasPage = known?.hasPage ?? true;
-    }
+      if (index === 0) {
+        label = `Kingdom ${segment}`;
+      } else if (index === 1 && isAllianceSlug(segment)) {
+        label = allianceLabel?.slug === segment ? allianceLabel.label : 'Alliance';
+      } else {
+        const known = SEGMENT_LABELS[segment];
+        label = known?.label ?? decodeURIComponent(segment);
+        hasPage = known?.hasPage ?? true;
+      }
 
-    const isLast = index === segments.length - 1;
-    crumbs.push({ label, href: isLast || !hasPage ? undefined : href });
-  });
+      const isLast = index === segments.length - 1;
+      crumbs.push({ label, href: isLast || !hasPage ? undefined : href });
+    });
 
   // Without in-app history (e.g. a page opened in a new tab), "Back" goes to the nearest parent crumb
   const parentHref = [...crumbs].reverse().find((crumb) => crumb.href)?.href ?? '/';

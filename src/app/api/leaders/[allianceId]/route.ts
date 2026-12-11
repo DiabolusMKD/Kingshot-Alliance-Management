@@ -30,7 +30,10 @@ export async function POST(_request: NextRequest, ctx: { params: Promise<{ allia
   const key = newKingKey();
   const { error } = await db
     .from('alliance_leader_key')
-    .upsert({ allianceId, key_hash: hashLeaderKey(key), created_at: new Date().toISOString() }, { onConflict: 'allianceId' });
+    .upsert(
+      { allianceId, key_hash: hashLeaderKey(key), created_at: new Date().toISOString() },
+      { onConflict: 'allianceId' }
+    );
   if (error) return fail(500, error.message);
 
   return NextResponse.json({ status: 'success', data: { key } });

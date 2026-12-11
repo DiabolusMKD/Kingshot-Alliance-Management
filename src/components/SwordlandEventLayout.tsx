@@ -1,21 +1,21 @@
-"use client";
+'use client';
 
-import { ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import LegionTable from "./LegionTable";
-import KingdomPlayerPicker from "./KingdomPlayerPicker";
-import BuildingPreview from "./BuildingPreview";
-import EventPoints, { PointsLegion, useEventPoints } from "./EventPoints";
-import { CompletedStatus, LockToggleButton } from "./EventLock";
-import PlayerIdentity from "./PlayerIdentity";
-import NoShowBadge, { noShowRowClass } from "./NoShowBadge";
-import type { NoShows } from "@/utils/seasonService";
-import { useToast } from "./Toast";
-import LegionTimeSelect from "./LegionTimeSelect";
-import ViewAssignmentsButton from "./ViewAssignmentsButton";
-import GeneratedOutput from "./GeneratedOutput";
-import { useCanEdit } from "./EditMode";
-import { LegionSchedules, formatLegionTitle, getLegionSchedules } from "@/utils/legionSchedule";
-import { EventSaveInput } from "@/utils/eventData";
+import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
+import LegionTable from './LegionTable';
+import KingdomPlayerPicker from './KingdomPlayerPicker';
+import BuildingPreview from './BuildingPreview';
+import EventPoints, { PointsLegion, useEventPoints } from './EventPoints';
+import { CompletedStatus, LockToggleButton } from './EventLock';
+import PlayerIdentity from './PlayerIdentity';
+import NoShowBadge, { noShowRowClass } from './NoShowBadge';
+import type { NoShows } from '@/utils/seasonService';
+import { useToast } from './Toast';
+import LegionTimeSelect from './LegionTimeSelect';
+import ViewAssignmentsButton from './ViewAssignmentsButton';
+import GeneratedOutput from './GeneratedOutput';
+import { useCanEdit } from './EditMode';
+import { LegionSchedules, formatLegionTitle, getLegionSchedules } from '@/utils/legionSchedule';
+import { EventSaveInput } from '@/utils/eventData';
 import {
   BUILDINGS,
   BuildingsPreview,
@@ -27,28 +27,17 @@ import {
   syncBuildings,
   parseBuildingsJson,
   previewToJson,
-} from "@/utils/swordlandBuildings";
-import { formatCompactPower, formatPower } from "@/utils/formatNumbers";
-import { SWORDLAND_MVP_TYPES } from "@/utils/swordlandMvps";
-import { MAX_LEGION_PLAYERS, MAX_LEGION_SUBSTITUTES } from "@/utils/constants";
-import {
-  PowerMode,
-  POWER_MODE_OPTIONS,
-  getPlayerPower,
-  getPowerLabel,
-} from "@/utils/powerMode";
-import {
-  Player,
-  PlayerAssignment,
-  EventResults,
-  EventStatus,
-  LegionBuildingData,
-} from "@/types";
-import type { SeasonRoster } from "@/utils/seasonService";
-import { RELIABILITY_POINTS } from "@/utils/reliability";
-import styles from "./SwordlandEventLayout.module.css";
+} from '@/utils/swordlandBuildings';
+import { formatCompactPower, formatPower } from '@/utils/formatNumbers';
+import { SWORDLAND_MVP_TYPES } from '@/utils/swordlandMvps';
+import { MAX_LEGION_PLAYERS, MAX_LEGION_SUBSTITUTES } from '@/utils/constants';
+import { PowerMode, POWER_MODE_OPTIONS, getPlayerPower, getPowerLabel } from '@/utils/powerMode';
+import { Player, PlayerAssignment, EventResults, EventStatus, LegionBuildingData } from '@/types';
+import type { SeasonRoster } from '@/utils/seasonService';
+import { RELIABILITY_POINTS } from '@/utils/reliability';
+import styles from './SwordlandEventLayout.module.css';
 
-type Legion = "legion1" | "legion2";
+type Legion = 'legion1' | 'legion2';
 
 interface LegionAssignments {
   legion1: Player[];
@@ -57,8 +46,8 @@ interface LegionAssignments {
 }
 
 const SWORDLAND_RESULTS = [
-  { value: "win", label: "Win" },
-  { value: "lose", label: "Lose" },
+  { value: 'win', label: 'Win' },
+  { value: 'lose', label: 'Lose' },
 ];
 
 // Stable default: a fresh [] per render would re-run the init effect endlessly
@@ -72,14 +61,14 @@ export default function SwordlandEventLayout({
   summitLeague,
   initialAssignments = [],
   initialResults = null,
-  initialPowerMode = "swordland",
+  initialPowerMode = 'swordland',
   initialLegionSchedules = getLegionSchedules(null),
-  initialNotes = "",
+  initialNotes = '',
   noShows = NO_SHOWS,
   viewButtonSlot,
   seasonRoster = NO_ROSTER,
   rosterLocked = false,
-  eventStatus = "not-started",
+  eventStatus = 'not-started',
   onSave,
   isSaving,
   onDelete,
@@ -126,24 +115,21 @@ export default function SwordlandEventLayout({
     unassigned: [],
   });
 
-  const [currentEventStatus, setCurrentEventStatus] =
-    useState<EventStatus>(eventStatus);
+  const [currentEventStatus, setCurrentEventStatus] = useState<EventStatus>(eventStatus);
 
   // Points, legion results and MVPs of a completed event
   const pointsState = useEventPoints(initialAssignments, initialResults);
   // Completed events open on the points view; assignments are shown on demand
-  const [assignmentsExpanded, setAssignmentsExpanded] = useState(
-    eventStatus !== "completed",
-  );
+  const [assignmentsExpanded, setAssignmentsExpanded] = useState(eventStatus !== 'completed');
   // A saved completed event opens locked (view only); Unlock makes it editable again
-  const [isLocked, setIsLocked] = useState(eventStatus === "completed");
+  const [isLocked, setIsLocked] = useState(eventStatus === 'completed');
   // View only (no edit key in the URL, see EditMode): everything is shown as if locked, assignments without changing them
   const canEdit = useCanEdit();
   const readOnly = isLocked || !canEdit;
   // Choosing Completed switches to the points view, like a saved completed event
   const changeStatus = (status: EventStatus) => {
     setCurrentEventStatus(status);
-    if (status === "completed") setAssignmentsExpanded(false);
+    if (status === 'completed') setAssignmentsExpanded(false);
   };
   // Lock goes back to the saved completed view (an unsaved status change is dropped)
   const toggleLock = () => {
@@ -162,16 +148,16 @@ export default function SwordlandEventLayout({
     legion2: [],
   });
 
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState('');
   // Power used to build the buildings and shown in the tables (only one at a time)
   const [powerMode, setPowerMode] = useState<PowerMode>(initialPowerMode);
   const powerOf = (p: Player) => getPlayerPower(p, powerMode);
   const [legionSchedules, setLegionSchedules] = useState<LegionSchedules>(initialLegionSchedules);
   const [notes, setNotes] = useState(initialNotes);
   const toast = useToast();
-  const [jsonInput, setJsonInput] = useState("");
+  const [jsonInput, setJsonInput] = useState('');
   const [showJsonModal, setShowJsonModal] = useState(false);
-  const [jsonModalError, setJsonModalError] = useState("");
+  const [jsonModalError, setJsonModalError] = useState('');
 
   const [preview, setPreview] = useState<BuildingsPreview>(emptyPreview);
   // Buildings to show for a given assignments state instead of generating them
@@ -184,7 +170,7 @@ export default function SwordlandEventLayout({
   const previewFromPlacements = (
     legions: LegionAssignments,
     substitutes: { legion1: Player[]; legion2: Player[] },
-    placements: Map<string, Pick<PlayerAssignment, "position" | "positionRole">>,
+    placements: Map<string, Pick<PlayerAssignment, 'position' | 'positionRole'>>
   ): BuildingsPreview | null => {
     const power = (p: Player) => getPlayerPower(p, powerMode);
     const l1 = buildingsFromPlacements(legions.legion1, placements, power);
@@ -216,11 +202,11 @@ export default function SwordlandEventLayout({
       const found = initialAssignments.find((a) => String(a.playerId) === String(p.id));
 
       if (!found) next.unassigned.push(p);
-      else if (found.legion === "legion1" || found.legion === "legion2") {
+      else if (found.legion === 'legion1' || found.legion === 'legion2') {
         next[found.legion].push(p);
-      } else if (found.legion === "substitute_legion1") {
+      } else if (found.legion === 'substitute_legion1') {
         nextSubstitutes.legion1.push(p);
-      } else if (found.legion === "substitute_legion2") {
+      } else if (found.legion === 'substitute_legion2') {
         nextSubstitutes.legion2.push(p);
       } else {
         next.unassigned.push(p);
@@ -229,7 +215,7 @@ export default function SwordlandEventLayout({
 
     // Saved buildings (manual moves included) are shown as they were saved
     const savedPlacements = new Map(
-      initialAssignments.map((a) => [String(a.playerId), { position: a.position, positionRole: a.positionRole }]),
+      initialAssignments.map((a) => [String(a.playerId), { position: a.position, positionRole: a.positionRole }])
     );
     const saved = previewFromPlacements(next, nextSubstitutes, savedPlacements);
     pendingPreview.current = saved ? { assignments: next, preview: saved } : null;
@@ -243,8 +229,10 @@ export default function SwordlandEventLayout({
   // ---------------- LIMITS ----------------
   // 30 players on the buildings and 20 substitutes per legion
   const isLegionFull = (legion: string) => {
-    if ((legion !== "legion1" && legion !== "legion2") || assignments[legion].length < MAX_LEGION_PLAYERS) return false;
-    toast.warning(`A legion can't have more than ${MAX_LEGION_PLAYERS} players on the buildings. Add them as substitutes instead.`);
+    if ((legion !== 'legion1' && legion !== 'legion2') || assignments[legion].length < MAX_LEGION_PLAYERS) return false;
+    toast.warning(
+      `A legion can't have more than ${MAX_LEGION_PLAYERS} players on the buildings. Add them as substitutes instead.`
+    );
     return true;
   };
   const areSubstitutesFull = (legion: Legion) => {
@@ -317,7 +305,7 @@ export default function SwordlandEventLayout({
     if (!player || areSubstitutesFull(legion)) return;
     setAssignments((prev) => ({ ...prev, unassigned: prev.unassigned.filter((p) => p.id !== id) }));
     setLegionSubstitutes((prev) =>
-      prev[legion].some((p) => p.id === id) ? prev : { ...prev, [legion]: [...prev[legion], player] },
+      prev[legion].some((p) => p.id === id) ? prev : { ...prev, [legion]: [...prev[legion], player] }
     );
   };
 
@@ -340,11 +328,7 @@ export default function SwordlandEventLayout({
     });
   };
 
-  function handleManualBuildingAssign(
-    legion: Legion,
-    player: Player,
-    building: string,
-  ) {
+  function handleManualBuildingAssign(legion: Legion, player: Player, building: string) {
     setManualLegions((prev) => (prev[legion] ? prev : { ...prev, [legion]: true }));
     setPreview((prev) => {
       const copy = structuredClone(prev);
@@ -379,29 +363,21 @@ export default function SwordlandEventLayout({
         if (wasLeader) {
           if (sourceBuilding.support.length > 0) {
             // Promote strongest support to leader
-            const strongest = sourceBuilding.support.reduce((a, b) =>
-              powerOf(a) > powerOf(b) ? a : b,
-            );
+            const strongest = sourceBuilding.support.reduce((a, b) => (powerOf(a) > powerOf(b) ? a : b));
 
-            sourceBuilding.support = sourceBuilding.support.filter(
-              (p) => p.id !== strongest.id,
-            );
+            sourceBuilding.support = sourceBuilding.support.filter((p) => p.id !== strongest.id);
 
             sourceBuilding.leader = strongest;
           } else {
             sourceBuilding.leader = null;
           }
         } else {
-          sourceBuilding.support = sourceBuilding.support.filter(
-            (p) => p.id !== player.id,
-          );
+          sourceBuilding.support = sourceBuilding.support.filter((p) => p.id !== player.id);
         }
       }
 
       // Prevent duplicate entries in destination support
-      destination.support = destination.support.filter(
-        (p) => p.id !== player.id,
-      );
+      destination.support = destination.support.filter((p) => p.id !== player.id);
 
       // Place player in destination
       if (!destination.leader) {
@@ -425,8 +401,14 @@ export default function SwordlandEventLayout({
       setPreview(pending.preview);
       // Saved / uploaded buildings that aren't the generated ones were changed by hand
       setManualLegions({
-        legion1: !sameBuildings(pending.preview.legion1, generateBuildings(assignments.legion1, legionSubstitutes.legion1, powerOf)),
-        legion2: !sameBuildings(pending.preview.legion2, generateBuildings(assignments.legion2, legionSubstitutes.legion2, powerOf)),
+        legion1: !sameBuildings(
+          pending.preview.legion1,
+          generateBuildings(assignments.legion1, legionSubstitutes.legion1, powerOf)
+        ),
+        legion2: !sameBuildings(
+          pending.preview.legion2,
+          generateBuildings(assignments.legion2, legionSubstitutes.legion2, powerOf)
+        ),
       });
       return;
     }
@@ -444,11 +426,7 @@ export default function SwordlandEventLayout({
 
   // ---------------- FILTER ----------------
   const filter = (list: Player[]) =>
-    list.filter((p) =>
-      (p.name + (p.aliasName ?? ""))
-        .toLowerCase()
-        .includes(search.toLowerCase()),
-    );
+    list.filter((p) => (p.name + (p.aliasName ?? '')).toLowerCase().includes(search.toLowerCase()));
 
   // ---------------- GENERATE ----------------
   // Drops the hand-made changes of a legion
@@ -468,24 +446,19 @@ export default function SwordlandEventLayout({
         // An uploaded JSON may miss buildings until it's regenerated
         const x = data.buildings?.[b] ?? { leader: null, support: [] };
 
-        if (b === "Undercellars") {
-          const players = [
-            ...(x.leader ? [x.leader.name] : []),
-            ...x.support.map((p) => p.name),
-          ];
+        if (b === 'Undercellars') {
+          const players = [...(x.leader ? [x.leader.name] : []), ...x.support.map((p) => p.name)];
 
-          return `${b}\n${players.join(", ") || "None"}`;
+          return `${b}\n${players.join(', ') || 'None'}`;
         }
 
         return `${b}
-Leader: ${x.leader?.name ?? "None"}
-Support: ${x.support.map((p) => p.name).join(", ") || "None"}`;
-      }).join("\n\n");
+Leader: ${x.leader?.name ?? 'None'}
+Support: ${x.support.map((p) => p.name).join(', ') || 'None'}`;
+      }).join('\n\n');
 
       const substitutesText =
-        data.substitutes?.length > 0
-          ? `\n\nSubstitutes\n${data.substitutes.map((p) => p.name).join(", ")}`
-          : "";
+        data.substitutes?.length > 0 ? `\n\nSubstitutes\n${data.substitutes.map((p) => p.name).join(', ')}` : '';
 
       return `${title}
 
@@ -493,9 +466,9 @@ ${buildingText}${substitutesText}`;
     };
 
     return [
-      format(formatLegionTitle("Legion 1", legionSchedules.legion_1), preview.legion1),
-      format(formatLegionTitle("Legion 2", legionSchedules.legion_2), preview.legion2),
-    ].join("\n\n");
+      format(formatLegionTitle('Legion 1', legionSchedules.legion_1), preview.legion1),
+      format(formatLegionTitle('Legion 2', legionSchedules.legion_2), preview.legion2),
+    ].join('\n\n');
   }, [preview, legionSchedules]);
 
   // Player ids only; uploading it looks the players up again
@@ -504,15 +477,15 @@ ${buildingText}${substitutesText}`;
   // ---------------- SAVE ----------------
   const handleSave = async () => {
     // Building + role of each player, from the cards (manual moves included)
-    const positions = new Map<string, Pick<PlayerAssignment, "position" | "positionRole">>();
-    (["legion1", "legion2"] as const).forEach((legion) => {
+    const positions = new Map<string, Pick<PlayerAssignment, 'position' | 'positionRole'>>();
+    (['legion1', 'legion2'] as const).forEach((legion) => {
       Object.entries(preview[legion].buildings ?? {}).forEach(([building, data]) => {
-        const isUndercellars = building === "Undercellars";
+        const isUndercellars = building === 'Undercellars';
         if (data.leader) {
-          positions.set(data.leader.id, { position: building, positionRole: isUndercellars ? undefined : "leader" });
+          positions.set(data.leader.id, { position: building, positionRole: isUndercellars ? undefined : 'leader' });
         }
         data.support.forEach((p) =>
-          positions.set(p.id, { position: building, positionRole: isUndercellars ? undefined : "support" }),
+          positions.set(p.id, { position: building, positionRole: isUndercellars ? undefined : 'support' })
         );
       });
     });
@@ -524,21 +497,21 @@ ${buildingText}${substitutesText}`;
       power: p.swordlandPower,
       swordlandPower: p.swordlandPower,
       totalPower: p.power,
-      ...(legion.startsWith("substitute") ? {} : positions.get(p.id)),
+      ...(legion.startsWith('substitute') ? {} : positions.get(p.id)),
     });
 
     const payload: PlayerAssignment[] = [
-      ...assignments.legion1.map((p) => toAssignment(p, "legion1")),
-      ...assignments.legion2.map((p) => toAssignment(p, "legion2")),
-      ...legionSubstitutes.legion1.map((p) => toAssignment(p, "substitute_legion1")),
-      ...legionSubstitutes.legion2.map((p) => toAssignment(p, "substitute_legion2")),
+      ...assignments.legion1.map((p) => toAssignment(p, 'legion1')),
+      ...assignments.legion2.map((p) => toAssignment(p, 'legion2')),
+      ...legionSubstitutes.legion1.map((p) => toAssignment(p, 'substitute_legion1')),
+      ...legionSubstitutes.legion2.map((p) => toAssignment(p, 'substitute_legion2')),
     ];
 
     // Results (points, win/lose, MVPs) are only saved for completed events
     await onSave({
       status: currentEventStatus,
       assignments: payload,
-      results: currentEventStatus === "completed" ? pointsState.buildResults(pointsLegions) : undefined,
+      results: currentEventStatus === 'completed' ? pointsState.buildResults(pointsLegions) : undefined,
       powerMode,
       legionSchedules,
       notes,
@@ -549,8 +522,8 @@ ${buildingText}${substitutesText}`;
   const reset = () => {
     const message =
       seasonRoster.size > 0
-        ? "Reset all assignments? Season players go back to the Season Roster (in the legion they started the season in), the others to Unassigned. Nothing is saved until you click Save."
-        : "Reset all assignments? Every player goes back to Unassigned. Nothing is saved until you click Save.";
+        ? 'Reset all assignments? Season players go back to the Season Roster (in the legion they started the season in), the others to Unassigned. Nothing is saved until you click Save.'
+        : 'Reset all assignments? Every player goes back to Unassigned. Nothing is saved until you click Save.';
     if (!confirm(message)) return;
     setAssignments({
       legion1: [],
@@ -561,9 +534,9 @@ ${buildingText}${substitutesText}`;
       legion1: [],
       legion2: [],
     });
-    setSearch("");
-    setJsonInput("");
-    setJsonModalError("");
+    setSearch('');
+    setJsonInput('');
+    setJsonModalError('');
     setShowJsonModal(false);
     setManualLegions({ legion1: false, legion2: false });
     setPreview({
@@ -574,15 +547,13 @@ ${buildingText}${substitutesText}`;
 
   // Upload JSON from modal: player ids -> players of this event, buildings as in the JSON
   const uploadJson = () => {
-    setJsonModalError("");
+    setJsonModalError('');
     let parsed;
     try {
       parsed = parseBuildingsJson(jsonInput, new Map(allPlayers.map((p) => [String(p.id), p])));
     } catch (error) {
       setJsonModalError(
-        error instanceof SyntaxError
-          ? "Invalid JSON. Please check the format and try again."
-          : (error as Error).message,
+        error instanceof SyntaxError ? 'Invalid JSON. Please check the format and try again.' : (error as Error).message
       );
       return;
     }
@@ -599,7 +570,7 @@ ${buildingText}${substitutesText}`;
       l.substitutes = cap(l.substitutes, MAX_LEGION_SUBSTITUTES);
     });
     const inEvent = new Set(
-      [legion1, legion2].flatMap((l) => [...l.players, ...l.substitutes]).map((p) => String(p.id)),
+      [legion1, legion2].flatMap((l) => [...l.players, ...l.substitutes]).map((p) => String(p.id))
     );
     const nextAssignments: LegionAssignments = {
       legion1: legion1.players,
@@ -614,33 +585,33 @@ ${buildingText}${substitutesText}`;
     setAssignments(nextAssignments);
     setLegionSubstitutes(nextSubstitutes);
     setShowJsonModal(false);
-    setJsonInput("");
+    setJsonInput('');
 
     if (overflow.length > 0) {
       toast.warning(
-        `Too many players in the JSON (max ${MAX_LEGION_PLAYERS} per legion and ${MAX_LEGION_SUBSTITUTES} substitutes). These players were left unassigned: ${overflow.map((p) => p.name).join(", ")}`,
+        `Too many players in the JSON (max ${MAX_LEGION_PLAYERS} per legion and ${MAX_LEGION_SUBSTITUTES} substitutes). These players were left unassigned: ${overflow.map((p) => p.name).join(', ')}`
       );
     }
 
     if (parsed.unknownIds.length > 0) {
       toast.warning(
-        `${parsed.unknownIds.length} player${parsed.unknownIds.length === 1 ? " isn't" : "s aren't"} in this event and ${parsed.unknownIds.length === 1 ? "was" : "were"} skipped.`,
+        `${parsed.unknownIds.length} player${parsed.unknownIds.length === 1 ? " isn't" : "s aren't"} in this event and ${parsed.unknownIds.length === 1 ? 'was' : 'were'} skipped.`
       );
     }
   };
 
-  const isCompleted = currentEventStatus === "completed";
+  const isCompleted = currentEventStatus === 'completed';
 
   const pointsLegions: PointsLegion[] = [
     {
-      key: "legion_1",
-      title: "Legion 1",
+      key: 'legion_1',
+      title: 'Legion 1',
       players: assignments.legion1,
       substitutes: legionSubstitutes.legion1,
     },
     {
-      key: "legion_2",
-      title: "Legion 2",
+      key: 'legion_2',
+      title: 'Legion 2',
       players: assignments.legion2,
       substitutes: legionSubstitutes.legion2,
     },
@@ -648,7 +619,7 @@ ${buildingText}${substitutesText}`;
   const showAssignments = !isLocked && (!isCompleted || assignmentsExpanded);
 
   // SSL: unassigned season players (by the legion they started the season in) vs everyone else
-  const rosterUnassigned = (legion: "legion_1" | "legion_2") =>
+  const rosterUnassigned = (legion: 'legion_1' | 'legion_2') =>
     assignments.unassigned.filter((p) => seasonRoster.get(String(p.id)) === legion);
   const otherUnassigned = assignments.unassigned.filter((p) => !seasonRoster.has(String(p.id)));
   const rosterLeftOut = assignments.unassigned.length - otherUnassigned.length;
@@ -690,10 +661,10 @@ ${buildingText}${substitutesText}`;
                   disabled={!canEdit}
                   onChange={(e) => {
                     const target = e.target.value;
-                    if (target === "remove") removeExternalPlayer(p.id);
-                    else if (rosterLegion && target === "join") movePlayer(p.id, "unassigned", rosterLegion);
-                    else if (rosterLegion && target === "substitute") moveUnassignedToSubstitute(p.id, rosterLegion);
-                    else if (!rosterLegion && target) movePlayer(p.id, "unassigned", target);
+                    if (target === 'remove') removeExternalPlayer(p.id);
+                    else if (rosterLegion && target === 'join') movePlayer(p.id, 'unassigned', rosterLegion);
+                    else if (rosterLegion && target === 'substitute') moveUnassignedToSubstitute(p.id, rosterLegion);
+                    else if (!rosterLegion && target) movePlayer(p.id, 'unassigned', target);
                   }}
                   value=""
                 >
@@ -739,16 +710,16 @@ ${buildingText}${substitutesText}`;
             mvpTypes={SWORDLAND_MVP_TYPES}
           />
           {!isLocked && (
-          <div className={styles.editAssignmentsBar}>
-            <button
-              type="button"
-              onClick={() => setAssignmentsExpanded((prev) => !prev)}
-              className={styles.uploadJsonButton}
-              aria-expanded={assignmentsExpanded}
-            >
-              {assignmentsExpanded ? "Hide assignments" : "Edit assignments"}
-            </button>
-          </div>
+            <div className={styles.editAssignmentsBar}>
+              <button
+                type="button"
+                onClick={() => setAssignmentsExpanded((prev) => !prev)}
+                className={styles.uploadJsonButton}
+                aria-expanded={assignmentsExpanded}
+              >
+                {assignmentsExpanded ? 'Hide assignments' : 'Edit assignments'}
+              </button>
+            </div>
           )}
         </>
       )}
@@ -765,7 +736,7 @@ ${buildingText}${substitutesText}`;
                 placeholder="Search..."
               />
               {search && (
-                <button className={styles.clearButton} onClick={() => setSearch("")}>
+                <button className={styles.clearButton} onClick={() => setSearch('')}>
                   ✕
                 </button>
               )}
@@ -798,13 +769,13 @@ ${buildingText}${substitutesText}`;
               <p className={styles.rosterHint}>
                 {rosterLocked
                   ? "The season's players (everyone on a building or a substitute in its first event), locked for the season: nobody can be added or removed. "
-                  : "Registered for the season (players of its first event). "}
+                  : 'Registered for the season (players of its first event). '}
                 Not assigned yet, under the legion they started the season in. Anyone still here when the event is
                 completed gets {RELIABILITY_POINTS.seasonNotAssigned} reliability points: they count in the
                 season&apos;s matchmaking.
               </p>
               <div className={styles.rosterGrid}>
-                {(["legion_1", "legion_2"] as const).map((legion, index) => {
+                {(['legion_1', 'legion_2'] as const).map((legion, index) => {
                   const list = rosterUnassigned(legion);
                   return (
                     <div key={legion} className={styles.poolColumn}>
@@ -814,7 +785,9 @@ ${buildingText}${substitutesText}`;
                       {list.length === 0 ? (
                         <p className={styles.rosterEmpty}>Everyone is assigned.</p>
                       ) : (
-                        <div className={styles.tableWrapper}>{renderPoolTable(list, `r${index + 1}`, index === 0 ? "legion1" : "legion2")}</div>
+                        <div className={styles.tableWrapper}>
+                          {renderPoolTable(list, `r${index + 1}`, index === 0 ? 'legion1' : 'legion2')}
+                        </div>
                       )}
                     </div>
                   );
@@ -825,35 +798,31 @@ ${buildingText}${substitutesText}`;
 
           {/* UNASSIGNED (+ SSL kingdom players side by side); not with a locked season roster */}
           {!rosterLocked && (
-          <div className={summitLeague && canEdit ? styles.poolGrid : undefined}>
-            <div className={styles.poolColumn}>
-              <div className={styles.poolHeader}>
-                <h2 className={styles.playersHeader}>
-                  Unassigned ({otherUnassigned.length})
-                </h2>
-              </div>
+            <div className={summitLeague && canEdit ? styles.poolGrid : undefined}>
+              <div className={styles.poolColumn}>
+                <div className={styles.poolHeader}>
+                  <h2 className={styles.playersHeader}>Unassigned ({otherUnassigned.length})</h2>
+                </div>
 
-              <div className={styles.poolBody}>
-                <div className={styles.tableWrapper}>
-                  {renderPoolTable(otherUnassigned, "u")}
+                <div className={styles.poolBody}>
+                  <div className={styles.tableWrapper}>{renderPoolTable(otherUnassigned, 'u')}</div>
                 </div>
               </div>
-            </div>
 
-            {/* SSL: players of the kingdom from other alliances */}
-            {summitLeague && canEdit && (
-              <div className={styles.poolColumn}>
-                <KingdomPlayerPicker
-                  kingdomId={summitLeague.kingdomId}
-                  excludeAllianceId={summitLeague.allianceId}
-                  inEventIds={new Set(allPlayers.map((p) => p.id))}
-                  filterPlayers={filter}
-                  powerMode={powerMode}
-                  onAdd={addExternalPlayer}
-                />
-              </div>
-            )}
-          </div>
+              {/* SSL: players of the kingdom from other alliances */}
+              {summitLeague && canEdit && (
+                <div className={styles.poolColumn}>
+                  <KingdomPlayerPicker
+                    kingdomId={summitLeague.kingdomId}
+                    excludeAllianceId={summitLeague.allianceId}
+                    inEventIds={new Set(allPlayers.map((p) => p.id))}
+                    filterPlayers={filter}
+                    powerMode={powerMode}
+                    onAdd={addExternalPlayer}
+                  />
+                </div>
+              )}
+            </div>
           )}
 
           {/* The generated string in a modal */}
@@ -861,15 +830,15 @@ ${buildingText}${substitutesText}`;
 
           {/* LEGIONS: players, substitutes, then the building cards */}
           <div className={styles.legionsContainer}>
-            {(["legion1", "legion2"] as const).map((legion, index) => (
+            {(['legion1', 'legion2'] as const).map((legion, index) => (
               <div key={legion} className={styles.legionGroup}>
                 <h3 className={styles.legionGroupTitle}>
                   <span>Legion {index + 1}</span>
                   <LegionTimeSelect
                     legionTitle={`Legion ${index + 1}`}
-                    schedule={legionSchedules[legion === "legion1" ? "legion_1" : "legion_2"]}
+                    schedule={legionSchedules[legion === 'legion1' ? 'legion_1' : 'legion_2']}
                     onChange={(time) => {
-                      const key = legion === "legion1" ? "legion_1" : "legion_2";
+                      const key = legion === 'legion1' ? 'legion_1' : 'legion_2';
                       setLegionSchedules((prev) => ({ ...prev, [key]: { ...prev[key], time } }));
                     }}
                   />
@@ -893,7 +862,7 @@ ${buildingText}${substitutesText}`;
                   players={legionSubstitutes[legion]}
                   legion={legion}
                   BUILDINGS={[]}
-                  selectedBuilding={"substitute"}
+                  selectedBuilding={'substitute'}
                   filterPlayers={filter}
                   powerMode={powerMode}
                   noShows={noShows}
@@ -909,7 +878,11 @@ ${buildingText}${substitutesText}`;
                     <div className={styles.manualBar}>
                       <span>Buildings changed by hand: kept when players move.</span>
                       {canEdit && (
-                        <button type="button" className={styles.regenerateButton} onClick={() => regenerateLegion(legion)}>
+                        <button
+                          type="button"
+                          className={styles.regenerateButton}
+                          onClick={() => regenerateLegion(legion)}
+                        >
                           Generate again
                         </button>
                       )}
@@ -941,7 +914,7 @@ ${buildingText}${substitutesText}`;
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           readOnly={readOnly}
-          placeholder={readOnly ? "No notes." : "Anything to remember about this event..."}
+          placeholder={readOnly ? 'No notes.' : 'Anything to remember about this event...'}
           rows={3}
         />
       </div>
@@ -956,44 +929,35 @@ ${buildingText}${substitutesText}`;
 
       {/* ACTIONS: assignment tools (left) and status + save (right) */}
       {!readOnly && (
-      <div className={styles.actionsBar}>
-        {showAssignments && (
-          <div className={styles.actionGroup}>
-            <button
-              type="button"
-              className={styles.uploadJsonButton}
-              onClick={() => setShowJsonModal(true)}
+        <div className={styles.actionsBar}>
+          {showAssignments && (
+            <div className={styles.actionGroup}>
+              <button type="button" className={styles.uploadJsonButton} onClick={() => setShowJsonModal(true)}>
+                Upload JSON
+              </button>
+              <button type="button" className={styles.resetButton} onClick={reset}>
+                Reset assignments
+              </button>
+            </div>
+          )}
+
+          <div className={`${styles.actionGroup} ${styles.saveGroup}`}>
+            <select
+              value={currentEventStatus}
+              onChange={(e) => changeStatus(e.target.value as EventStatus)}
+              className={styles.statusSelect}
+              name="eventStatus"
+              aria-label="Event status"
             >
-              Upload JSON
-            </button>
-            <button type="button" className={styles.resetButton} onClick={reset}>
-              Reset assignments
+              <option value="not-started">Not Started</option>
+              <option value="ongoing">Ongoing</option>
+              <option value="completed">Completed</option>
+            </select>
+            <button type="button" className={styles.saveButton} onClick={handleSave} disabled={isSaving}>
+              {isSaving ? 'Saving...' : 'Save'}
             </button>
           </div>
-        )}
-
-        <div className={`${styles.actionGroup} ${styles.saveGroup}`}>
-          <select
-            value={currentEventStatus}
-            onChange={(e) => changeStatus(e.target.value as EventStatus)}
-            className={styles.statusSelect}
-            name="eventStatus"
-            aria-label="Event status"
-          >
-            <option value="not-started">Not Started</option>
-            <option value="ongoing">Ongoing</option>
-            <option value="completed">Completed</option>
-          </select>
-          <button
-            type="button"
-            className={styles.saveButton}
-            onClick={handleSave}
-            disabled={isSaving}
-          >
-            {isSaving ? "Saving..." : "Save"}
-          </button>
         </div>
-      </div>
       )}
 
       {/* UPLOAD JSON MODAL */}
@@ -1007,25 +971,19 @@ ${buildingText}${substitutesText}`;
               placeholder="Paste JSON here..."
               className={styles.modalTextarea}
             />
-            {jsonModalError && (
-              <div className={styles.errorMessage}>{jsonModalError}</div>
-            )}
+            {jsonModalError && <div className={styles.errorMessage}>{jsonModalError}</div>}
             <div className={styles.modalActions}>
               <button
                 onClick={() => {
                   setShowJsonModal(false);
-                  setJsonInput("");
-                  setJsonModalError("");
+                  setJsonInput('');
+                  setJsonModalError('');
                 }}
                 className={styles.cancelButton}
               >
                 Cancel
               </button>
-              <button
-                onClick={uploadJson}
-                disabled={!jsonInput.trim()}
-                className={styles.loadButton}
-              >
+              <button onClick={uploadJson} disabled={!jsonInput.trim()} className={styles.loadButton}>
                 Load
               </button>
             </div>
@@ -1034,7 +992,7 @@ ${buildingText}${substitutesText}`;
       )}
 
       {/* Very bottom: delete, apart from the other actions (only while the event isn't completed) */}
-      {onDelete && canEdit && eventStatus !== "completed" && (
+      {onDelete && canEdit && eventStatus !== 'completed' && (
         <div className={styles.deleteRow}>
           <button
             type="button"
@@ -1048,7 +1006,7 @@ ${buildingText}${substitutesText}`;
       )}
 
       {/* Very bottom of a saved completed event: Unlock to edit, Lock to go back to the view */}
-      {eventStatus === "completed" && canEdit && <LockToggleButton isLocked={isLocked} onToggle={toggleLock} />}
+      {eventStatus === 'completed' && canEdit && <LockToggleButton isLocked={isLocked} onToggle={toggleLock} />}
     </div>
   );
 }

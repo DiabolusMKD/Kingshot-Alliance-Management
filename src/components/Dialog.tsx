@@ -15,7 +15,14 @@ interface DialogProps {
   size?: 'default' | 'large';
 }
 
-export default function Dialog({ isOpen, title, onClose, children, closeDisabled = false, size = 'default' }: DialogProps) {
+export default function Dialog({
+  isOpen,
+  title,
+  onClose,
+  children,
+  closeDisabled = false,
+  size = 'default',
+}: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -49,18 +56,11 @@ export default function Dialog({ isOpen, title, onClose, children, closeDisabled
       <div className={styles.content}>
         <div className={styles.header}>
           <h2 className={styles.title}>{title}</h2>
-          <button
-            onClick={onClose}
-            className={styles.closeButton}
-            disabled={closeDisabled}
-            aria-label="Close dialog"
-          >
+          <button onClick={onClose} className={styles.closeButton} disabled={closeDisabled} aria-label="Close dialog">
             ✕
           </button>
         </div>
-        <div className={styles.body}>
-          {children}
-        </div>
+        <div className={styles.body}>{children}</div>
       </div>
     </dialog>
   );

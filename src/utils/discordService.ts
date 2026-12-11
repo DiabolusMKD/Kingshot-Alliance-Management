@@ -18,7 +18,9 @@ const send = (method: 'PUT' | 'POST', payload: object) =>
 
 /** Whether a Discord channel is set (anyone may ask; the URL itself is never returned). */
 export async function isDiscordConfigured(target: DiscordTarget): Promise<boolean> {
-  const data = await apiJson<{ configured: boolean }>(await fetch(`/api/discord?${query(target)}`, { cache: 'no-store' }));
+  const data = await apiJson<{ configured: boolean }>(
+    await fetch(`/api/discord?${query(target)}`, { cache: 'no-store' })
+  );
   return data.configured;
 }
 

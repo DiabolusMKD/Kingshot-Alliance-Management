@@ -64,9 +64,7 @@ export default function Home() {
             </div>
             <div className={styles.searchSection}>
               <h1 className={styles.title}>Choose a Server</h1>
-              <p className={styles.description}>
-                Search for your kingdom by its number to view or create alliances
-              </p>
+              <p className={styles.description}>Search for your kingdom by its number to view or create alliances</p>
 
               <div className={styles.searchWrapper}>
                 <div className={styles.searchBar}>
@@ -79,10 +77,7 @@ export default function Home() {
                     onChange={(e) => handleSearchChange(e.target.value)}
                     onFocus={() => setIsPopupOpen(true)}
                   />
-                  <button
-                    className={styles.searchButton}
-                    onClick={() => setIsPopupOpen(true)}
-                  >
+                  <button className={styles.searchButton} onClick={() => setIsPopupOpen(true)}>
                     Search
                   </button>
                 </div>
@@ -94,19 +89,12 @@ export default function Home() {
                     ) : (
                       <>
                         {visibleMatches.map((kingdomId) => (
-                          <Link
-                            key={kingdomId}
-                            href={`/${kingdomId}`}
-                            className={styles.resultItem}
-                          >
+                          <Link key={kingdomId} href={`/${kingdomId}`} className={styles.resultItem}>
                             Kingdom {kingdomId}
                           </Link>
                         ))}
                         {!showAll && matches.length > RESULTS_LIMIT && (
-                          <button
-                            className={styles.showMore}
-                            onClick={() => setShowAll(true)}
-                          >
+                          <button className={styles.showMore} onClick={() => setShowAll(true)}>
                             Show more ({matches.length - RESULTS_LIMIT})
                           </button>
                         )}

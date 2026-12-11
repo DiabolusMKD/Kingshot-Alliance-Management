@@ -38,7 +38,7 @@
   border: 1px solid var(--border-color);
   border-radius: 4px;
   max-height: 320px;
-  overflow: auto
+  overflow: auto;
 }
 
 .table thead th {
@@ -336,7 +336,6 @@
   color: var(--text-primary);
   cursor: pointer;
 }
-
 
 .label {
   font-weight: 600;

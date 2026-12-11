@@ -1,20 +1,20 @@
-import { BuildingAssignment, LegionBuildingData, Player, PlayerAssignment } from "@/types";
+import { BuildingAssignment, LegionBuildingData, Player, PlayerAssignment } from '@/types';
 
 export const BUILDINGS = [
-  "Sanctum North-West",
-  "Sanctum South-East",
-  "Abbey 1",
-  "Abbey 2",
-  "Abbey 3",
-  "Abbey 4",
-  "Bell Tower",
-  "Stables",
-  "Undercellars",
+  'Sanctum North-West',
+  'Sanctum South-East',
+  'Abbey 1',
+  'Abbey 2',
+  'Abbey 3',
+  'Abbey 4',
+  'Bell Tower',
+  'Stables',
+  'Undercellars',
 ];
 
-export const UNDERCELLARS = "Undercellars";
+export const UNDERCELLARS = 'Undercellars';
 
-export type SwordlandLegion = "legion1" | "legion2";
+export type SwordlandLegion = 'legion1' | 'legion2';
 export type BuildingsPreview = Record<SwordlandLegion, LegionBuildingData>;
 
 export const emptyBuildings = (): Record<string, BuildingAssignment> =>
@@ -25,7 +25,7 @@ export const emptyPreview = (): BuildingsPreview => ({
   legion2: { buildings: emptyBuildings(), substitutes: [] },
 });
 
-type Placement = Pick<PlayerAssignment, "position" | "positionRole">;
+type Placement = Pick<PlayerAssignment, 'position' | 'positionRole'>;
 
 /** Player ids are bigints that arrive as numbers: every map here is keyed by String(id) */
 const key = (p: Player) => String(p.id);
@@ -37,15 +37,15 @@ const key = (p: Player) => String(p.id);
 export function buildingsFromPlacements(
   players: Player[],
   placements: Map<string, Placement>,
-  powerOf: (p: Player) => number,
+  powerOf: (p: Player) => number
 ): Record<string, BuildingAssignment> | null {
   const buildings = emptyBuildings();
 
   // Leaders first, so a support never takes a leader's spot
   const ordered = [...players].sort(
     (a, b) =>
-      Number(placements.get(key(b))?.positionRole === "leader") -
-        Number(placements.get(key(a))?.positionRole === "leader") || powerOf(b) - powerOf(a),
+      Number(placements.get(key(b))?.positionRole === 'leader') -
+        Number(placements.get(key(a))?.positionRole === 'leader') || powerOf(b) - powerOf(a)
   );
 
   for (const player of ordered) {
@@ -53,7 +53,7 @@ export function buildingsFromPlacements(
     const building = placement?.position ? buildings[placement.position] : undefined;
     if (!building) return null;
 
-    if (!building.leader && (placement?.positionRole !== "support" || placement.position === UNDERCELLARS)) {
+    if (!building.leader && (placement?.positionRole !== 'support' || placement.position === UNDERCELLARS)) {
       building.leader = player;
     } else {
       building.support.push(player);
@@ -79,7 +79,7 @@ export function buildingsFromPlacements(
 export function generateBuildings(
   list: Player[],
   substitutes: Player[],
-  powerOf: (p: Player) => number,
+  powerOf: (p: Player) => number
 ): LegionBuildingData {
   const substituteIds = new Set(substitutes.map(key));
   const sorted = list.filter((p) => !substituteIds.has(key(p))).sort((a, b) => powerOf(b) - powerOf(a));
@@ -105,7 +105,7 @@ export function sameBuildings(a: LegionBuildingData, b: LegionBuildingData): boo
   return BUILDINGS.every((name) => {
     const x = a.buildings?.[name];
     const y = b.buildings?.[name];
-    const ids = (building?: BuildingAssignment) => (building?.support ?? []).map(key).sort().join(",");
+    const ids = (building?: BuildingAssignment) => (building?.support ?? []).map(key).sort().join(',');
     return (x?.leader ? key(x.leader) : null) === (y?.leader ? key(y.leader) : null) && ids(x) === ids(y);
   });
 }
@@ -119,7 +119,7 @@ export function syncBuildings(
   current: LegionBuildingData,
   list: Player[],
   substitutes: Player[],
-  powerOf: (p: Player) => number,
+  powerOf: (p: Player) => number
 ): LegionBuildingData {
   const substituteIds = new Set(substitutes.map(key));
   const players = list.filter((p) => !substituteIds.has(key(p)));
@@ -173,7 +173,7 @@ export function previewToJson(preview: BuildingsPreview): string {
       BUILDINGS.map((name) => {
         const b = data.buildings?.[name];
         return [name, { leader: b?.leader?.id ?? null, support: (b?.support ?? []).map((p) => p.id) }];
-      }),
+      })
     ),
     substitutes: (data.substitutes ?? []).map((p) => p.id),
   });
@@ -182,8 +182,8 @@ export function previewToJson(preview: BuildingsPreview): string {
 
 /** Accepts ids or (older JSON) whole player objects */
 const toId = (value: unknown): string | null => {
-  if (typeof value === "string" || typeof value === "number") return String(value);
-  if (value && typeof value === "object" && "id" in value) return String((value as { id: unknown }).id);
+  if (typeof value === 'string' || typeof value === 'number') return String(value);
+  if (value && typeof value === 'object' && 'id' in value) return String((value as { id: unknown }).id);
   return null;
 };
 
@@ -197,7 +197,7 @@ export interface ParsedBuildingsJson {
 export function parseBuildingsJson(text: string, playersById: Map<string, Player>): ParsedBuildingsJson {
   const parsed = JSON.parse(text);
   if (!parsed?.legion1 || !parsed?.legion2) {
-    throw new Error("Invalid JSON format. Expected legion1 and legion2 fields.");
+    throw new Error('Invalid JSON format. Expected legion1 and legion2 fields.');
   }
 
   const unknownIds = new Set<string>();
@@ -214,7 +214,10 @@ export function parseBuildingsJson(text: string, playersById: Map<string, Player
     return player;
   };
 
-  const readLegion = (raw: { buildings?: Record<string, { leader?: unknown; support?: unknown[] }>; substitutes?: unknown[] }) => {
+  const readLegion = (raw: {
+    buildings?: Record<string, { leader?: unknown; support?: unknown[] }>;
+    substitutes?: unknown[];
+  }) => {
     const players: Player[] = [];
     const placements = new Map<string, Placement>();
 
@@ -224,13 +227,13 @@ export function parseBuildingsJson(text: string, playersById: Map<string, Player
       const leader = resolve(building?.leader);
       if (leader) {
         players.push(leader);
-        placements.set(key(leader), { position: name, positionRole: isUndercellars ? undefined : "leader" });
+        placements.set(key(leader), { position: name, positionRole: isUndercellars ? undefined : 'leader' });
       }
       (building?.support ?? []).forEach((value) => {
         const player = resolve(value);
         if (!player) return;
         players.push(player);
-        placements.set(key(player), { position: name, positionRole: isUndercellars ? undefined : "support" });
+        placements.set(key(player), { position: name, positionRole: isUndercellars ? undefined : 'support' });
       });
     });
 

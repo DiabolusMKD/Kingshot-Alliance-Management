@@ -79,9 +79,12 @@ export default function KingdomGiftCodesPage({ params }: KingdomGiftCodesPagePro
           ...alliances.filter((a) => selectedAlliances.has(String(a.id))).map(formatAllianceLabel),
           ...(selectedAlliances.has(NO_ALLIANCE) ? ['players without an alliance'] : []),
         ];
-        const listed = labels.length <= 1 ? labels.join('') : `${labels.slice(0, -1).join(', ')} and ${labels[labels.length - 1]}`;
+        const listed =
+          labels.length <= 1 ? labels.join('') : `${labels.slice(0, -1).join(', ')} and ${labels[labels.length - 1]}`;
         const target =
-          scope === 'kingdom' ? `every player in Kingdom ${kingdomId}` : `the members of ${listed} in Kingdom ${kingdomId}`;
+          scope === 'kingdom'
+            ? `every player in Kingdom ${kingdomId}`
+            : `the members of ${listed} in Kingdom ${kingdomId}`;
 
         const excluded = all
           .filter(inScope)
@@ -114,30 +117,40 @@ export default function KingdomGiftCodesPage({ params }: KingdomGiftCodesPagePro
                 Whole kingdom ({all.length})
               </label>
               <label className={styles.option}>
-                <input type="radio" name="scope" checked={scope === 'alliances'} onChange={() => setScope('alliances')} />
+                <input
+                  type="radio"
+                  name="scope"
+                  checked={scope === 'alliances'}
+                  onChange={() => setScope('alliances')}
+                />
                 Selected alliances
               </label>
             </div>
 
             {scope === 'alliances' && (
               <div className={styles.allianceList}>
-                {[...alliances.map((a) => ({ key: String(a.id), label: formatAllianceLabel(a) })), { key: NO_ALLIANCE, label: 'Without an alliance' }].map(
-                  ({ key, label }) => (
-                    <label key={key} className={styles.option}>
-                      <input
-                        type="checkbox"
-                        checked={selectedAlliances.has(key)}
-                        onChange={() => setSelectedAlliances((prev) => toggle(prev, key))}
-                      />
-                      {label} <span className={styles.count}>({counts.get(key) ?? 0})</span>
-                    </label>
-                  )
-                )}
+                {[
+                  ...alliances.map((a) => ({ key: String(a.id), label: formatAllianceLabel(a) })),
+                  { key: NO_ALLIANCE, label: 'Without an alliance' },
+                ].map(({ key, label }) => (
+                  <label key={key} className={styles.option}>
+                    <input
+                      type="checkbox"
+                      checked={selectedAlliances.has(key)}
+                      onChange={() => setSelectedAlliances((prev) => toggle(prev, key))}
+                    />
+                    {label} <span className={styles.count}>({counts.get(key) ?? 0})</span>
+                  </label>
+                ))}
               </div>
             )}
 
             <label className={styles.option}>
-              <input type="checkbox" checked={excludeOffenders} onChange={(e) => setExcludeOffenders(e.target.checked)} />
+              <input
+                type="checkbox"
+                checked={excludeOffenders}
+                onChange={(e) => setExcludeOffenders(e.target.checked)}
+              />
               Exclude jailed offenders <span className={styles.count}>({jailedIds.size})</span>
             </label>
 
@@ -182,7 +195,18 @@ export default function KingdomGiftCodesPage({ params }: KingdomGiftCodesPagePro
         );
       },
     };
-  }, [canRule, scope, selectedAlliances, excludeOffenders, excludePlayers, excludedIds, search, jailedIds, alliances, kingdomId]);
+  }, [
+    canRule,
+    scope,
+    selectedAlliances,
+    excludeOffenders,
+    excludePlayers,
+    excludedIds,
+    search,
+    jailedIds,
+    alliances,
+    kingdomId,
+  ]);
 
   return (
     <GiftCodesManager

@@ -202,7 +202,11 @@ export default function SwordlandPowerDialog({ isOpen, players, onClose, onSaved
                       />
                     </td>
                     <td className={`${styles.numeric} ${diff > 0 ? styles.up : diff < 0 ? styles.down : styles.muted}`}>
-                      {isInvalid ? 'Invalid' : diff === 0 ? '—' : `${diff > 0 ? '+' : '−'}${formatPower(Math.abs(diff))}`}
+                      {isInvalid
+                        ? 'Invalid'
+                        : diff === 0
+                          ? '—'
+                          : `${diff > 0 ? '+' : '−'}${formatPower(Math.abs(diff))}`}
                     </td>
                   </tr>
                 );

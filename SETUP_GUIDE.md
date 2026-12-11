@@ -1,9 +1,11 @@
 # Supabase + Kingshot API Integration Setup Guide
 
 ## Overview
+
 Your player management system has been rewritten to use Supabase as the main database with session storage for real-time caching. Players are now fetched from the Kingshot API (https://kingshot.net/api) when added or refetched.
 
 ## Prerequisites
+
 1. A Supabase account (free tier available at https://supabase.com)
 2. Node.js and npm installed
 
@@ -68,6 +70,7 @@ CREATE POLICY "Allow all operations" ON player
 ## How to Use
 
 ### Adding a Player
+
 1. Click **+ Add Player** button
 2. Enter the player's in-game **Player ID**
 3. Click **Add Player**
@@ -75,6 +78,7 @@ CREATE POLICY "Allow all operations" ON player
 5. If successful, the player is added to the database and session storage
 
 ### Editing a Player
+
 1. Click the edit icon (✎) next to a player
 2. You can see the player's current data (read-only from API)
 3. Click the **Refetch** button to get updated data from the Kingshot API
@@ -82,6 +86,7 @@ CREATE POLICY "Allow all operations" ON player
 5. Updated data syncs to session storage
 
 ### Deleting a Player
+
 1. Click the delete icon (✕) next to a player
 2. Confirm the deletion
 3. Player is deactivated (soft delete) - they won't appear in the list
@@ -89,16 +94,19 @@ CREATE POLICY "Allow all operations" ON player
 ## Data Flow
 
 ### Adding a Player:
+
 ```
 Enter Player ID → Fetch from Kingshot API → Add to Supabase → Sync to Session Storage
 ```
 
 ### Editing a Player:
+
 ```
 Click Refetch → Fetch latest from Kingshot API → Display data → Update Database → Sync to Session Storage
 ```
 
 ### Loading Players:
+
 ```
 Load from Supabase (Primary) → Sync to Session Storage (Cache)
 If Supabase fails → Use Session Storage as fallback
@@ -116,6 +124,7 @@ If Supabase fails → Use Session Storage as fallback
 The system fetches player data from: `https://kingshot.net/api/player-info?playerId={playerId}`
 
 Expected response format:
+
 ```json
 {
   "playerId": "121398024",
@@ -130,16 +139,19 @@ Expected response format:
 ## Troubleshooting
 
 ### "Failed to load players. Please ensure Supabase credentials are set"
+
 - Check that `.env.local` has correct Supabase credentials
 - Ensure the `player` table exists in your database
 - Verify the Supabase project is active
 
 ### Player data not fetching from Kingshot API
+
 - Verify the Player ID is correct
 - Check that https://kingshot.net/api is accessible
 - The API might have changed format - check the response
 
 ### Session storage not working
+
 - Clear browser cache/cookies
 - Session storage only persists for the current session
 - Data will be reloaded from Supabase on page refresh
@@ -155,12 +167,14 @@ Expected response format:
 ## Files Modified/Created
 
 ### New Files:
+
 - `src/utils/supabaseClient.ts` - Supabase client initialization
 - `src/utils/sessionStorageService.ts` - Session storage utilities
 - `src/utils/kingshotApi.ts` - Kingshot API integration
 - `.env.local` - Environment variables
 
 ### Modified Files:
+
 - `src/utils/playerService.ts` - Now uses Supabase instead of localStorage
 - `src/types/index.ts` - Updated Player interface
 - `src/components/PlayerForm.tsx` - Simplified to only playerId input + refetch button
@@ -168,4 +182,5 @@ Expected response format:
 - `src/components/PlayerForm.module.css` - Added new styles
 
 ### Removed Dependencies:
+
 - No longer uses `players.json` or localStorage

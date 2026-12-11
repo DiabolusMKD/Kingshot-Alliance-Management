@@ -21,14 +21,7 @@ interface LogoProps {
 export default function Logo({ variant = 'header' }: LogoProps) {
   return (
     <span className={`${styles.logo} ${styles[variant]} ${cinzel.className}`}>
-      <Image
-        src="/logo-emblem.png"
-        alt=""
-        width={454}
-        height={350}
-        className={styles.emblem}
-        priority
-      />
+      <Image src="/logo-emblem.png" alt="" width={454} height={350} className={styles.emblem} priority />
       <span className={styles.wordmark}>
         <span className={styles.kicker}>{APP_KICKER}</span>
         <span className={styles.name}>{APP_NAME}</span>

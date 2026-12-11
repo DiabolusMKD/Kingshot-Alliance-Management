@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import { ReactNode, useEffect, useRef, useState } from "react";
-import styles from "./PlayerStatsChart.module.css";
+import { ReactNode, useEffect, useRef, useState } from 'react';
+import styles from './PlayerStatsChart.module.css';
 
 export interface ChartPoint {
   id: string | number;
@@ -9,7 +9,7 @@ export interface ChartPoint {
   label: string;
   value: number;
   /** missed: didn't show up (drawn hollow on the baseline); highlight: e.g. MVP */
-  tone?: "normal" | "missed" | "highlight";
+  tone?: 'normal' | 'missed' | 'highlight';
   /** Lines shown in the tooltip */
   details: string[];
 }
@@ -25,7 +25,7 @@ interface PlayerStatsChartProps {
 
 const HEIGHT = 220;
 const PAD = { top: 16, right: 16, bottom: 28, left: 56 };
-const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
+const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
 
 /** Round axis maximum: 1, 2, 2.5 or 5 x 10^n above the largest value */
 function niceMax(value: number): number {
@@ -36,7 +36,13 @@ function niceMax(value: number): number {
 }
 
 /** Single-series line chart (one per metric, never two y-scales) with a tooltip per point */
-export default function PlayerStatsChart({ title, points, formatValue, emptyMessage, controls }: PlayerStatsChartProps) {
+export default function PlayerStatsChart({
+  title,
+  points,
+  formatValue,
+  emptyMessage,
+  controls,
+}: PlayerStatsChartProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [active, setActive] = useState<number | null>(null);
@@ -61,7 +67,7 @@ export default function PlayerStatsChart({ title, points, formatValue, emptyMess
 
   // At most ~6 x labels so they never collide
   const labelEvery = Math.max(1, Math.ceil(points.length / Math.max(1, Math.floor(plotW / 80))));
-  const path = points.map((p, i) => `${i === 0 ? "M" : "L"}${x(i)},${y(p.value)}`).join(" ");
+  const path = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${x(i)},${y(p.value)}`).join(' ');
   const activePoint = active !== null ? points[active] : null;
 
   return (
@@ -80,7 +86,13 @@ export default function PlayerStatsChart({ title, points, formatValue, emptyMess
               {ticks.map((t) => (
                 <g key={t}>
                   <line x1={PAD.left} x2={width - PAD.right} y1={y(t)} y2={y(t)} className={styles.grid} />
-                  <text x={PAD.left - 8} y={y(t)} className={styles.axisLabel} textAnchor="end" dominantBaseline="middle">
+                  <text
+                    x={PAD.left - 8}
+                    y={y(t)}
+                    className={styles.axisLabel}
+                    textAnchor="end"
+                    dominantBaseline="middle"
+                  >
                     {compact.format(t)}
                   </text>
                 </g>
@@ -91,7 +103,7 @@ export default function PlayerStatsChart({ title, points, formatValue, emptyMess
                   <text key={`x-${p.id}`} x={x(i)} y={HEIGHT - 8} className={styles.axisLabel} textAnchor="middle">
                     {p.label}
                   </text>
-                ) : null,
+                ) : null
               )}
 
               {points.length > 1 && <path d={path} className={styles.line} />}
@@ -102,12 +114,14 @@ export default function PlayerStatsChart({ title, points, formatValue, emptyMess
 
               {points.map((p, i) => (
                 <g key={p.id}>
-                  {p.tone === "highlight" && <circle cx={x(i)} cy={y(p.value)} r={9} className={styles.highlightRing} />}
+                  {p.tone === 'highlight' && (
+                    <circle cx={x(i)} cy={y(p.value)} r={9} className={styles.highlightRing} />
+                  )}
                   <circle
                     cx={x(i)}
                     cy={y(p.value)}
                     r={active === i ? 6 : 5}
-                    className={p.tone === "missed" ? styles.dotMissed : styles.dot}
+                    className={p.tone === 'missed' ? styles.dotMissed : styles.dot}
                   />
                   {/* Hit target bigger than the dot */}
                   <circle
@@ -116,7 +130,7 @@ export default function PlayerStatsChart({ title, points, formatValue, emptyMess
                     r={14}
                     className={styles.hit}
                     tabIndex={0}
-                    aria-label={`${p.label}: ${p.details.join(", ")}`}
+                    aria-label={`${p.label}: ${p.details.join(', ')}`}
                     onMouseEnter={() => setActive(i)}
                     onFocus={() => setActive(i)}
                     onBlur={() => setActive(null)}

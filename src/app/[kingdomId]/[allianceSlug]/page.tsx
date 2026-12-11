@@ -110,7 +110,11 @@ export default function AlliancePage({ params }: AlliancePageProps) {
     closeEditDialog();
   };
 
-  const { startUpdate, isUpdating, dialog: updatePlayersDialog } = usePlayersUpdater({
+  const {
+    startUpdate,
+    isUpdating,
+    dialog: updatePlayersDialog,
+  } = usePlayersUpdater({
     kingdomId: kingdomIdNumber,
     kingdomAlliances,
     onFinished: async () => {
@@ -143,7 +147,7 @@ export default function AlliancePage({ params }: AlliancePageProps) {
       toast.success(
         `${result.added} player${result.added === 1 ? '' : 's'} added · ${result.updated} updated` +
           (result.removed.length > 0 ? ` · ${result.removed.length} removed` : '') +
-          '. Updating players...',
+          '. Updating players...'
       );
     }
     setPlayers(await loadPlayers(alliance.id));
@@ -258,10 +262,10 @@ export default function AlliancePage({ params }: AlliancePageProps) {
                 priority
               />
             )}
-            <h1 className={styles.title}>Welcome to [{alliance.nameTag}]{alliance.name}</h1>
-            {alliance.description && (
-              <p className={styles.description}>{alliance.description}</p>
-            )}
+            <h1 className={styles.title}>
+              Welcome to [{alliance.nameTag}]{alliance.name}
+            </h1>
+            {alliance.description && <p className={styles.description}>{alliance.description}</p>}
             {hasLoadedPlayers && (
               <dl className={styles.allianceInfo}>
                 {alliance.powerRank != null && (
@@ -298,21 +302,21 @@ export default function AlliancePage({ params }: AlliancePageProps) {
                 </div>
                 {rankCounts.length > 0 && (
                   <>
-                  {/* Ranks start a row of their own */}
-                  <div className={styles.rowBreak} aria-hidden="true" />
-                  <div className={styles.infoItem}>
-                    <dt>Ranks</dt>
-                    <dd>
-                      <ul className={styles.rankList}>
-                        {rankCounts.map(({ rank, count }) => (
-                          <li key={rank}>
-                            <span className={styles.rankName}>{rank}</span>
-                            <span>{count}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </dd>
-                  </div>
+                    {/* Ranks start a row of their own */}
+                    <div className={styles.rowBreak} aria-hidden="true" />
+                    <div className={styles.infoItem}>
+                      <dt>Ranks</dt>
+                      <dd>
+                        <ul className={styles.rankList}>
+                          {rankCounts.map(({ rank, count }) => (
+                            <li key={rank}>
+                              <span className={styles.rankName}>{rank}</span>
+                              <span>{count}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </dd>
+                    </div>
                   </>
                 )}
               </dl>
@@ -382,18 +386,18 @@ export default function AlliancePage({ params }: AlliancePageProps) {
                   </span>
                 </h2>
                 {canEdit && (
-                <div className={styles.headerButtons}>
-                  {updateAllianceButton}
-                  <button
-                    type="button"
-                    className={styles.updatePlayersButton}
-                    onClick={() => startUpdate(players)}
-                    disabled={isUpdating || isGameSyncing}
-                    title={`Refresh all ${players.length} player(s) from the game, one by one`}
-                  >
-                    {isUpdating ? 'Updating...' : 'Update Players'}
-                  </button>
-                </div>
+                  <div className={styles.headerButtons}>
+                    {updateAllianceButton}
+                    <button
+                      type="button"
+                      className={styles.updatePlayersButton}
+                      onClick={() => startUpdate(players)}
+                      disabled={isUpdating || isGameSyncing}
+                      title={`Refresh all ${players.length} player(s) from the game, one by one`}
+                    >
+                      {isUpdating ? 'Updating...' : 'Update Players'}
+                    </button>
+                  </div>
                 )}
               </div>
               <div className={styles.playersGrid}>
@@ -401,12 +405,10 @@ export default function AlliancePage({ params }: AlliancePageProps) {
                   <PlayerCard key={player.id} player={player} readOnly href={getPlayerHref(player)} />
                 ))}
                 {players.length < PLAYERS_PREVIEW_LIMIT && canEdit && (
-                  <button
-                    type="button"
-                    className={styles.addPlayerCard}
-                    onClick={() => setIsAddPlayerDialogOpen(true)}
-                  >
-                    <span className={styles.addPlayerIcon} aria-hidden="true">+</span>
+                  <button type="button" className={styles.addPlayerCard} onClick={() => setIsAddPlayerDialogOpen(true)}>
+                    <span className={styles.addPlayerIcon} aria-hidden="true">
+                      +
+                    </span>
                     Add New Player
                   </button>
                 )}

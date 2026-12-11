@@ -270,11 +270,7 @@ export default function PlayersTable({
                       </svg>
                     </Link>
                     {canEdit && (
-                      <button
-                        onClick={() => onEdit(player)}
-                        className={styles.editButton}
-                        title="Edit player"
-                      >
+                      <button onClick={() => onEdit(player)} className={styles.editButton} title="Edit player">
                         ✎
                       </button>
                     )}
@@ -290,7 +286,6 @@ export default function PlayersTable({
           </div>
         )}
       </div>
-
     </div>
   );
 }

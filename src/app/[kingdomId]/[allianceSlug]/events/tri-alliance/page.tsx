@@ -1,30 +1,26 @@
-"use client";
+'use client';
 
-import { use, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
-import { Alliance, Player, AllianceEvent, EventStatus } from "@/types";
-import Navigation from "@/components/Navigation";
-import Breadcrumbs from "@/components/Breadcrumbs";
-import EventHero from "@/components/EventHero";
-import TriAllianceEventLayout from "@/components/TriAllianceEventLayout";
-import EventList from "@/components/EventList";
-import EventOpponents, { OpponentsState } from "@/components/EventOpponents";
-import ReliabilityStats from "@/components/ReliabilityStats";
-import { useToast } from "@/components/Toast";
-import { useEventEditorData } from "@/components/useEventEditorData";
-import { getPlayers } from "@/utils/playerService";
-import { getAlliancesByKingdomId } from "@/utils/allianceService";
-import { findAllianceBySlug } from "@/utils/allianceSlug";
-import { findEventBySlug, getEventSlug } from "@/utils/eventSlug";
-import { EventSaveInput, saveEventData } from "@/utils/eventData";
-import { getLegionSchedules, utcInputToIso } from "@/utils/legionSchedule";
-import {
-  getAllianceEvents,
-  createAllianceEvent,
-  deleteAllianceEvent,
-} from "@/utils/eventService";
-import { useCanEdit } from "@/components/EditMode";
-import styles from "./page.module.css";
+import { use, useEffect, useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { Alliance, Player, AllianceEvent, EventStatus } from '@/types';
+import Navigation from '@/components/Navigation';
+import Breadcrumbs from '@/components/Breadcrumbs';
+import EventHero from '@/components/EventHero';
+import TriAllianceEventLayout from '@/components/TriAllianceEventLayout';
+import EventList from '@/components/EventList';
+import EventOpponents, { OpponentsState } from '@/components/EventOpponents';
+import ReliabilityStats from '@/components/ReliabilityStats';
+import { useToast } from '@/components/Toast';
+import { useEventEditorData } from '@/components/useEventEditorData';
+import { getPlayers } from '@/utils/playerService';
+import { getAlliancesByKingdomId } from '@/utils/allianceService';
+import { findAllianceBySlug } from '@/utils/allianceSlug';
+import { findEventBySlug, getEventSlug } from '@/utils/eventSlug';
+import { EventSaveInput, saveEventData } from '@/utils/eventData';
+import { getLegionSchedules, utcInputToIso } from '@/utils/legionSchedule';
+import { getAllianceEvents, createAllianceEvent, deleteAllianceEvent } from '@/utils/eventService';
+import { useCanEdit } from '@/components/EditMode';
+import styles from './page.module.css';
 
 const EVENT_ID = 2; // Tri Alliance event ID
 
@@ -54,25 +50,22 @@ export default function TriAlliancePage({ params, searchParams }: TriAlliancePag
   // The page's bar slot for the editor's Chat text button
   const [viewButtonSlot, setViewButtonSlot] = useState<HTMLSpanElement | null>(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
-  const [formData, setFormData] = useState<EventFormData>({ startsAt: "" });
+  const [formData, setFormData] = useState<EventFormData>({ startsAt: '' });
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   // Opponents (and colors) of the open event, for the generated string
   const [opponents, setOpponents] = useState<OpponentsState | null>(null);
 
   // The event being edited comes from the ?event= URL param
-  const selectedEvent = eventSlug ? findEventBySlug(events, eventSlug) ?? null : null;
+  const selectedEvent = eventSlug ? (findEventBySlug(events, eventSlug) ?? null) : null;
 
   // Saved players (event_player) + results of the open event; the editor waits for them
   const editorData = useEventEditorData(selectedEvent, players, !isLoading);
 
   // Players saved in the event who left the alliance stay in it
   const editorPlayers = useMemo(
-    () =>
-      editorData.extraPlayers?.length
-        ? [...editorData.players, ...editorData.extraPlayers]
-        : editorData.players,
-    [editorData.players, editorData.extraPlayers],
+    () => (editorData.extraPlayers?.length ? [...editorData.players, ...editorData.extraPlayers] : editorData.players),
+    [editorData.players, editorData.extraPlayers]
   );
 
   const loadData = async (allianceId: number) => {
@@ -87,8 +80,8 @@ export default function TriAlliancePage({ params, searchParams }: TriAlliancePag
       setPlayers(sortedPlayers);
       setEvents(eventsData);
     } catch (error) {
-      console.error("Failed to load data:", error);
-      toast.error("Failed to load data");
+      console.error('Failed to load data:', error);
+      toast.error('Failed to load data');
     } finally {
       setIsLoading(false);
     }
@@ -131,44 +124,44 @@ export default function TriAlliancePage({ params, searchParams }: TriAlliancePag
 
   const handleCreateEventClick = () => {
     setShowCreateForm(true);
-    setFormData({ startsAt: "" });
+    setFormData({ startsAt: '' });
   };
 
   const handleFormCancel = () => {
     setShowCreateForm(false);
-    setFormData({ startsAt: "" });
+    setFormData({ startsAt: '' });
   };
 
   const handleFormSubmit = async () => {
     if (!alliance) return;
 
     if (!formData.startsAt) {
-      toast.warning("Please select a date and time");
+      toast.warning('Please select a date and time');
       return;
     }
 
     try {
       // The time is entered in UTC (like the legion start times)
       const utcString = utcInputToIso(formData.startsAt);
-      if (!utcString) throw new Error("Invalid date");
+      if (!utcString) throw new Error('Invalid date');
 
       // Create new event with UTC datetime
       const newEvent = await createAllianceEvent({
         allianceId: alliance.id,
         eventId: EVENT_ID,
-        status: "not-started" as EventStatus,
+        status: 'not-started' as EventStatus,
         startsAt: utcString,
         assignments: undefined,
       });
 
       setEvents((prev) => [newEvent, ...prev]);
       setShowCreateForm(false);
-      setFormData({ startsAt: "" });
-      toast.success("Event created");
+      setFormData({ startsAt: '' });
+      toast.success('Event created');
       openEvent(newEvent);
     } catch (error) {
-      console.error("Failed to create event:", error);
-      toast.error("Failed to create event");
+      console.error('Failed to create event:', error);
+      toast.error('Failed to create event');
     }
   };
 
@@ -180,30 +173,30 @@ export default function TriAlliancePage({ params, searchParams }: TriAlliancePag
       // Event columns (status, note, start times, results) + its event_player rows
       await saveEventData(selectedEvent, input);
 
-      toast.success("Event updated successfully");
+      toast.success('Event updated successfully');
       handleBackToList();
       await loadData(alliance.id);
     } catch (error) {
-      console.error("Failed to save event:", error);
-      toast.error("Failed to save event");
+      console.error('Failed to save event:', error);
+      toast.error('Failed to save event');
     } finally {
       setIsSaving(false);
     }
   };
 
   const handleDeleteEvent = async (eventId: number) => {
-    if (!confirm("Are you sure you want to delete this event?")) return;
+    if (!confirm('Are you sure you want to delete this event?')) return;
 
     try {
       await deleteAllianceEvent(eventId);
       setEvents((prev) => prev.filter((e) => e.id !== eventId));
-      toast.success("Event deleted");
+      toast.success('Event deleted');
       if (selectedEvent?.id === eventId) {
         handleBackToList();
       }
     } catch (error) {
-      console.error("Failed to delete event:", error);
-      toast.error("Failed to delete event");
+      console.error('Failed to delete event:', error);
+      toast.error('Failed to delete event');
     }
   };
 
@@ -232,9 +225,7 @@ export default function TriAlliancePage({ params, searchParams }: TriAlliancePag
             <div className={styles.formModal}>
               <div className={styles.formContent}>
                 <h2>Create New Tri-Alliance Event</h2>
-                <p>
-                  Choose a date and time for this event, in UTC (game time)
-                </p>
+                <p>Choose a date and time for this event, in UTC (game time)</p>
 
                 <div className={styles.formGroup}>
                   <label htmlFor="startsAt">Event Date & Time (UTC)</label>
@@ -242,9 +233,7 @@ export default function TriAlliancePage({ params, searchParams }: TriAlliancePag
                     id="startsAt"
                     type="datetime-local"
                     value={formData.startsAt}
-                    onChange={(e) =>
-                      setFormData({ ...formData, startsAt: e.target.value })
-                    }
+                    onChange={(e) => setFormData({ ...formData, startsAt: e.target.value })}
                     className={styles.formInput}
                   />
                 </div>
@@ -253,10 +242,7 @@ export default function TriAlliancePage({ params, searchParams }: TriAlliancePag
                   <button onClick={handleFormCancel} className={styles.cancelButton}>
                     Cancel
                   </button>
-                  <button
-                    onClick={handleFormSubmit}
-                    className={styles.submitButton}
-                  >
+                  <button onClick={handleFormSubmit} className={styles.submitButton}>
                     Create Event
                   </button>
                 </div>
@@ -278,7 +264,9 @@ export default function TriAlliancePage({ params, searchParams }: TriAlliancePag
                 >
                   Battle plan ↗
                 </a>
-                {canEdit && <small className={styles.formHint}>Battle plan shows the saved assignments: save first.</small>}
+                {canEdit && (
+                  <small className={styles.formHint}>Battle plan shows the saved assignments: save first.</small>
+                )}
               </div>
               {editorData.usesStartPowers && (
                 <p className={styles.powerNote}>
@@ -286,9 +274,7 @@ export default function TriAlliancePage({ params, searchParams }: TriAlliancePag
                 </p>
               )}
               {editorData.error ? (
-                <p className={styles.loadError}>
-                  Couldn&apos;t load this event&apos;s players: {editorData.error}
-                </p>
+                <p className={styles.loadError}>Couldn&apos;t load this event&apos;s players: {editorData.error}</p>
               ) : editorData.ready ? (
                 <TriAllianceEventLayout
                   key={selectedEvent.id}
@@ -296,7 +282,7 @@ export default function TriAlliancePage({ params, searchParams }: TriAlliancePag
                   initialAssignments={editorData.assignments!}
                   initialResults={editorData.results}
                   initialLegionSchedules={getLegionSchedules(selectedEvent)}
-                  initialNotes={selectedEvent.notes ?? ""}
+                  initialNotes={selectedEvent.notes ?? ''}
                   eventStatus={selectedEvent.status}
                   onSave={handleSaveAssignments}
                   onDelete={() => handleDeleteEvent(selectedEvent.id!)}
@@ -330,11 +316,7 @@ export default function TriAlliancePage({ params, searchParams }: TriAlliancePag
               <div className={styles.header}>
                 <h1 className={styles.title}>Tri-Alliance Event Management</h1>
                 {canEdit && (
-                  <button
-                    onClick={handleCreateEventClick}
-                    className={styles.createButton}
-                    disabled={isLoading}
-                  >
+                  <button onClick={handleCreateEventClick} className={styles.createButton} disabled={isLoading}>
                     + Create New Event
                   </button>
                 )}

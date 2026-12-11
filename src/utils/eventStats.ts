@@ -57,9 +57,7 @@ export const formatStatValue = (key: EventStatKey, value: number): string =>
 /** A saved value back as an input string (compact stats as e.g. "45.4M") */
 const toInput = (key: EventStatKey, value: number | null | undefined): string => {
   if (value == null) return '';
-  return EVENT_STATS.find((s) => s.key === key)?.compact
-    ? formatCompactPower(value).replace(',', '.')
-    : String(value);
+  return EVENT_STATS.find((s) => s.key === key)?.compact ? formatCompactPower(value).replace(',', '.') : String(value);
 };
 
 export const toStatsInput = (stats: LegionStats | null | undefined): LegionStatsInput =>
@@ -71,7 +69,7 @@ export const toStatsInput = (stats: LegionStats | null | undefined): LegionStats
         mvp: stats?.[key]?.mvp != null ? String(stats[key]!.mvp) : null,
         mvpValue: toInput(key, stats?.[key]?.mvpValue),
       },
-    ]),
+    ])
   ) as LegionStatsInput;
 
 /** The editor's inputs as saved stats; an MVP who isn't in the legion (any more) is dropped */

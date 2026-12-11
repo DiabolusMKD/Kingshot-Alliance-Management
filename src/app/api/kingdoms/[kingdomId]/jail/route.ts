@@ -52,14 +52,14 @@ export async function PUT(request: NextRequest, ctx: { params: Promise<{ kingdom
   }
 
   // A player serves one trial at a time: moving them frees their previous trial
-  const { error: moveError } = await db.from('kingdom_jail').delete().eq('kingdomId', kingdomId).eq('playerId', playerId);
+  const { error: moveError } = await db
+    .from('kingdom_jail')
+    .delete()
+    .eq('kingdomId', kingdomId)
+    .eq('playerId', playerId);
   if (moveError) return fail(500, moveError.message);
 
-  const { data, error } = await db
-    .from('kingdom_jail')
-    .insert({ kingdomId, playerId, trial })
-    .select('*')
-    .single();
+  const { data, error } = await db.from('kingdom_jail').insert({ kingdomId, playerId, trial }).select('*').single();
   if (error) return fail(500, error.message);
 
   return NextResponse.json({ status: 'success', data });
