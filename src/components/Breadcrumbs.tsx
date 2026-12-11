@@ -24,6 +24,7 @@ const SEGMENT_LABELS: Record<string, { label: string; hasPage?: boolean }> = {
   'gift-codes': { label: 'Gift Codes' },
   jail: { label: 'Jail' },
   assignments: { label: 'Assignments' },
+  'season-stats': { label: 'Season Statistics' },
   'no-alliance': { label: 'Without Alliance', hasPage: false },
 };
 

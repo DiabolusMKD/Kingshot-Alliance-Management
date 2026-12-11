@@ -1,0 +1,81 @@
+/* Statistic tabs above the legion panels */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.tab {
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-family: inherit;
+  color: var(--text-secondary);
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.tab:hover {
+  color: var(--text-primary);
+  border-color: var(--accent-color);
+}
+
+.tabActive,
+.tabActive:hover {
+  color: white;
+  background-color: var(--accent-color);
+  border-color: var(--accent-color);
+}
+
+.count {
+  margin-left: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.rank {
+  flex-shrink: 0;
+  min-width: 1.5rem;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.link:hover {
+  color: var(--accent-color);
+}
+
+/* Room for the value and its detail (e.g. the MVP types) after the bar */
+/* (tabs with a detail only) */
+.withDetail .row > span:last-child {
+  padding-right: 10rem;
+}
+
+.detail {
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+
+.negativeBar {
+  background-color: var(--danger-color);
+}
+
+@media (max-width: 480px) {
+  .withDetail .row > span:last-child {
+    padding-right: 4.5rem;
+  }
+
+  .detail {
+    display: none;
+  }
+}

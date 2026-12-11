@@ -825,6 +825,7 @@ export default function SwordlandPage({ params, searchParams }: SwordlandPagePro
                     onEventClick={openEvent}
                     onDeleteEvent={handleDeleteEvent}
                     isLoading={false}
+                    getSeasonStatsHref={(id) => `${basePath}/season-stats?season=${id}`}
                   />
                   <ReliabilityStats events={events} seasons={seasons} />
                 </>

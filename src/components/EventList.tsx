@@ -1,6 +1,7 @@
 'use client';
 
 import { Fragment, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { AllianceEvent, EventStatus, SwordlandSeason } from '@/types';
 import { LegionSchedule, formatEventDateTimeUtc, getLegionSchedules } from '@/utils/legionSchedule';
 import { OpponentSummary, formatOpponentLabel, getOpponentsByEvent } from '@/utils/opponentService';
@@ -32,6 +33,8 @@ interface EventListProps {
   onEventClick: (event: AllianceEvent) => void;
   onDeleteEvent: (id: number) => Promise<void>;
   isLoading?: boolean;
+  /** Swordland: link to an SSL season's statistics page (shown above its matches) */
+  getSeasonStatsHref?: (seasonId: number) => string;
 }
 
 export default function EventList({
@@ -40,6 +43,7 @@ export default function EventList({
   onEventClick,
   onDeleteEvent,
   isLoading = false,
+  getSeasonStatsHref,
 }: EventListProps) {
   const canEdit = useCanEdit();
   // Opponents of every listed event (one request; reloaded when the list changes)
@@ -334,6 +338,16 @@ export default function EventList({
         <div id={panelId} className={`${styles.seasonPanel} ${isOpen ? styles.seasonPanelOpen : ''}`} inert={!isOpen}>
           <div className={styles.seasonPanelInner}>
             <div className={styles.seasonMatches}>
+              {getSeasonStatsHref && (
+                <div className={styles.seasonActions}>
+                  <Link href={getSeasonStatsHref(seasonId)} className={styles.seasonStatsLink}>
+                    📊 Season Statistics
+                  </Link>
+                  <span className={styles.seasonActionsHint}>
+                    Every registered player per legion: points per match, show-ups, MVPs
+                  </span>
+                </div>
+              )}
               <div className={styles.eventsGrid}>
                 {pastMatches.map((event) =>
                   renderEventCard(event, { allowDelete: true, sslLabel: `Match ${matchNumber(event)}` })
