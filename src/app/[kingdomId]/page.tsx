@@ -22,6 +22,7 @@ import {
   getAllianceStats,
   getKingdomPlayers,
   getUnassignedPlayers,
+  getUnassignedPlayersPage,
   updatePlayer,
 } from '@/utils/playerService';
 import { describeSavedPlayer } from '@/utils/playerFeedback';
@@ -43,11 +44,18 @@ const MAX_ROWS_PER_REQUEST = 1000;
 type PlayerFormData = Omit<Player, 'id' | 'created_at' | 'updated_at'>;
 
 /** First `count` players of the kingdom (strongest first), in as many requests as needed. */
-async function loadTopPlayers(kingdomId: number, count: number) {
+type PlayersPageLoader = (
+  kingdomId: number,
+  offset: number,
+  limit: number
+) => Promise<{ players: Player[]; total: number }>;
+
+/** The first `count` players of a paged list (one request per 1000 rows) */
+async function loadFirstPlayers(loadPage: PlayersPageLoader, kingdomId: number, count: number) {
   const players: Player[] = [];
   let total = 0;
   for (let offset = 0; offset < count; offset += MAX_ROWS_PER_REQUEST) {
-    const page = await getKingdomPlayers(kingdomId, offset, Math.min(MAX_ROWS_PER_REQUEST, count - offset));
+    const page = await loadPage(kingdomId, offset, Math.min(MAX_ROWS_PER_REQUEST, count - offset));
     players.push(...page.players);
     total = page.total;
     if (page.players.length === 0) break;
@@ -67,6 +75,9 @@ export default function KingdomPage({ params }: KingdomPageProps) {
   const toast = useToast();
   const [allianceStats, setAllianceStats] = useState<Map<string, AllianceStats>>(new Map());
   const [unassignedPlayers, setUnassignedPlayers] = useState<Player[]>([]);
+  const [unassignedTotal, setUnassignedTotal] = useState(0);
+  const [isLoadingMoreUnassigned, setIsLoadingMoreUnassigned] = useState(false);
+  const [isLoadingUnassignedForUpdate, setIsLoadingUnassignedForUpdate] = useState(false);
   const [editingPlayer, setEditingPlayer] = useState<Player | null>(null);
   const [isAddPlayerOpen, setIsAddPlayerOpen] = useState(false);
   const [topPlayers, setTopPlayers] = useState<Player[]>([]);
@@ -82,26 +93,28 @@ export default function KingdomPage({ params }: KingdomPageProps) {
   const loadAlliances = async ({ silent = false } = {}) => {
     try {
       if (!silent) setIsLoading(true);
-      // Keep however many top players are already shown (at least one page)
+      // Keep however many players each list already shows (at least one page)
       const shownCount = Math.max(KINGDOM_PLAYERS_PAGE_SIZE, topPlayers.length);
+      const shownUnassignedCount = Math.max(KINGDOM_PLAYERS_PAGE_SIZE, unassignedPlayers.length);
       const [result, stats, unassigned, top] = await Promise.all([
         getAlliancesByKingdomId(kingdomIdNumber),
         getAllianceStats(kingdomIdNumber).catch((error) => {
           console.error('Failed to load alliance stats:', error);
           return new Map<string, AllianceStats>();
         }),
-        getUnassignedPlayers(kingdomIdNumber).catch((error) => {
+        loadFirstPlayers(getUnassignedPlayersPage, kingdomIdNumber, shownUnassignedCount).catch((error) => {
           console.error('Failed to load players without alliance:', error);
-          return [];
+          return { players: [], total: 0 };
         }),
-        loadTopPlayers(kingdomIdNumber, shownCount).catch((error) => {
+        loadFirstPlayers(getKingdomPlayers, kingdomIdNumber, shownCount).catch((error) => {
           console.error('Failed to load kingdom players:', error);
           return { players: [], total: 0 };
         }),
       ]);
       setAlliances(result);
       setAllianceStats(stats);
-      setUnassignedPlayers(unassigned);
+      setUnassignedPlayers(unassigned.players);
+      setUnassignedTotal(unassigned.total);
       setTopPlayers(top.players);
       setTopPlayersTotal(top.total);
     } catch (error) {
@@ -170,6 +183,36 @@ export default function KingdomPage({ params }: KingdomPageProps) {
       toast.error(error instanceof Error ? error.message : 'Failed to load more players');
     } finally {
       setIsLoadingMorePlayers(false);
+    }
+  };
+
+  const handleViewMoreUnassigned = async () => {
+    setIsLoadingMoreUnassigned(true);
+    try {
+      const page = await getUnassignedPlayersPage(kingdomIdNumber, unassignedPlayers.length, KINGDOM_PLAYERS_PAGE_SIZE);
+      setUnassignedPlayers((prev) => [...prev, ...page.players]);
+      setUnassignedTotal(page.total);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Failed to load more players');
+    } finally {
+      setIsLoadingMoreUnassigned(false);
+    }
+  };
+
+  // The list may be only partly loaded: update every player without an alliance, not just the shown ones
+  const handleUpdateUnassigned = async () => {
+    setIsLoadingUnassignedForUpdate(true);
+    try {
+      const players = await getUnassignedPlayers(kingdomIdNumber);
+      if (players.length === 0) {
+        toast.info('No players without an alliance');
+        return;
+      }
+      startUpdate(players);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Failed to load the players without an alliance');
+    } finally {
+      setIsLoadingUnassignedForUpdate(false);
     }
   };
 
@@ -330,6 +373,7 @@ export default function KingdomPage({ params }: KingdomPageProps) {
                 showAliasColumn={false}
                 showPlayerIdColumn={false}
                 showRankColumn={false}
+                showFilters={false}
                 allianceTagOnly
                 emptyMessage="No players in this kingdom yet. Add one to get started!"
               />
@@ -354,22 +398,24 @@ export default function KingdomPage({ params }: KingdomPageProps) {
                 <div>
                   <h2 className={styles.sectionTitle}>
                     Players Without an Alliance{' '}
-                    <span className={styles.sectionCount}>({unassignedPlayers.length})</span>
+                    <span className={styles.sectionCount}>
+                      ({unassignedPlayers.length < unassignedTotal ? `${unassignedPlayers.length} of ${unassignedTotal}` : unassignedTotal})
+                    </span>
                   </h2>
                   <p className={styles.sectionHint}>
                     Kingdom {kingdomId} players not assigned to any alliance. Edit a player to assign one.
                   </p>
                 </div>
-                {unassignedPlayers.length > 0 && canEdit && (
+                {unassignedTotal > 0 && canEdit && (
                   <div className={styles.sectionActions}>
                     <button
                       type="button"
                       className={styles.sectionButton}
-                      onClick={() => startUpdate(unassignedPlayers)}
-                      disabled={isUpdating}
+                      onClick={handleUpdateUnassigned}
+                      disabled={isUpdating || isLoadingUnassignedForUpdate}
                       title="Refresh from the game; players who joined an alliance are moved there (creating it if needed)"
                     >
-                      {isUpdating ? 'Updating...' : 'Update Players'}
+                      {isUpdating ? 'Updating...' : isLoadingUnassignedForUpdate ? 'Loading...' : 'Update Players'}
                     </button>
                     <Link
                       href={`/${kingdomId}/no-alliance/gift-codes`}
@@ -389,8 +435,21 @@ export default function KingdomPage({ params }: KingdomPageProps) {
                 showAllianceColumn={false}
                 showRankColumn={false}
                 showPlayerCount={false}
+                showFilters={false}
                 emptyMessage="Every registered player in this kingdom is in an alliance."
               />
+              {unassignedPlayers.length < unassignedTotal && (
+                <button
+                  type="button"
+                  className={styles.viewMoreButton}
+                  onClick={handleViewMoreUnassigned}
+                  disabled={isLoadingMoreUnassigned}
+                >
+                  {isLoadingMoreUnassigned
+                    ? 'Loading...'
+                    : `View more (${Math.min(KINGDOM_PLAYERS_PAGE_SIZE, unassignedTotal - unassignedPlayers.length)} of ${unassignedTotal - unassignedPlayers.length} remaining)`}
+                </button>
+              )}
             </section>
           )}
         </div>

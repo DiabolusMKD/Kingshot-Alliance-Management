@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { getPlayerHref } from '@/utils/playerLinks';
 import JailedBadge from './JailedBadge';
@@ -13,6 +13,7 @@ import { formatAllianceLabel } from '@/utils/allianceLabel';
 import { MAX_ALLIANCE_PLAYERS } from '@/utils/constants';
 import { getRankOrder } from '@/utils/allianceRank';
 import { useCanEdit } from './EditMode';
+import { filterBy, POWER_FILTERS, RANK_FILTERS } from '@/utils/playerFilters';
 
 interface PlayersTableProps {
   players: Player[];
@@ -27,8 +28,13 @@ interface PlayersTableProps {
   allianceTagOnly?: boolean;
   /** The x/100 alliance capacity counter next to the search */
   showPlayerCount?: boolean;
+  /** Rank / power / alliance dropdowns; off where the list is only partly loaded */
+  showFilters?: boolean;
   emptyMessage?: string;
 }
+
+/** Alliance filter value for players without an alliance */
+const NO_ALLIANCE = 'none';
 
 export default function PlayersTable({
   players,
@@ -40,9 +46,14 @@ export default function PlayersTable({
   showRankColumn = true,
   allianceTagOnly = false,
   showPlayerCount = true,
+  showFilters = true,
   emptyMessage = 'No players found. Add a new player to get started!',
 }: PlayersTableProps) {
   const [searchTerm, setSearchTerm] = useState('');
+  // Filters (empty = all), shown only with their column; ANDed with each other and the search
+  const [rankFilter, setRankFilter] = useState('');
+  const [powerFilter, setPowerFilter] = useState('');
+  const [allianceFilter, setAllianceFilter] = useState('');
   const canEdit = useCanEdit();
 
   const getAllianceLabel = (player: Player) => {
@@ -51,13 +62,44 @@ export default function PlayersTable({
     return allianceTagOnly ? `[${alliance.nameTag}]` : formatAllianceLabel(alliance);
   };
 
+  // Alliances of the listed players, by name
+  const allianceOptions = useMemo(() => {
+    const ids = new Set(players.map((p) => (p.allianceId != null ? String(p.allianceId) : NO_ALLIANCE)));
+    const listed = alliances
+      .filter((a) => ids.has(String(a.id)))
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map((a) => ({
+        value: String(a.id),
+        label: allianceTagOnly ? `[${a.nameTag}]` : formatAllianceLabel(a),
+      }));
+    return ids.has(NO_ALLIANCE) ? [...listed, { value: NO_ALLIANCE, label: 'No alliance' }] : listed;
+  }, [players, alliances, allianceTagOnly]);
 
+  const term = searchTerm.toLowerCase();
+  const matchesRank = filterBy(RANK_FILTERS, showFilters && showRankColumn ? rankFilter : '');
+  const matchesPower = filterBy(POWER_FILTERS, showFilters ? powerFilter : '');
+  const activeAlliance = showFilters && showAllianceColumn ? allianceFilter : '';
   const filteredPlayers = players.filter(
     (player) =>
-      player.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      player.aliasName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      String(player.playerId).includes(searchTerm)
-  )
+      (player.name.toLowerCase().includes(term) ||
+        player.aliasName.toLowerCase().includes(term) ||
+        String(player.playerId).includes(searchTerm)) &&
+      matchesRank(player) &&
+      matchesPower(player) &&
+      (!activeAlliance ||
+        (activeAlliance === NO_ALLIANCE ? player.allianceId == null : String(player.allianceId) === activeAlliance))
+  );
+  const isFiltered =
+    !!searchTerm ||
+    (showFilters && showRankColumn && !!rankFilter) ||
+    (showFilters && !!powerFilter) ||
+    !!activeAlliance;
+  const clearFilters = () => {
+    setSearchTerm('');
+    setRankFilter('');
+    setPowerFilter('');
+    setAllianceFilter('');
+  };
 
   return (
     <div className={styles.container}>
@@ -72,6 +114,61 @@ export default function PlayersTable({
         <button className={styles.clearButton} onClick={() => setSearchTerm('')} title="Clear search">
           ✕
         </button>
+        {showFilters && showRankColumn && (
+          <select
+            className={styles.filterSelect}
+            value={rankFilter}
+            onChange={(e) => setRankFilter(e.target.value)}
+            aria-label="Filter by rank"
+          >
+            <option value="">All ranks</option>
+            {RANK_FILTERS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        )}
+        {showFilters && (
+          <select
+            className={styles.filterSelect}
+            value={powerFilter}
+            onChange={(e) => setPowerFilter(e.target.value)}
+            aria-label="Filter by power"
+          >
+            <option value="">All power</option>
+            {POWER_FILTERS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        )}
+        {showFilters && showAllianceColumn && (
+          <select
+            className={styles.filterSelect}
+            value={allianceFilter}
+            onChange={(e) => setAllianceFilter(e.target.value)}
+            aria-label="Filter by alliance"
+          >
+            <option value="">All alliances</option>
+            {allianceOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        )}
+        {isFiltered && showFilters && (
+          <button
+            type="button"
+            className={styles.clearButton}
+            onClick={clearFilters}
+            title="Clear the search and filters"
+          >
+            Clear all
+          </button>
+        )}
         {showPlayerCount && (
           <span
             className={`${styles.playerCount} ${players.length >= MAX_ALLIANCE_PLAYERS ? styles.playerCountFull : ''}`}
@@ -189,7 +286,7 @@ export default function PlayersTable({
         </table>
         {filteredPlayers.length === 0 && (
           <div className={styles.empty}>
-            <p>{searchTerm ? 'No players match your search.' : emptyMessage}</p>
+            <p>{isFiltered && players.length > 0 ? 'No players match your search and filters.' : emptyMessage}</p>
           </div>
         )}
       </div>
