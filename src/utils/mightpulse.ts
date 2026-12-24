@@ -104,14 +104,26 @@ export async function mightpulseGet<T>(path: string, query: Record<string, strin
 }
 
 /**
+ * Text from MightPulse as a string: all-digit tags and names (e.g. the alliance [100]) can come
+ * as JSON numbers, and the app compares them with the saved strings
+ */
+const asText = (value: unknown) => (value == null ? '' : String(value));
+
+/**
  * An alliance and its members. `tag` is case-sensitive.
  * `wait` lets MightPulse refresh the data from the game for up to that many seconds.
  */
-export function getMightpulseAlliance(kingdomId: number, tag: string, wait = 30) {
-  return mightpulseGet<MightpulseAllianceResponse>(
+export async function getMightpulseAlliance(kingdomId: number, tag: string, wait = 30) {
+  const body = await mightpulseGet<MightpulseAllianceResponse>(
     `/alliances/${encodeURIComponent(String(kingdomId))}/${encodeURIComponent(tag)}`,
     { wait }
   );
+  return {
+    ...body,
+    tag: asText(body.tag),
+    alliance: { ...body.alliance, abbr: asText(body.alliance.abbr), name: asText(body.alliance.name) },
+    members: (body.members ?? []).map((m) => ({ ...m, nick_name: asText(m.nick_name) })),
+  };
 }
 
 /** One alliance of a kingdom's alliance leaderboard */
@@ -144,5 +156,6 @@ export async function getMightpulseKingdomAlliances(kingdomId: number, limit = 1
     `/kingdoms/${encodeURIComponent(String(kingdomId))}/ranks`,
     { board: 'alliance_power', limit }
   );
-  return { alliances: body.board?.rows ?? [], capturedAt: body.board?.captured_at ?? null };
+  const alliances = (body.board?.rows ?? []).map((a) => ({ ...a, abbr: asText(a.abbr), name: asText(a.name) }));
+  return { alliances, capturedAt: body.board?.captured_at ?? null };
 }

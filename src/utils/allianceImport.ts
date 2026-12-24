@@ -99,14 +99,15 @@ export async function importGameAlliance(
   game: GameAlliance,
   onProgress?: (done: number, total: number) => void
 ): Promise<AllianceImportResult> {
-  const tag = game.alliance.abbr;
-  const name = game.alliance.name || tag;
+  // Strings also for all-digit tags / names (e.g. [100]), which can arrive as numbers
+  const tag = String(game.alliance.abbr);
+  const name = String(game.alliance.name || tag);
 
   // 1. The alliance: by the game's id first (survives tag changes), then by tag (case-sensitive)
   const alliances = await getAlliancesByKingdomId(kingdomId);
   const existing =
     alliances.find((a) => a.gameAllianceId != null && Number(a.gameAllianceId) === game.alliance.aid) ??
-    alliances.find((a) => a.nameTag === tag);
+    alliances.find((a) => String(a.nameTag) === tag);
   const fromGame = {
     name,
     nameTag: tag,
@@ -241,7 +242,7 @@ export async function fetchKingdomGameAlliances(kingdomId: number): Promise<King
 /** The app's alliance for a game alliance: by the game's id first, then by tag (case-sensitive) */
 export const findAppAlliance = (alliances: Alliance[], game: Pick<KingdomGameAlliance, 'aid' | 'tag'>) =>
   alliances.find((a) => a.gameAllianceId != null && Number(a.gameAllianceId) === game.aid) ??
-  alliances.find((a) => a.nameTag === game.tag);
+  alliances.find((a) => String(a.nameTag) === String(game.tag));
 
 /**
  * Adds the picked alliances to the kingdom, without players (they're pulled one alliance at a

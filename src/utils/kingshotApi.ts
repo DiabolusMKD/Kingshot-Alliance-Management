@@ -133,7 +133,9 @@ export async function fetchPlayerFromKingshot(playerId: string): Promise<Kingsho
       levelImage: mapLevelImageToIconUrl(playerData.levelLabel),
       profilePhoto: playerData.profilePhoto || `/images/default-profile.png`,
       power: Number.isFinite(power) ? power : undefined,
-      alliance: playerData.alliance ? { name: playerData.alliance.name, tag: playerData.alliance.abbr } : undefined,
+      alliance: playerData.alliance
+        ? { name: String(playerData.alliance.name), tag: String(playerData.alliance.abbr) }
+        : undefined,
     };
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
