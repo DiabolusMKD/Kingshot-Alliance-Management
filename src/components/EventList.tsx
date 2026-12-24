@@ -7,6 +7,7 @@ import { LegionSchedule, formatEventDateTimeUtc, getLegionSchedules } from '@/ut
 import { OpponentSummary, formatOpponentLabel, getOpponentsByEvent } from '@/utils/opponentService';
 import { SEASON_MAX_MATCHES, formatSeasonTitle, getSeasonMatches } from '@/utils/seasonSchedule';
 import { useCanEdit } from './EditMode';
+import { hasNotes } from '@/utils/notes';
 import styles from './EventList.module.css';
 
 const RESULT_LABELS: Record<string, string> = {
@@ -209,7 +210,7 @@ export default function EventList({
 
         {renderResults(event)}
 
-        {event.notes?.trim() && (
+        {hasNotes(event.notes) && (
           <div className={styles.field}>
             <label>Notes:</label>
             <p className={styles.notesHint}>📝 Notes available, open the event to read them</p>

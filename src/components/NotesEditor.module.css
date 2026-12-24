@@ -1,0 +1,393 @@
+.editor {
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+.editor:focus-within {
+  border-color: var(--accent-color);
+}
+
+.readOnly,
+.readOnly:focus-within {
+  border-color: var(--border-color);
+}
+
+.empty {
+  margin: 0;
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+/* TOOLBAR */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid var(--border-color);
+  background-color: var(--bg-tertiary);
+  border-radius: 4px 4px 0 0;
+}
+
+.headingSelect {
+  height: 32px;
+  padding: 0 0.5rem;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.toolButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.toolButton:hover:not(:disabled) {
+  border-color: var(--border-color);
+  background-color: var(--bg-secondary);
+}
+
+.toolButton.active {
+  border-color: var(--accent-color);
+  background-color: var(--accent-color);
+  color: white;
+}
+
+.toolButton:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Copy buttons: at the end of the toolbar */
+.copyButtons {
+  display: flex;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
+.toolButton.copied {
+  color: #4ade80;
+}
+
+/* Locked / view only: just the copy buttons */
+.copyOnlyToolbar {
+  justify-content: flex-end;
+  padding: 0.25rem 0.4rem;
+}
+
+.separator {
+  width: 1px;
+  height: 20px;
+  margin: 0 0.25rem;
+  background-color: var(--border-color);
+}
+
+/* POPUPS (link, player) */
+.popupAnchor {
+  position: relative;
+}
+
+.popup {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 280px;
+  padding: 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background-color: var(--bg-primary);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.mentionPopup {
+  position: fixed;
+  z-index: 1000;
+  width: 260px;
+  padding: 0.35rem;
+}
+
+.popupForm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.popupInput {
+  width: 100%;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+
+.popupInput:focus {
+  outline: none;
+  border-color: var(--accent-color);
+}
+
+.popupActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.popupButton {
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.popupButton:hover:not(:disabled) {
+  border-color: var(--accent-color);
+}
+
+.popupButton.primary {
+  border-color: var(--accent-color);
+  background-color: var(--accent-color);
+  color: white;
+}
+
+.popupButton.primary:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+}
+
+.popupButton:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.playerList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.playerOption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.playerOption.highlighted {
+  background-color: var(--bg-tertiary);
+}
+
+.playerAlias {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+.noPlayers {
+  padding: 0.45rem 0.6rem;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+/* CONTENT: grows with the notes, then scrolls */
+.content {
+  min-height: 80px;
+  max-height: 400px;
+  overflow-y: auto;
+  padding: 0.75rem 1rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  outline: none;
+  overflow-wrap: anywhere;
+}
+
+.readOnly .content {
+  min-height: 0;
+}
+
+.content > :first-child {
+  margin-top: 0;
+}
+
+.content > :last-child {
+  margin-bottom: 0;
+}
+
+.content p {
+  margin: 0 0 0.5rem;
+}
+
+.content h1,
+.content h2,
+.content h3,
+.content h4,
+.content h5,
+.content h6 {
+  margin: 1rem 0 0.5rem;
+  line-height: 1.25;
+}
+
+.content h1 {
+  font-size: 1.75rem;
+}
+.content h2 {
+  font-size: 1.5rem;
+}
+.content h3 {
+  font-size: 1.3rem;
+}
+.content h4 {
+  font-size: 1.15rem;
+}
+.content h5 {
+  font-size: 1rem;
+}
+.content h6 {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.content ul,
+.content ol {
+  margin: 0 0 0.5rem;
+  padding-left: 1.5rem;
+}
+
+.content li > p {
+  margin: 0;
+}
+
+.content a {
+  color: var(--accent-color);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Links to players: shown like a mention */
+.content :global(a.player-link) {
+  padding: 0 0.3rem;
+  border-radius: 4px;
+  background-color: rgba(99, 102, 241, 0.18);
+  color: #a5b4fc;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.content :global(a.player-link)::before {
+  content: '@';
+  opacity: 0.7;
+}
+
+.content :global(a.player-link):hover {
+  background-color: rgba(99, 102, 241, 0.32);
+}
+
+.content blockquote {
+  margin: 0 0 0.5rem;
+  padding: 0.25rem 0 0.25rem 1rem;
+  border-left: 3px solid var(--accent-color);
+  color: var(--text-secondary);
+}
+
+.content code {
+  padding: 0.1rem 0.3rem;
+  border-radius: 3px;
+  background-color: var(--bg-tertiary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85em;
+}
+
+.content pre {
+  margin: 0 0 0.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 4px;
+  background-color: var(--bg-primary);
+  overflow-x: auto;
+}
+
+.content pre code {
+  padding: 0;
+  background: none;
+}
+
+.content mark {
+  padding: 0 0.15rem;
+  border-radius: 2px;
+  background-color: #facc15;
+  color: #1a1a1a;
+}
+
+.content hr {
+  margin: 1rem 0;
+  border: none;
+  border-top: 1px solid var(--border-color);
+}
+
+/* Checklist */
+.content ul[data-type='taskList'] {
+  padding-left: 0.25rem;
+  list-style: none;
+}
+
+.content ul[data-type='taskList'] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.content ul[data-type='taskList'] li > label {
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+}
+
+.content ul[data-type='taskList'] li > div {
+  flex: 1;
+}
+
+.content ul[data-type='taskList'] li[data-checked='true'] > div {
+  color: var(--text-secondary);
+  text-decoration: line-through;
+}
+
+/* Placeholder of the empty editor */
+.content :global(p.is-editor-empty:first-child)::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--text-secondary);
+  pointer-events: none;
+}

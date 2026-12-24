@@ -6,6 +6,7 @@ import { useToast } from './Toast';
 import EventPoints, { PointsLegion, useEventPoints } from './EventPoints';
 import { CompletedStatus, LockToggleButton } from './EventLock';
 import { useCanEdit } from './EditMode';
+import NotesEditor from './NotesEditor';
 import PlayerIdentity from './PlayerIdentity';
 import LegionTimeSelect from './LegionTimeSelect';
 import ViewAssignmentsButton from './ViewAssignmentsButton';
@@ -846,17 +847,13 @@ ${formatLegion(formatLegionTitle('Legion 2', legionSchedules.legion_2), legionTe
 
       {/* Note of the event's creator */}
       <div className={styles.notesField}>
-        <label htmlFor="eventNotes" className={styles.label}>
-          Notes
-        </label>
-        <textarea
+        <span className={styles.label}>Notes</span>
+        <NotesEditor
           id="eventNotes"
-          className={styles.notesTextarea}
-          value={notes}
-          onChange={(e) => setNotes(e.target.value)}
+          initialValue={initialNotes}
+          onChange={setNotes}
           readOnly={readOnly}
-          placeholder={readOnly ? 'No notes.' : 'Anything to remember about this event...'}
-          rows={Math.min(Math.max(notes.split('\n').length, 3), 12)}
+          players={players}
         />
       </div>
 

@@ -14,6 +14,7 @@ import LegionTimeSelect from './LegionTimeSelect';
 import ViewAssignmentsButton from './ViewAssignmentsButton';
 import GeneratedOutput from './GeneratedOutput';
 import { useCanEdit } from './EditMode';
+import NotesEditor from './NotesEditor';
 import { LegionSchedules, formatLegionTitle, getLegionSchedules } from '@/utils/legionSchedule';
 import { EventSaveInput } from '@/utils/eventData';
 import {
@@ -905,17 +906,13 @@ ${buildingText}${substitutesText}`;
 
       {/* NOTE of the event's creator */}
       <div className={styles.notesField}>
-        <label htmlFor="eventNotes" className={styles.label}>
-          Notes
-        </label>
-        <textarea
+        <span className={styles.label}>Notes</span>
+        <NotesEditor
           id="eventNotes"
-          className={styles.notesTextarea}
-          value={notes}
-          onChange={(e) => setNotes(e.target.value)}
+          initialValue={initialNotes}
+          onChange={setNotes}
           readOnly={readOnly}
-          placeholder={readOnly ? 'No notes.' : 'Anything to remember about this event...'}
-          rows={Math.min(Math.max(notes.split('\n').length, 3), 12)}
+          players={allPlayers}
         />
       </div>
 
