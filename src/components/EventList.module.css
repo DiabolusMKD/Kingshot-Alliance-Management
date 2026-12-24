@@ -271,9 +271,10 @@
   border-color: rgba(217, 119, 6, 0.45);
 }
 
-/* Creator's note: keep its line breaks */
-.notes {
-  white-space: pre-wrap;
+/* The notes themselves are shown in the event, the card only says there are some */
+.notesHint {
+  font-style: italic;
+  color: var(--text-secondary);
 }
 
 /* Full-card click target that opens the event; content sits above it but lets clicks through */

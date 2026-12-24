@@ -209,10 +209,10 @@ export default function EventList({
 
         {renderResults(event)}
 
-        {event.notes && (
+        {event.notes?.trim() && (
           <div className={styles.field}>
             <label>Notes:</label>
-            <p className={styles.notes}>{event.notes}</p>
+            <p className={styles.notesHint}>📝 Notes available, open the event to read them</p>
           </div>
         )}
 

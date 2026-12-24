@@ -915,7 +915,7 @@ ${buildingText}${substitutesText}`;
           onChange={(e) => setNotes(e.target.value)}
           readOnly={readOnly}
           placeholder={readOnly ? 'No notes.' : 'Anything to remember about this event...'}
-          rows={3}
+          rows={Math.min(Math.max(notes.split('\n').length, 3), 12)}
         />
       </div>
 

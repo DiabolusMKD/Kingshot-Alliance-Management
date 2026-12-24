@@ -715,12 +715,16 @@ ${formatLegion(formatLegionTitle('Legion 2', legionSchedules.legion_2), legionTe
         <>
           <div className={styles.searchWrapper}>
             <input
-              type="text"
-              placeholder="Search by player name..."
+              className={styles.searchInput}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className={styles.searchInput}
+              placeholder="Search..."
             />
+            {searchTerm && (
+              <button className={styles.clearButton} onClick={() => setSearchTerm('')}>
+                ✕
+              </button>
+            )}
           </div>
 
           <h2 className={styles.playersHeader}>Players ({assignments.unassigned.length} unassigned)</h2>
@@ -852,7 +856,7 @@ ${formatLegion(formatLegionTitle('Legion 2', legionSchedules.legion_2), legionTe
           onChange={(e) => setNotes(e.target.value)}
           readOnly={readOnly}
           placeholder={readOnly ? 'No notes.' : 'Anything to remember about this event...'}
-          rows={3}
+          rows={Math.min(Math.max(notes.split('\n').length, 3), 12)}
         />
       </div>
 
