@@ -649,6 +649,65 @@
   font-size: 0.9rem;
 }
 
+/* Team layout of a legion (strong wings / center / custom swaps) */
+.teamLayout {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.teamLayoutField {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.teamLayoutLabel {
+  font-weight: 500;
+  color: var(--text-primary);
+  font-size: 0.95rem;
+}
+
+.swapGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.swapSlot {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background-color: var(--bg-secondary);
+}
+
+.swapLabel {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.swapPower {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.swapSlot .tableSelect {
+  width: 100%;
+  min-width: 0;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 1200px) {
+  .swapGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .regenerateButton {
   padding: 0.35rem 0.75rem;
   border: 1px solid var(--border-color);

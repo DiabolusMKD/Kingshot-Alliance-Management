@@ -20,13 +20,22 @@ import { formatCompactPower, formatPower } from '@/utils/formatNumbers';
 import { compareByRankThen, getRankOrder } from '@/utils/allianceRank';
 import {
   DISTRIBUTION_ORDER,
+  FIELD_ORDER,
+  LAYOUT_ORDERS,
   MAX_OFFENSE,
   Placements,
   TEAM_LABELS,
+  TEAM_LAYOUT_OPTIONS,
   Team,
+  TeamLayout,
   TeamRole,
+  arrangeTeams,
   byTriPower,
+  layoutOf,
+  orderOfTeams,
   splitLegion,
+  swapTeams,
+  teamPower,
   teamSize,
   teamsFromPlacements,
   triPower,
@@ -65,10 +74,15 @@ interface TriAllianceEventLayoutProps {
 }
 
 type LegionKey = 'legion1' | 'legion2';
-/** The teams of a legion; manual = moved by hand (kept when players join or leave) */
+/**
+ * The teams of a legion; manual = players moved by hand (kept when players join or leave);
+ * order = the position of each power rank (see TeamLayout), used whenever the teams are generated
+ */
 interface LegionTeams {
   teams: Team[];
   manual: boolean;
+  layout: TeamLayout;
+  order: number[];
 }
 
 const SUBSTITUTES_OF = { legion1: 'substituteLegion1', legion2: 'substituteLegion2' } as const;
@@ -85,17 +99,37 @@ const withoutPlayer = (teams: Team[], playerId: string): Team[] =>
 const teamsKey = (teams: Team[]) =>
   JSON.stringify(teams.map((t) => [t.offense.map((p) => p.id).sort(), t.support.map((p) => p.id).sort()]));
 
-/** Saved/uploaded teams when every player has a position, otherwise generated ones */
+const generate = (players: Player[], order: number[]) => splitLegion(players, triPower, order);
+
+/**
+ * Saved/uploaded teams when every player has a position, otherwise generated ones (strong wings).
+ * The layout isn't saved: it's the one the saved teams were generated with, or the order they stand in.
+ */
 function buildTeams(players: Player[], placements?: Placements): LegionTeams {
-  const generated = splitLegion(players);
   const placed = placements && players.length > 0 ? teamsFromPlacements(players, placements) : null;
-  if (!placed) return { teams: generated, manual: false };
-  return { teams: placed, manual: teamsKey(placed) !== teamsKey(generated) };
+  if (!placed)
+    return {
+      teams: generate(players, LAYOUT_ORDERS.wings),
+      manual: false,
+      layout: 'wings',
+      order: LAYOUT_ORDERS.wings,
+    };
+  for (const layout of ['wings', 'center'] as const) {
+    const order = LAYOUT_ORDERS[layout];
+    if (teamsKey(placed) === teamsKey(generate(players, order))) return { teams: placed, manual: false, layout, order };
+  }
+  const order = orderOfTeams(placed);
+  return {
+    teams: placed,
+    manual: teamsKey(placed) !== teamsKey(generate(players, order)),
+    layout: layoutOf(order),
+    order,
+  };
 }
 
 /** After players joined or left a legion: generated teams are generated again, hand-made ones keep their moves */
 function syncTeams(current: LegionTeams, members: Player[]): LegionTeams {
-  if (!current.manual) return { teams: splitLegion(members), manual: false };
+  if (!current.manual) return { ...current, teams: generate(members, current.order) };
   const memberIds = new Set(members.map((p) => p.id));
   const teams = current.teams.map((team) => ({
     offense: team.offense.filter((p) => memberIds.has(p.id)),
@@ -109,7 +143,7 @@ function syncTeams(current: LegionTeams, members: Player[]): LegionTeams {
       const smallest = DISTRIBUTION_ORDER.reduce((best, i) => (teamSize(teams[i]) < teamSize(teams[best]) ? i : best));
       teams[smallest].support.push(player);
     });
-  return { teams, manual: true };
+  return { ...current, teams, manual: true };
 }
 
 interface LegionAssignments {
@@ -263,6 +297,69 @@ const teamsOf = (assignments: LegionAssignments, placements?: Placements): Recor
   legion2: buildTeams(assignments.legion2, placements),
 });
 
+/** Where the strongest teams of a legion stand; custom: any two teams can change places */
+function TeamLayoutControls({
+  legionTeams,
+  disabled,
+  onLayoutChange,
+  onSwap,
+}: {
+  legionTeams: LegionTeams;
+  disabled: boolean;
+  onLayoutChange: (layout: TeamLayout) => void;
+  onSwap: (a: number, b: number) => void;
+}) {
+  const { layout, teams } = legionTeams;
+  return (
+    <div className={styles.teamLayout}>
+      <label className={styles.teamLayoutField}>
+        <span className={styles.teamLayoutLabel}>Team layout</span>
+        <select
+          className={styles.tableSelect}
+          value={layout}
+          disabled={disabled}
+          onChange={(e) => onLayoutChange(e.target.value as TeamLayout)}
+          title={TEAM_LAYOUT_OPTIONS.find((o) => o.value === layout)?.title}
+        >
+          {TEAM_LAYOUT_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value} title={option.title}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      {/* The positions as they stand on the battlefield, left to right */}
+      {layout === 'custom' && (
+        <div className={styles.swapGrid}>
+          {FIELD_ORDER.map((position) => (
+            <div key={position} className={styles.swapSlot}>
+              <span className={styles.swapLabel}>{TEAM_LABELS[position]}</span>
+              <span className={styles.swapPower}>
+                {formatCompactPower(teamPower(teams[position]))} · {teamSize(teams[position])} players
+              </span>
+              <select
+                className={styles.tableSelect}
+                value=""
+                disabled={disabled}
+                aria-label={`Swap ${TEAM_LABELS[position]} with`}
+                onChange={(e) => e.target.value !== '' && onSwap(position, Number(e.target.value))}
+              >
+                <option value="">Swap with...</option>
+                {FIELD_ORDER.filter((other) => other !== position).map((other) => (
+                  <option key={other} value={other}>
+                    {TEAM_LABELS[other]}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** One card per team (offense + support) and one for the substitutes */
 const teamCards = (teams: Team[], substitutes: Player[]): AssignmentCard[] => [
   ...teams.map((team, index) => ({
@@ -401,12 +498,32 @@ export default function TriAllianceEventLayout({
       return;
     }
     teams[index] = { ...teams[index], [role]: [...teams[index][role], player] };
-    setLegionTeams((prev) => ({ ...prev, [legion]: { teams, manual: true } }));
+    setLegionTeams((prev) => ({ ...prev, [legion]: { ...prev[legion], teams, manual: true } }));
   };
 
-  // Drops the hand-made moves of a legion
+  // Drops the hand-made moves of a legion (the layout stays)
   const regenerateTeams = (legion: LegionKey) =>
-    setLegionTeams((prev) => ({ ...prev, [legion]: { teams: splitLegion(assignments[legion]), manual: false } }));
+    setLegionTeams((prev) => ({
+      ...prev,
+      [legion]: { ...prev[legion], teams: generate(assignments[legion], prev[legion].order), manual: false },
+    }));
+
+  /** Strong wings / center: the teams move to their positions (hand-made teams as they are); custom: swaps */
+  const changeLayout = (legion: LegionKey, layout: TeamLayout) =>
+    setLegionTeams((prev) => {
+      const current = prev[legion];
+      if (layout === 'custom') return { ...prev, [legion]: { ...current, layout } };
+      const order = LAYOUT_ORDERS[layout];
+      const teams = current.manual ? arrangeTeams(current.teams, order) : generate(assignments[legion], order);
+      return { ...prev, [legion]: { ...current, teams, layout, order } };
+    });
+
+  /** Custom layout: two teams change places, the other two stay */
+  const swapLegionTeams = (legion: LegionKey, a: number, b: number) =>
+    setLegionTeams((prev) => ({
+      ...prev,
+      [legion]: { ...prev[legion], ...swapTeams(prev[legion].teams, prev[legion].order, a, b), layout: 'custom' },
+    }));
 
   const filterPlayers = (playerList: Player[]) => {
     return playerList.filter(
@@ -833,6 +950,12 @@ ${formatLegion(formatLegionTitle('Legion 2', legionSchedules.legion_2), legionTe
                     )}
                   </div>
                 )}
+                <TeamLayoutControls
+                  legionTeams={legionTeams[column.legion]}
+                  disabled={!canEdit}
+                  onLayoutChange={(layout) => changeLayout(column.legion, layout)}
+                  onSwap={(a, b) => swapLegionTeams(column.legion, a, b)}
+                />
                 <AssignmentCards
                   title="Teams"
                   idPrefix={column.legion}
