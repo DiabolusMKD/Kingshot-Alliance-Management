@@ -28,7 +28,7 @@ export async function GET(_request: NextRequest, ctx: { params: Promise<{ kingdo
 
   // 1. Cooldown (alliances already in the app; tags are case-sensitive)
   const db = getSupabaseAdmin();
-  let claimed: { id: number; previous: string | null } | null = null;
+  let claimed: { id: number; at: string; previous: string | null } | null = null;
   if (db) {
     const { data: existing, error: readError } = await db
       .from('alliance')
@@ -60,7 +60,7 @@ export async function GET(_request: NextRequest, ctx: { params: Promise<{ kingdo
       } else if (!claimedRows?.length) {
         return error(429, 'cooldown', `[${allianceTag}] is already being updated. Try again in a minute.`);
       } else {
-        claimed = { id: existing.id, previous };
+        claimed = { id: existing.id, at: now, previous };
       }
     }
   } else {
@@ -70,7 +70,8 @@ export async function GET(_request: NextRequest, ctx: { params: Promise<{ kingdo
   // 2. MightPulse
   try {
     const data = await getMightpulseAlliance(kingdom, allianceTag);
-    return NextResponse.json(data);
+    // The claim goes to the client, which hands it back (DELETE) when saving the alliance fails
+    return NextResponse.json(claimed ? { ...data, claim: claimed } : data);
   } catch (err) {
     // Nothing was pulled: release the claim so the alliance can be retried right away
     if (claimed && db) {
@@ -86,4 +87,51 @@ export async function GET(_request: NextRequest, ctx: { params: Promise<{ kingdo
     console.error('[api/alliances] Unexpected error:', err);
     return error(500, 'error', 'Failed to load the alliance');
   }
+}
+
+/** How long after the pull a failed import can still hand the claim back */
+const RELEASE_WINDOW_MS = 10 * 60_000;
+
+/**
+ * Hands a pull's claim back (body: the `claim` GET returned) when the client couldn't save the
+ * alliance, so the cooldown doesn't block a retry: the previous sync time is restored, but only
+ * while the claim is still the alliance's last sync (nothing was saved since) and recent.
+ */
+export async function DELETE(request: NextRequest, ctx: { params: Promise<{ kingdomId: string; tag: string }> }) {
+  const { kingdomId, tag } = await ctx.params;
+  const kingdom = Number(kingdomId);
+  const allianceTag = decodeURIComponent(tag);
+  if (!Number.isInteger(kingdom) || kingdom <= 0) return error(400, 'invalid_kingdom', 'Invalid kingdom');
+
+  let claim: { id?: unknown; at?: unknown; previous?: unknown };
+  try {
+    claim = await request.json();
+  } catch {
+    return error(400, 'invalid_claim', 'Invalid claim');
+  }
+  const at = typeof claim.at === 'string' ? new Date(claim.at).getTime() : NaN;
+  const previous = typeof claim.previous === 'string' ? claim.previous : null;
+  const previousTime = previous ? new Date(previous).getTime() : null;
+  const valid =
+    Number.isInteger(claim.id) &&
+    Number.isFinite(at) &&
+    Date.now() - at >= 0 &&
+    Date.now() - at <= RELEASE_WINDOW_MS &&
+    (claim.previous == null || typeof claim.previous === 'string') &&
+    // A claim is only made once the cooldown has passed: an earlier "previous" can't be real
+    (previousTime == null || (Number.isFinite(previousTime) && getNextGameSync(previous, at) == null));
+  if (!valid) return error(400, 'invalid_claim', 'Invalid claim');
+
+  const db = getSupabaseAdmin();
+  if (!db) return NextResponse.json({ ok: true, released: false });
+  const { data, error: releaseError } = await db
+    .from('alliance')
+    .update({ gameSyncedAt: previous })
+    .eq('id', claim.id as number)
+    .eq('kingdomId', kingdom)
+    .eq('nameTag', allianceTag)
+    .eq('gameSyncedAt', claim.at as string)
+    .select('id');
+  if (releaseError) return error(500, 'error', releaseError.message);
+  return NextResponse.json({ ok: true, released: (data?.length ?? 0) > 0 });
 }

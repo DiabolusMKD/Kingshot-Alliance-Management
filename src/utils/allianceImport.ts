@@ -28,6 +28,27 @@ export interface GameAlliance {
     alliance_rank_label?: string | null;
     kills?: number | null;
   }[];
+  /** The pull's cooldown claim (alliances already in the app): handed back when saving fails */
+  claim?: GameSyncClaim;
+}
+
+export interface GameSyncClaim {
+  id: number;
+  at: string;
+  previous: string | null;
+}
+
+/** Hands the pull's cooldown claim back, so a failed import can be retried right away */
+async function releaseGameSync(kingdomId: number, tag: string, claim: GameSyncClaim) {
+  try {
+    await fetch(`/api/alliances/${kingdomId}/${encodeURIComponent(tag)}`, {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(claim),
+    });
+  } catch (err) {
+    console.warn('[alliances] Could not release the cooldown:', err);
+  }
 }
 
 /** The alliance isn't in the game (wrong tag / kingdom) */
@@ -86,24 +107,8 @@ async function inBatches<T>(items: T[], size: number, task: (item: T) => Promise
   }
 }
 
-/**
- * Adds the game's alliance to the kingdom (or refreshes its name when it's already here),
- * then updates every member already in the app (any alliance / kingdom: they're moved here)
- * and adds the missing ones. Swordland power and the alias are kept for existing players.
- * Players of the alliance in the app who aren't on the game's roster are removed from it.
- * Existing players keep their profile photo and level image (Update Players sets those
- * from the other API); new players get MightPulse's.
- */
-export async function importGameAlliance(
-  kingdomId: number,
-  game: GameAlliance,
-  onProgress?: (done: number, total: number) => void
-): Promise<AllianceImportResult> {
-  // Strings also for all-digit tags / names (e.g. [100]), which can arrive as numbers
-  const tag = String(game.alliance.abbr);
-  const name = String(game.alliance.name || tag);
-
-  // 1. The alliance: by tag, else by the game's id (survives tag changes)
+/** Step 1 of importGameAlliance: adds the alliance or refreshes the saved one from the game */
+async function saveGameAllianceRow(kingdomId: number, game: GameAlliance, tag: string, name: string) {
   const alliances = await getAlliancesByKingdomId(kingdomId);
   const existing = findAppAlliance(alliances, { aid: game.alliance.aid, tag });
 
@@ -139,6 +144,36 @@ export async function importGameAlliance(
         allianceImageUrl: existing.allianceImageUrl ?? null,
       })
     : await createAlliance(fromGame);
+  return { alliance, existing };
+}
+
+/**
+ * Adds the game's alliance to the kingdom (or refreshes its name when it's already here),
+ * then updates every member already in the app (any alliance / kingdom: they're moved here)
+ * and adds the missing ones. Swordland power and the alias are kept for existing players.
+ * Players of the alliance in the app who aren't on the game's roster are removed from it.
+ * Existing players keep their profile photo and level image (Update Players sets those
+ * from the other API); new players get MightPulse's.
+ */
+export async function importGameAlliance(
+  kingdomId: number,
+  game: GameAlliance,
+  onProgress?: (done: number, total: number) => void
+): Promise<AllianceImportResult> {
+  // Strings also for all-digit tags / names (e.g. [100]), which can arrive as numbers
+  const tag = String(game.alliance.abbr);
+  const name = String(game.alliance.name || tag);
+
+  // 1. The alliance: by tag, else by the game's id (survives tag changes).
+  // The alliance isn't saved if this fails: hand the cooldown claim back so it can be retried.
+  let alliance: Alliance;
+  let existing: Alliance | undefined;
+  try {
+    ({ alliance, existing } = await saveGameAllianceRow(kingdomId, game, tag, name));
+  } catch (err) {
+    if (game.claim) await releaseGameSync(kingdomId, tag, game.claim);
+    throw err;
+  }
 
   // 2. Members already in the app, by in-game id
   const gameIds = game.members.map((m) => String(m.governor_id));
