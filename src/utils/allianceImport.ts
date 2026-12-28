@@ -103,11 +103,26 @@ export async function importGameAlliance(
   const tag = String(game.alliance.abbr);
   const name = String(game.alliance.name || tag);
 
-  // 1. The alliance: by the game's id first (survives tag changes), then by tag (case-sensitive)
+  // 1. The alliance: by tag, else by the game's id (survives tag changes)
   const alliances = await getAlliancesByKingdomId(kingdomId);
-  const existing =
-    alliances.find((a) => a.gameAllianceId != null && Number(a.gameAllianceId) === game.alliance.aid) ??
-    alliances.find((a) => String(a.nameTag) === tag);
+  const existing = findAppAlliance(alliances, { aid: game.alliance.aid, tag });
+
+  // The game's id still linked to another alliance: that one is from before a tag change
+  // (e.g. [WAR] became [100] in the game and [100] was added to the app too). Unlink it,
+  // so its tag isn't moved onto the alliance that already has it.
+  const stale = alliances.filter(
+    (a) => a.id !== existing?.id && a.gameAllianceId != null && Number(a.gameAllianceId) === game.alliance.aid
+  );
+  if (stale.length > 0) {
+    const { error: unlinkError } = await supabase
+      .from('alliance')
+      .update({ gameAllianceId: null, powerRank: null })
+      .in(
+        'id',
+        stale.map((a) => a.id)
+      );
+    if (unlinkError) throw new Error(`Failed to unlink the old alliance: ${unlinkError.message}`);
+  }
   const fromGame = {
     name,
     nameTag: tag,
@@ -239,10 +254,14 @@ export async function fetchKingdomGameAlliances(kingdomId: number): Promise<King
   return body.alliances;
 }
 
-/** The app's alliance for a game alliance: by the game's id first, then by tag (case-sensitive) */
+/**
+ * The app's alliance for a game alliance: by tag (case-sensitive), else by the game's id (the
+ * alliance changed its tag in the game). The tag wins: after a tag change the app can have both
+ * the old alliance (still linked to the game's id) and a new one with the new tag.
+ */
 export const findAppAlliance = (alliances: Alliance[], game: Pick<KingdomGameAlliance, 'aid' | 'tag'>) =>
-  alliances.find((a) => a.gameAllianceId != null && Number(a.gameAllianceId) === game.aid) ??
-  alliances.find((a) => String(a.nameTag) === String(game.tag));
+  alliances.find((a) => String(a.nameTag) === String(game.tag)) ??
+  alliances.find((a) => a.gameAllianceId != null && Number(a.gameAllianceId) === game.aid);
 
 /**
  * Adds the picked alliances to the kingdom, without players (they're pulled one alliance at a
