@@ -262,35 +262,40 @@ export default function KingdomPage({ params }: KingdomPageProps) {
           <Breadcrumbs />
           <div className={styles.header}>
             <h1 className={styles.title}>Welcome to Kingdom {kingdomId}</h1>
-            {canRule && (
-              <div className={styles.sectionActions}>
-                <button
-                  type="button"
-                  className={styles.sectionButton}
-                  onClick={handleUpdateAllPlayers}
-                  disabled={isUpdating || isLoadingAllPlayers}
-                  title="Refresh every player of the kingdom from the game"
-                >
-                  {isUpdating || isLoadingAllPlayers ? 'Updating...' : 'Update All Players'}
-                </button>
-                <Link
-                  href={`/${kingdomId}/gift-codes`}
-                  className={`${styles.sectionButton} ${isUpdating ? styles.sectionButtonDisabled : ''}`}
-                  aria-disabled={isUpdating}
-                  onClick={(e) => isUpdating && e.preventDefault()}
-                >
-                  Redeem Gift Codes
-                </Link>
-                <Link href={`/${kingdomId}/jail`} className={styles.sectionButton}>
-                  Jail
-                </Link>
-                <DiscordSettingsButton
-                  target={{ kingdomId: kingdomIdNumber }}
-                  label={`Kingdom ${kingdomId}`}
-                  className={styles.sectionButton}
-                />
-              </div>
-            )}
+            <div className={styles.sectionActions}>
+              <Link href={`/${kingdomId}/events`} className={styles.sectionButton}>
+                Events
+              </Link>
+              {canRule && (
+                <>
+                  <button
+                    type="button"
+                    className={styles.sectionButton}
+                    onClick={handleUpdateAllPlayers}
+                    disabled={isUpdating || isLoadingAllPlayers}
+                    title="Refresh every player of the kingdom from the game"
+                  >
+                    {isUpdating || isLoadingAllPlayers ? 'Updating...' : 'Update All Players'}
+                  </button>
+                  <Link
+                    href={`/${kingdomId}/gift-codes`}
+                    className={`${styles.sectionButton} ${isUpdating ? styles.sectionButtonDisabled : ''}`}
+                    aria-disabled={isUpdating}
+                    onClick={(e) => isUpdating && e.preventDefault()}
+                  >
+                    Redeem Gift Codes
+                  </Link>
+                  <Link href={`/${kingdomId}/jail`} className={styles.sectionButton}>
+                    Jail
+                  </Link>
+                  <DiscordSettingsButton
+                    target={{ kingdomId: kingdomIdNumber }}
+                    label={`Kingdom ${kingdomId}`}
+                    className={styles.sectionButton}
+                  />
+                </>
+              )}
+            </div>
           </div>
 
           <KingdomRulers kingdomId={kingdomIdNumber} />

@@ -16,6 +16,7 @@ import {
   seasonTitle,
   timeUntil,
 } from '@/utils/kvk';
+import { EventStatus, KingdomEvents, fetchKingdomEvents, statusDeadline } from '@/utils/kingshotEvents';
 import { useCanEdit } from './EditMode';
 import { useToast } from './Toast';
 import styles from './KingdomKvk.module.css';
@@ -49,6 +50,9 @@ export default function KingdomKvk({ kingdomId }: { kingdomId: number }) {
   const canEdit = useCanEdit();
   const toast = useToast();
   const [data, setData] = useState<KvkData | null>(null);
+  // Live KvK / transfer phase (kingshot.net events); the saved seasons are the fallback
+  const [events, setEvents] = useState<KingdomEvents | null>(null);
+  const [eventsFailed, setEventsFailed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [shown, setShown] = useState(PAGE_SIZE);
   const [isSyncing, setIsSyncing] = useState(false);
@@ -74,12 +78,20 @@ export default function KingdomKvk({ kingdomId }: { kingdomId: number }) {
   useEffect(() => {
     let isMounted = true;
     // Deferred so no state is set while the effect runs (only once the response is in)
-    const timer = setTimeout(() => load(() => isMounted), 0);
+    const timer = setTimeout(() => {
+      load(() => isMounted);
+      fetchKingdomEvents(kingdomId)
+        .then((result) => isMounted && setEvents(result))
+        .catch((err) => {
+          console.warn('[kvk] Live KvK / transfer unavailable:', err);
+          if (isMounted) setEventsFailed(true);
+        });
+    }, 0);
     return () => {
       isMounted = false;
       clearTimeout(timer);
     };
-  }, [load]);
+  }, [load, kingdomId]);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 60_000);
@@ -136,8 +148,21 @@ export default function KingdomKvk({ kingdomId }: { kingdomId: number }) {
       </div>
 
       {/* Stats */}
-      <dl className={styles.stats}>
-        <NextKvkTile next={next} now={now} isLoading={!data} />
+      <dl className={`${styles.stats} ${styles.liveStats}`}>
+        {events ? (
+          <LiveStatusTile kind="kvk" status={events.kvk} timestamp={events.timestamp} now={now} />
+        ) : (
+          <NextKvkTile next={next} now={now} isLoading={!data || !eventsFailed} />
+        )}
+        {events ? (
+          <LiveStatusTile kind="transfer" status={events.transfer} timestamp={events.timestamp} now={now} />
+        ) : (
+          <div className={`${styles.stat} ${styles.statAccent}`}>
+            <dt>Next Transfer</dt>
+            <dd className={styles.statValue}>{eventsFailed ? '—' : '…'}</dd>
+            {eventsFailed && <dd className={styles.statSub}>Not available right now</dd>}
+          </div>
+        )}
         <div className={styles.stat}>
           <dt>Kingdom Age</dt>
           <dd className={styles.statValue}>
@@ -256,6 +281,65 @@ function NextKvkTile({
         {phase === 'battle'
           ? `Today, ${formatDate(battle, true)}`
           : `Battle in ${formatLeft(left)} (${formatDate(battle, true)})`}
+      </dd>
+    </div>
+  );
+}
+
+const NEXT_PHASE: Record<string, string> = {
+  preparation: 'Battle',
+  battle: 'Ends',
+  'pre-transfer': 'Next phase',
+  invitational: 'Next phase',
+  open: 'Closes',
+};
+
+/**
+ * The running or next KvK / transfer, live from kingshot.net: a countdown to the next one, or
+ * the running phase and when the next phase starts
+ */
+function LiveStatusTile({
+  kind,
+  status,
+  timestamp,
+  now,
+}: {
+  kind: 'kvk' | 'transfer';
+  status: EventStatus;
+  timestamp: string;
+  now: Date;
+}) {
+  const deadline = new Date(statusDeadline(status, timestamp));
+  const left = timeUntil(deadline, now);
+  const name = kind === 'kvk' ? 'KvK' : 'Transfer';
+  const leftText = (
+    <>
+      {formatLeft(left)}
+      {left.days > 0 && left.hours > 0 && <span className={styles.statUnit}> {left.hours}h</span>}
+    </>
+  );
+
+  if (status.phase === 'countdown') {
+    return (
+      <div className={`${styles.stat} ${styles.statAccent}`}>
+        <dt>{kind === 'kvk' ? 'Next KvK' : 'Next Transfer'}</dt>
+        <dd className={styles.statValue}>{leftText}</dd>
+        <dd className={styles.statSub}>
+          {name} #{status.eventNumber} {kind === 'kvk' ? 'starts' : 'opens'} {formatDate(deadline, true)}
+        </dd>
+      </div>
+    );
+  }
+
+  return (
+    <div className={`${styles.stat} ${styles.statLive}`}>
+      <dt>
+        {name} #{status.eventNumber}
+      </dt>
+      <dd className={styles.statValue}>{status.phaseName}</dd>
+      <dd className={styles.statSub}>
+        {NEXT_PHASE[status.phase] ?? 'Next phase'} in {formatLeft(left)}
+        {left.days > 0 && left.hours > 0 && ` ${left.hours}h`} ({formatDate(deadline, true)})
       </dd>
     </div>
   );
