@@ -29,7 +29,7 @@ export interface CalendarEvent {
   /** Inclusive (…T23:59:59.999Z) */
   endUtc: string;
   isActive: boolean;
-  /** Event id, also the icon's name (public/icons/events/<event>.png) */
+  /** Event id, also the icon's name (public/icons/events/<event>.webp) */
   event: string;
   phase: 'event' | 'battle';
   /** `day`: only the dates are known */
@@ -83,7 +83,7 @@ export const categoryOf = (event: CalendarEvent): EventCategory =>
 export const categoryLabel = (event: CalendarEvent) =>
   EVENT_CATEGORIES.find((c) => c.key === categoryOf(event))?.label ?? 'Special';
 
-export const eventIcon = (event: Pick<CalendarEvent, 'event'>) => `/icons/events/${event.event}.png`;
+export const eventIcon = (event: Pick<CalendarEvent, 'event'>) => `/icons/events/${event.event}.webp`;
 
 export const eventStart = (event: CalendarEvent) => new Date(event.startUtc).getTime();
 /** Exclusive end (the API's end is inclusive, to the millisecond) */

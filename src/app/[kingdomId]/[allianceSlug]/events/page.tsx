@@ -33,7 +33,7 @@ export default function EventsPage({ params }: EventsPageProps) {
                 <p className={styles.cardDescription}>Manage legions and organize players for Swordland events</p>
               </div>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/icons/events/swordland-showdown.png" alt="" className={styles.cardIcon} />
+              <img src="/icons/events/swordland-showdown.webp" alt="" className={styles.cardIcon} />
             </Link>
 
             <Link href={`/${kingdomId}/${allianceSlug}/events/tri-alliance`} className={styles.eventCard}>
@@ -44,7 +44,7 @@ export default function EventsPage({ params }: EventsPageProps) {
                 </p>
               </div>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/icons/events/tri-alliance-clash.png" alt="" className={styles.cardIcon} />
+              <img src="/icons/events/tri-alliance-clash.webp" alt="" className={styles.cardIcon} />
             </Link>
           </div>
         </div>
