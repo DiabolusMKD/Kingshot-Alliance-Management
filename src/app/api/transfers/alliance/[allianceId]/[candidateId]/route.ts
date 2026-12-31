@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import {
   authorizeLeadership,
+  detailColumns,
   dbFail,
   fail,
   ok,
@@ -31,7 +32,8 @@ async function load(ctx: Ctx) {
 
 /**
  * One player of the alliance's transfer list (leadership). Editable at any time:
- *  PATCH { selected, passType, mysticTrialScore, withdraw, player }
+ *  PATCH { selected, passType, mysticTrialScore, passesNeeded, hasEnoughPasses, playerConfirmed,
+ *          writtenInvite, withdraw, player }
  *    - a new pass type on a submitted / decided player sends it back to the Transfer Manager
  *    - withdraw: back to the list (not submitted)
  *    - player: fresh data from the game
@@ -52,6 +54,9 @@ export async function PATCH(request: NextRequest, ctx: Ctx) {
     if (mysticTrialScore === undefined) return fail(400, 'Invalid Mystic Trial score');
     update.mysticTrialScore = mysticTrialScore;
   }
+  const details = detailColumns(body);
+  if (typeof details === 'string') return fail(400, details);
+  Object.assign(update, details);
   if (body.passType !== undefined) {
     if (!TRANSFER_PASSES.includes(body.passType as TransferPass)) return fail(400, 'Invalid pass type');
     update.passType = body.passType;

@@ -47,6 +47,12 @@ export interface TransferCandidate {
   currentKingdomId: number | null;
   currentAllianceTag: string | null;
   currentAllianceName: string | null;
+  /** Transfer Passes the player needs; null = not filled in */
+  passesNeeded: number | null;
+  /** Yes / No checks; null = not filled in */
+  hasEnoughPasses: boolean | null;
+  playerConfirmed: boolean | null;
+  writtenInvite: boolean | null;
   passType: TransferPass;
   /** Picked for the next submit (Add to transfer) */
   selected: boolean;
@@ -119,6 +125,18 @@ export interface KingdomTransfersData {
   specialApproved: number;
 }
 
+/** The Yes / No checks of a transfer player, in the order they're shown */
+export const TRANSFER_CHECKS = [
+  { key: 'hasEnoughPasses', label: 'Has enough Transfer Passes', short: 'Enough passes' },
+  { key: 'playerConfirmed', label: 'Player confirmed', short: 'Confirmed' },
+  { key: 'writtenInvite', label: 'Written invite', short: 'Invite' },
+] as const;
+
+export type TransferCheckKey = (typeof TRANSFER_CHECKS)[number]['key'];
+
+/** Passes needed and the checks, as the add / edit form sends them */
+export type TransferDetailsFields = Partial<Pick<TransferCandidate, 'passesNeeded' | TransferCheckKey>>;
+
 // ---------------- CLIENT ----------------
 
 async function call<T>(url: string, init?: RequestInit): Promise<T> {
@@ -143,7 +161,7 @@ export const getAllianceTransfers = (allianceId: number | string) =>
 export const addTransferCandidate = (
   allianceId: number | string,
   player: TransferPlayerData,
-  extra: { mysticTrialScore: number | null; passType: TransferPass }
+  extra: { mysticTrialScore: number | null; passType: TransferPass } & TransferDetailsFields
 ) => call<TransferCandidate>(allianceUrl(allianceId), json('POST', { player, ...extra }));
 
 export const setInternalCap = (allianceId: number | string, internalCap: number | null) =>
@@ -153,6 +171,10 @@ export interface CandidateChanges {
   selected?: boolean;
   passType?: TransferPass;
   mysticTrialScore?: number | null;
+  passesNeeded?: number | null;
+  hasEnoughPasses?: boolean | null;
+  playerConfirmed?: boolean | null;
+  writtenInvite?: boolean | null;
   /** Back to the alliance's list (not submitted) */
   withdraw?: boolean;
   /** Fresh data from the game */

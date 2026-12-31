@@ -6,7 +6,7 @@ import { NextResponse } from 'next/server';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { getSupabaseAdmin } from './supabaseAdmin';
 import { canLead, canRule, getAccess } from './accessServer';
-import { TransferCandidate, TransferPlayerData } from './transfers';
+import { TRANSFER_CHECKS, TransferCandidate, TransferPlayerData } from './transfers';
 
 export const fail = (status: number, error: string) => NextResponse.json({ status: 'error', error }, { status });
 export const ok = (data: unknown) => NextResponse.json({ status: 'success', data });
@@ -106,6 +106,10 @@ export const toCandidate = (row: Record<string, unknown>): TransferCandidate => 
   playerId: String(row.playerId),
   power: row.power != null ? Number(row.power) : null,
   mysticTrialScore: row.mysticTrialScore != null ? Number(row.mysticTrialScore) : null,
+  passesNeeded: row.passesNeeded != null ? Number(row.passesNeeded) : null,
+  hasEnoughPasses: row.hasEnoughPasses != null ? !!row.hasEnoughPasses : null,
+  playerConfirmed: row.playerConfirmed != null ? !!row.playerConfirmed : null,
+  writtenInvite: row.writtenInvite != null ? !!row.writtenInvite : null,
   currentKingdomId: row.currentKingdomId != null ? Number(row.currentKingdomId) : null,
   transferNumber: row.transferNumber != null ? Number(row.transferNumber) : null,
 });
@@ -136,9 +140,35 @@ export function playerColumns(input: unknown): Record<string, unknown> | string 
   };
 }
 
-/** A Mystic Trial score from a request: a whole number, null (unknown) or undefined (invalid) */
+/** A whole number from a request (Mystic Trial score, passes): the number, null (unknown) or undefined (invalid) */
 export function parseMysticTrial(value: unknown): number | null | undefined {
   if (value == null || value === '') return null;
   const n = Number(value);
   return Number.isFinite(n) && n >= 0 ? Math.round(n) : undefined;
+}
+
+/** Yes / No from a request: true, false, null (not filled in) or undefined (invalid) */
+export function parseYesNo(value: unknown): boolean | null | undefined {
+  if (value === null || value === '') return null;
+  return typeof value === 'boolean' ? value : undefined;
+}
+
+/**
+ * Passes needed and the Yes / No checks present in a request body, as columns; an error message
+ * when one is invalid. Only the fields sent are returned (a missing field stays as it is).
+ */
+export function detailColumns(body: Record<string, unknown>): Record<string, unknown> | string {
+  const columns: Record<string, unknown> = {};
+  if (body.passesNeeded !== undefined) {
+    const passesNeeded = parseMysticTrial(body.passesNeeded);
+    if (passesNeeded === undefined) return 'Invalid number of Transfer Passes';
+    columns.passesNeeded = passesNeeded;
+  }
+  for (const check of TRANSFER_CHECKS) {
+    if (body[check.key] === undefined) continue;
+    const value = parseYesNo(body[check.key]);
+    if (value === undefined) return `Invalid value for "${check.label}"`;
+    columns[check.key] = value;
+  }
+  return columns;
 }

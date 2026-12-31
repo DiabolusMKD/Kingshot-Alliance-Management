@@ -3,7 +3,16 @@
 import { useState } from 'react';
 import { fetchPlayerFromKingshot } from '@/utils/kingshotApi';
 import { formatNumbers } from '@/utils/formatNumbers';
-import { PASS_LABELS, TRANSFER_PASSES, TransferCandidate, TransferPass, TransferPlayerData } from '@/utils/transfers';
+import {
+  PASS_LABELS,
+  TRANSFER_CHECKS,
+  TRANSFER_PASSES,
+  TransferCandidate,
+  TransferCheckKey,
+  TransferDetailsFields,
+  TransferPass,
+  TransferPlayerData,
+} from '@/utils/transfers';
 import formStyles from './PlayerForm.module.css';
 import styles from './TransferPlayerForm.module.css';
 
@@ -12,7 +21,14 @@ export interface TransferPlayerFormResult {
   player?: TransferPlayerData;
   mysticTrialScore: number | null;
   passType: TransferPass;
+  /** Passes needed and the Yes / No checks */
+  details: TransferDetailsFields;
 }
+
+/** A Yes / No field of the form: '' = not filled in */
+type YesNoText = '' | 'yes' | 'no';
+const toYesNoText = (value: boolean | null | undefined): YesNoText => (value == null ? '' : value ? 'yes' : 'no');
+const fromYesNoText = (value: YesNoText) => (value === '' ? null : value === 'yes');
 
 interface TransferPlayerFormProps {
   /** Edit an existing player of the list; omitted to add one */
@@ -44,6 +60,14 @@ export default function TransferPlayerForm({ candidate, kingdomId, onSubmit, onC
     candidate?.mysticTrialScore != null ? String(candidate.mysticTrialScore) : ''
   );
   const [passType, setPassType] = useState<TransferPass>(candidate?.passType ?? 'ordinary');
+  const [passesNeeded, setPassesNeeded] = useState(
+    candidate?.passesNeeded != null ? String(candidate.passesNeeded) : ''
+  );
+  const [checks, setChecks] = useState<Record<TransferCheckKey, YesNoText>>({
+    hasEnoughPasses: toYesNoText(candidate?.hasEnoughPasses),
+    playerConfirmed: toYesNoText(candidate?.playerConfirmed),
+    writtenInvite: toYesNoText(candidate?.writtenInvite),
+  });
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -93,6 +117,11 @@ export default function TransferPlayerForm({ candidate, kingdomId, onSubmit, onC
       setError('The Mystic Trial score must be a positive number');
       return;
     }
+    const passes = passesNeeded.trim() === '' ? null : Number(passesNeeded);
+    if (passes != null && !(Number.isInteger(passes) && passes >= 0)) {
+      setError('The number of Transfer Passes must be a whole number');
+      return;
+    }
     setIsSaving(true);
     setError(null);
     try {
@@ -100,6 +129,12 @@ export default function TransferPlayerForm({ candidate, kingdomId, onSubmit, onC
         player: !isEdit || refreshed ? player : undefined,
         mysticTrialScore: trial != null ? Math.round(trial) : null,
         passType,
+        details: {
+          passesNeeded: passes,
+          hasEnoughPasses: fromYesNoText(checks.hasEnoughPasses),
+          playerConfirmed: fromYesNoText(checks.playerConfirmed),
+          writtenInvite: fromYesNoText(checks.writtenInvite),
+        },
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save');
@@ -189,6 +224,40 @@ export default function TransferPlayerForm({ candidate, kingdomId, onSubmit, onC
               ))}
             </select>
           </div>
+
+          <div className={formStyles.formGroup}>
+            <label htmlFor="transferPassesNeeded" className={formStyles.label}>
+              Transfer Passes needed <span className={formStyles.optional}>(optional)</span>
+            </label>
+            <input
+              id="transferPassesNeeded"
+              type="number"
+              min="0"
+              step="1"
+              className={formStyles.input}
+              value={passesNeeded}
+              onChange={(e) => setPassesNeeded(e.target.value)}
+              placeholder="Unknown"
+            />
+          </div>
+
+          {TRANSFER_CHECKS.map((check) => (
+            <div key={check.key} className={formStyles.formGroup}>
+              <label htmlFor={`transfer-${check.key}`} className={formStyles.label}>
+                {check.label}
+              </label>
+              <select
+                id={`transfer-${check.key}`}
+                className={formStyles.input}
+                value={checks[check.key]}
+                onChange={(e) => setChecks((c) => ({ ...c, [check.key]: e.target.value as YesNoText }))}
+              >
+                <option value="">— Not filled in</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+              </select>
+            </div>
+          ))}
         </>
       )}
 

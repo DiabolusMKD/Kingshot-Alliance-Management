@@ -8,6 +8,7 @@ import TransferPlayerForm, { TransferPlayerFormResult } from '@/components/Trans
 import {
   PlayerPhoto,
   PowerCell,
+  YesNoSelect,
   StatusBadge,
   TransferDetails,
   capInputValue,
@@ -25,8 +26,10 @@ import {
   MAX_SPECIAL_PASSES,
   PASS_LABELS,
   STATUS_LABELS,
+  TRANSFER_CHECKS,
   TRANSFER_PASSES,
   TransferCandidate,
+  TransferDetailsFields,
   TransferPass,
   addTransferCandidate,
   capState,
@@ -147,6 +150,7 @@ export default function AllianceTransfersPage({ params }: TransfersPageProps) {
     const candidate = await addTransferCandidate(alliance.id, result.player, {
       mysticTrialScore: result.mysticTrialScore,
       passType: result.passType,
+      ...result.details,
     });
     setData((d) => d && { ...d, candidates: [candidate, ...d.candidates] });
     setIsAdding(false);
@@ -158,6 +162,7 @@ export default function AllianceTransfersPage({ params }: TransfersPageProps) {
     const updated = await updateTransferCandidate(alliance.id, editing.id, {
       mysticTrialScore: result.mysticTrialScore,
       passType: result.passType,
+      ...changedDetails(editing, result.details),
       ...(result.player ? { player: result.player } : {}),
     });
     replace(updated);
@@ -337,9 +342,14 @@ export default function AllianceTransfersPage({ params }: TransfersPageProps) {
                 <th>Player ID</th>
                 <th>Power</th>
                 <th>Mystic Trial</th>
-                <th>Alliance</th>
-                <th>Kingdom</th>
+                <th>From</th>
                 <th>Pass</th>
+                <th title="Transfer Passes needed">Passes</th>
+                {TRANSFER_CHECKS.map((check) => (
+                  <th key={check.key} title={check.label}>
+                    {check.short}
+                  </th>
+                ))}
                 <th>Transfer</th>
                 <th>Actions</th>
               </tr>
@@ -364,8 +374,10 @@ export default function AllianceTransfersPage({ params }: TransfersPageProps) {
                       <PowerCell power={c.power} state={state} />
                     </td>
                     <td>{c.mysticTrialScore != null ? c.mysticTrialScore.toLocaleString('en-US') : '—'}</td>
-                    <td>{currentAlliance(c)}</td>
-                    <td>{c.currentKingdomId ?? '—'}</td>
+                    <td className={styles.fromCell}>
+                      K{c.currentKingdomId ?? '?'}
+                      <span>{currentAlliance(c)}</span>
+                    </td>
                     <td>
                       <select
                         className={`${styles.select} ${c.passType === 'special' ? styles.selectSpecial : ''}`}
@@ -384,6 +396,23 @@ export default function AllianceTransfersPage({ params }: TransfersPageProps) {
                         ))}
                       </select>
                     </td>
+                    <td>
+                      <PassesInput
+                        candidate={c}
+                        disabled={busy}
+                        onSave={(passesNeeded) => change(c, { passesNeeded })}
+                      />
+                    </td>
+                    {TRANSFER_CHECKS.map((check) => (
+                      <td key={check.key}>
+                        <YesNoSelect
+                          value={c[check.key]}
+                          label={`${check.label}: ${c.name}`}
+                          disabled={busy}
+                          onChange={(value) => change(c, { [check.key]: value })}
+                        />
+                      </td>
+                    ))}
                     <td>
                       {c.status === 'draft' ? (
                         <select
@@ -504,5 +533,56 @@ export default function AllianceTransfersPage({ params }: TransfersPageProps) {
         )}
       </Dialog>
     </>
+  );
+}
+
+/** Only the passes / checks the edit form changed (so a save never resets the others) */
+function changedDetails(candidate: TransferCandidate, details: TransferDetailsFields): TransferDetailsFields {
+  return Object.fromEntries(
+    Object.entries(details).filter(([key, value]) => candidate[key as keyof TransferDetailsFields] !== value)
+  );
+}
+
+/** Transfer Passes needed, saved when the field loses focus (or on Enter) */
+function PassesInput({
+  candidate,
+  disabled,
+  onSave,
+}: {
+  candidate: TransferCandidate;
+  disabled: boolean;
+  onSave: (passesNeeded: number | null) => void;
+}) {
+  const saved = candidate.passesNeeded != null ? String(candidate.passesNeeded) : '';
+  const [text, setText] = useState(saved);
+  const [shown, setShown] = useState(saved);
+  // A new value from the server replaces what's typed
+  if (saved !== shown) {
+    setShown(saved);
+    setText(saved);
+  }
+  const save = () => {
+    const value = text.trim() === '' ? null : Number(text);
+    if (value != null && !(Number.isInteger(value) && value >= 0)) {
+      setText(saved);
+      return;
+    }
+    if (value !== candidate.passesNeeded) onSave(value);
+  };
+  return (
+    <input
+      type="number"
+      min="0"
+      step="1"
+      className={styles.passesInput}
+      value={text}
+      disabled={disabled}
+      placeholder="—"
+      onChange={(e) => setText(e.target.value)}
+      onBlur={save}
+      onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+      aria-label={`Transfer Passes needed: ${candidate.name}`}
+      title="Transfer Passes needed"
+    />
   );
 }

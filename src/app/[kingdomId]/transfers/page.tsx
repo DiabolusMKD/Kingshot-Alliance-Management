@@ -9,6 +9,7 @@ import {
   PowerCell,
   StatusBadge,
   TransferDetails,
+  YesNo,
   capInputValue,
   currentAlliance,
 } from '@/components/TransferCells';
@@ -19,6 +20,7 @@ import {
   KingdomTransfersData,
   MAX_SPECIAL_PASSES,
   PASS_LABELS,
+  TRANSFER_CHECKS,
   TRANSFER_PASSES,
   TransferPass,
   capState,
@@ -248,6 +250,12 @@ export default function KingdomTransfersPage({ params }: KingdomTransfersPagePro
                       <th>Mystic Trial</th>
                       <th>From</th>
                       <th>Pass</th>
+                      <th title="Transfer Passes needed">Passes</th>
+                      {TRANSFER_CHECKS.map((check) => (
+                        <th key={check.key} title={check.label}>
+                          {check.short}
+                        </th>
+                      ))}
                       <th>Status</th>
                       <th>Decision</th>
                     </tr>
@@ -274,8 +282,9 @@ export default function KingdomTransfersPage({ params }: KingdomTransfersPagePro
                             <PowerCell power={c.power} state={state} />
                           </td>
                           <td>{c.mysticTrialScore != null ? c.mysticTrialScore.toLocaleString('en-US') : '—'}</td>
-                          <td>
-                            K{c.currentKingdomId ?? '?'} · {currentAlliance(c)}
+                          <td className={styles.fromCell}>
+                            K{c.currentKingdomId ?? '?'}
+                            <span>{currentAlliance(c)}</span>
                           </td>
                           <td>
                             <select
@@ -292,6 +301,12 @@ export default function KingdomTransfersPage({ params }: KingdomTransfersPagePro
                               ))}
                             </select>
                           </td>
+                          <td>{c.passesNeeded ?? '—'}</td>
+                          {TRANSFER_CHECKS.map((check) => (
+                            <td key={check.key}>
+                              <YesNo value={c[check.key]} />
+                            </td>
+                          ))}
                           <td>
                             <StatusBadge status={c.status} />
                           </td>
