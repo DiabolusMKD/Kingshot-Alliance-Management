@@ -4,7 +4,7 @@ import {
   dbFail,
   fail,
   ok,
-  parseMythic,
+  parseMysticTrial,
   playerColumns,
   toCandidate,
 } from '@/utils/transfersServer';
@@ -31,7 +31,7 @@ async function load(ctx: Ctx) {
 
 /**
  * One player of the alliance's transfer list (leadership). Editable at any time:
- *  PATCH { selected, passType, mythicScore, withdraw, player }
+ *  PATCH { selected, passType, mysticTrialScore, withdraw, player }
  *    - a new pass type on a submitted / decided player sends it back to the Transfer Manager
  *    - withdraw: back to the list (not submitted)
  *    - player: fresh data from the game
@@ -47,10 +47,10 @@ export async function PATCH(request: NextRequest, ctx: Ctx) {
   const update: Record<string, unknown> = {};
 
   if (body.selected !== undefined) update.selected = !!body.selected;
-  if (body.mythicScore !== undefined) {
-    const mythicScore = parseMythic(body.mythicScore);
-    if (mythicScore === undefined) return fail(400, 'Invalid mythic score');
-    update.mythicScore = mythicScore;
+  if (body.mysticTrialScore !== undefined) {
+    const mysticTrialScore = parseMysticTrial(body.mysticTrialScore);
+    if (mysticTrialScore === undefined) return fail(400, 'Invalid Mystic Trial score');
+    update.mysticTrialScore = mysticTrialScore;
   }
   if (body.passType !== undefined) {
     if (!TRANSFER_PASSES.includes(body.passType as TransferPass)) return fail(400, 'Invalid pass type');

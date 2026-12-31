@@ -7,7 +7,7 @@ import {
   getCurrentTransferNumber,
   getKingdomCap,
   ok,
-  parseMythic,
+  parseMysticTrial,
   playerColumns,
   toCandidate,
 } from '@/utils/transfersServer';
@@ -18,7 +18,7 @@ type Ctx = { params: Promise<{ allianceId: string }> };
 /**
  * An alliance's transfer list (its leadership: Leader key, or god).
  *  GET                                   the list, the kingdom's and the internal Transfer Cap
- *  POST { player, mythicScore, passType } adds a player (game data from fetchPlayerFromKingshot)
+ *  POST { player, mysticTrialScore, passType } adds a player (game data from fetchPlayerFromKingshot)
  *  PUT  { internalCap }                  leadership's own cap (null = none)
  */
 export async function GET(_request: NextRequest, ctx: Ctx) {
@@ -52,13 +52,13 @@ export async function POST(request: NextRequest, ctx: Ctx) {
 
   const body = (await request.json().catch(() => null)) as {
     player?: unknown;
-    mythicScore?: unknown;
+    mysticTrialScore?: unknown;
     passType?: unknown;
   } | null;
   const columns = playerColumns(body?.player);
   if (typeof columns === 'string') return fail(400, columns);
-  const mythicScore = parseMythic(body?.mythicScore);
-  if (mythicScore === undefined) return fail(400, 'Invalid mythic score');
+  const mysticTrialScore = parseMysticTrial(body?.mysticTrialScore);
+  if (mysticTrialScore === undefined) return fail(400, 'Invalid Mystic Trial score');
   const passType: TransferPass = TRANSFER_PASSES.includes(body?.passType as TransferPass)
     ? (body!.passType as TransferPass)
     : 'ordinary';
@@ -76,7 +76,7 @@ export async function POST(request: NextRequest, ctx: Ctx) {
 
   const { data, error } = await db
     .from('transfer_candidate')
-    .insert({ ...columns, allianceId, kingdomId, mythicScore, passType })
+    .insert({ ...columns, allianceId, kingdomId, mysticTrialScore, passType })
     .select('*')
     .single();
   if (error) return dbFail(error);

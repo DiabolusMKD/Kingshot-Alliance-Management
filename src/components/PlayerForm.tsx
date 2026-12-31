@@ -41,7 +41,7 @@ const EMPTY_FORM_DATA: FormData = {
   allianceId: '',
   // New players start as R1
   allianceRank: 'R1',
-  mythicScore: '',
+  mysticTrialScore: '',
 };
 
 type FormData = {
@@ -57,7 +57,7 @@ type FormData = {
   /** In-game alliance rank; '' = none */
   allianceRank: string;
   /** Typed in; '' = unknown (saved as null) */
-  mythicScore: string;
+  mysticTrialScore: string;
 };
 
 type DataSource = 'database' | 'api' | null;
@@ -92,7 +92,7 @@ export default function PlayerForm({ player, kingdomId, allianceId, alliances, o
         levelImage: player.levelImage || '',
         allianceId: player.allianceId ? String(player.allianceId) : allianceId,
         allianceRank: player.allianceRank ?? '',
-        mythicScore: player.mythicScore != null ? String(player.mythicScore) : '',
+        mysticTrialScore: player.mysticTrialScore != null ? String(player.mysticTrialScore) : '',
       });
       setDataSource(null);
       setDetailsStage(true);
@@ -226,7 +226,7 @@ export default function PlayerForm({ player, kingdomId, allianceId, alliances, o
               ...prev,
               aliasName: existingPlayer.aliasName || existingPlayer.name || '',
               swordlandPower: existingPlayer.swordlandPower ?? 0,
-              mythicScore: existingPlayer.mythicScore != null ? String(existingPlayer.mythicScore) : '',
+              mysticTrialScore: existingPlayer.mysticTrialScore != null ? String(existingPlayer.mysticTrialScore) : '',
               profilePhoto: existingPlayer.profilePhoto || '',
               levelImage: existingPlayer.levelImage || '',
             },
@@ -281,8 +281,8 @@ export default function PlayerForm({ player, kingdomId, allianceId, alliances, o
       setIsSaving(false);
     }
 
-    const { mythicScore: mythicText, ...fields } = formData;
-    const mythicScore = mythicText.trim() === '' ? null : Math.max(0, Math.round(Number(mythicText)));
+    const { mysticTrialScore: trialText, ...fields } = formData;
+    const mysticTrialScore = trialText.trim() === '' ? null : Math.max(0, Math.round(Number(trialText)));
     onSubmit(
       {
         ...fields,
@@ -290,7 +290,7 @@ export default function PlayerForm({ player, kingdomId, allianceId, alliances, o
         allianceId: targetAllianceId,
         allianceRank: (targetAllianceId && formData.allianceRank) || null,
         // Sent only when there's one to save or clear (saving still works before the column exists)
-        ...(mythicScore != null || player?.mythicScore != null ? { mythicScore } : {}),
+        ...(mysticTrialScore != null || player?.mysticTrialScore != null ? { mysticTrialScore } : {}),
       },
       foundPlayerId ?? undefined,
       { createdAlliance }
@@ -464,14 +464,14 @@ export default function PlayerForm({ player, kingdomId, allianceId, alliances, o
         </div>
 
         <div className={styles.formGroup}>
-          <label htmlFor="mythicScore" className={styles.label}>
-            Mythic Score <span className={styles.optional}>(optional)</span>
+          <label htmlFor="mysticTrialScore" className={styles.label}>
+            Mystic Trial Score <span className={styles.optional}>(optional)</span>
           </label>
           <input
             type="number"
-            id="mythicScore"
-            name="mythicScore"
-            value={formData.mythicScore}
+            id="mysticTrialScore"
+            name="mysticTrialScore"
+            value={formData.mysticTrialScore}
             onChange={handleChange}
             className={styles.input}
             placeholder="Unknown"
@@ -608,14 +608,14 @@ export default function PlayerForm({ player, kingdomId, allianceId, alliances, o
           </div>
 
           <div className={styles.formGroup}>
-            <label htmlFor="mythicScore" className={styles.label}>
-              Mythic Score <span className={styles.optional}>(optional)</span>
+            <label htmlFor="mysticTrialScore" className={styles.label}>
+              Mystic Trial Score <span className={styles.optional}>(optional)</span>
             </label>
             <input
               type="number"
-              id="mythicScore"
-              name="mythicScore"
-              value={formData.mythicScore}
+              id="mysticTrialScore"
+              name="mysticTrialScore"
+              value={formData.mysticTrialScore}
               onChange={handleChange}
               className={styles.input}
               placeholder="Unknown"

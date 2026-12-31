@@ -10,7 +10,7 @@ import styles from './TransferPlayerForm.module.css';
 export interface TransferPlayerFormResult {
   /** Game data: set on add, and on edit after Refresh from the game */
   player?: TransferPlayerData;
-  mythicScore: number | null;
+  mysticTrialScore: number | null;
   passType: TransferPass;
 }
 
@@ -40,7 +40,9 @@ export default function TransferPlayerForm({ candidate, kingdomId, onSubmit, onC
   const [playerId, setPlayerId] = useState(candidate?.playerId ?? '');
   const [player, setPlayer] = useState<TransferPlayerData | null>(candidate ? toPlayerData(candidate) : null);
   const [refreshed, setRefreshed] = useState(false);
-  const [mythicScore, setMythicScore] = useState(candidate?.mythicScore != null ? String(candidate.mythicScore) : '');
+  const [mysticTrialScore, setMysticTrialScore] = useState(
+    candidate?.mysticTrialScore != null ? String(candidate.mysticTrialScore) : ''
+  );
   const [passType, setPassType] = useState<TransferPass>(candidate?.passType ?? 'ordinary');
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -86,9 +88,9 @@ export default function TransferPlayerForm({ candidate, kingdomId, onSubmit, onC
       await lookup();
       return;
     }
-    const mythic = mythicScore.trim() === '' ? null : Number(mythicScore);
-    if (mythic != null && !(Number.isFinite(mythic) && mythic >= 0)) {
-      setError('The mythic score must be a positive number');
+    const trial = mysticTrialScore.trim() === '' ? null : Number(mysticTrialScore);
+    if (trial != null && !(Number.isFinite(trial) && trial >= 0)) {
+      setError('The Mystic Trial score must be a positive number');
       return;
     }
     setIsSaving(true);
@@ -96,7 +98,7 @@ export default function TransferPlayerForm({ candidate, kingdomId, onSubmit, onC
     try {
       await onSubmit({
         player: !isEdit || refreshed ? player : undefined,
-        mythicScore: mythic != null ? Math.round(mythic) : null,
+        mysticTrialScore: trial != null ? Math.round(trial) : null,
         passType,
       });
     } catch (err) {
@@ -156,16 +158,16 @@ export default function TransferPlayerForm({ candidate, kingdomId, onSubmit, onC
           )}
 
           <div className={formStyles.formGroup}>
-            <label htmlFor="transferMythic" className={formStyles.label}>
-              Mythic Score <span className={formStyles.optional}>(optional)</span>
+            <label htmlFor="transferMysticTrial" className={formStyles.label}>
+              Mystic Trial Score <span className={formStyles.optional}>(optional)</span>
             </label>
             <input
-              id="transferMythic"
+              id="transferMysticTrial"
               type="number"
               min="0"
               className={formStyles.input}
-              value={mythicScore}
-              onChange={(e) => setMythicScore(e.target.value)}
+              value={mysticTrialScore}
+              onChange={(e) => setMysticTrialScore(e.target.value)}
               placeholder="Unknown"
             />
           </div>

@@ -43,7 +43,7 @@ export interface TransferCandidate {
   /** Power from the game: the transfer points compared with the Transfer Cap */
   power: number | null;
   /** Typed in; null when unknown */
-  mythicScore: number | null;
+  mysticTrialScore: number | null;
   currentKingdomId: number | null;
   currentAllianceTag: string | null;
   currentAllianceName: string | null;
@@ -143,7 +143,7 @@ export const getAllianceTransfers = (allianceId: number | string) =>
 export const addTransferCandidate = (
   allianceId: number | string,
   player: TransferPlayerData,
-  extra: { mythicScore: number | null; passType: TransferPass }
+  extra: { mysticTrialScore: number | null; passType: TransferPass }
 ) => call<TransferCandidate>(allianceUrl(allianceId), json('POST', { player, ...extra }));
 
 export const setInternalCap = (allianceId: number | string, internalCap: number | null) =>
@@ -152,7 +152,7 @@ export const setInternalCap = (allianceId: number | string, internalCap: number 
 export interface CandidateChanges {
   selected?: boolean;
   passType?: TransferPass;
-  mythicScore?: number | null;
+  mysticTrialScore?: number | null;
   /** Back to the alliance's list (not submitted) */
   withdraw?: boolean;
   /** Fresh data from the game */

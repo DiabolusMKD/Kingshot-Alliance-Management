@@ -245,7 +245,7 @@ export default function KingdomTransfersPage({ params }: KingdomTransfersPagePro
                       <th>Name</th>
                       <th>Player ID</th>
                       <th>Power</th>
-                      <th>Mythic</th>
+                      <th>Mystic Trial</th>
                       <th>From</th>
                       <th>Pass</th>
                       <th>Status</th>
@@ -273,7 +273,7 @@ export default function KingdomTransfersPage({ params }: KingdomTransfersPagePro
                           <td>
                             <PowerCell power={c.power} state={state} />
                           </td>
-                          <td>{c.mythicScore != null ? c.mythicScore.toLocaleString('en-US') : '—'}</td>
+                          <td>{c.mysticTrialScore != null ? c.mysticTrialScore.toLocaleString('en-US') : '—'}</td>
                           <td>
                             K{c.currentKingdomId ?? '?'} · {currentAlliance(c)}
                           </td>

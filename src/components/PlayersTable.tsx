@@ -189,7 +189,7 @@ export default function PlayersTable({
               {showAliasColumn && <th>Alias</th>}
               {showPlayerIdColumn && <th>Player ID</th>}
               <th>Power</th>
-              <th title="Mythic score (typed in)">Mythic</th>
+              <th title="Mystic Trial score (typed in)">Mystic Trial</th>
               {showAllianceColumn && <th>Alliance</th>}
               <th>Actions</th>
             </tr>
@@ -246,7 +246,7 @@ export default function PlayersTable({
                 {showAliasColumn && <td>{player.aliasName}</td>}
                 {showPlayerIdColumn && <td>{player.playerId}</td>}
                 <td>{formatNumbers(player.power)}</td>
-                <td>{player.mythicScore != null ? player.mythicScore.toLocaleString('en-US') : '—'}</td>
+                <td>{player.mysticTrialScore != null ? player.mysticTrialScore.toLocaleString('en-US') : '—'}</td>
                 {showAllianceColumn && <td>{getAllianceLabel(player) ?? '—'}</td>}
                 <td>
                   <div className={styles.actions}>

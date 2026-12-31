@@ -103,7 +103,7 @@ export const toCandidate = (row: Record<string, unknown>): TransferCandidate => 
   kingdomId: Number(row.kingdomId),
   playerId: String(row.playerId),
   power: row.power != null ? Number(row.power) : null,
-  mythicScore: row.mythicScore != null ? Number(row.mythicScore) : null,
+  mysticTrialScore: row.mysticTrialScore != null ? Number(row.mysticTrialScore) : null,
   currentKingdomId: row.currentKingdomId != null ? Number(row.currentKingdomId) : null,
   transferNumber: row.transferNumber != null ? Number(row.transferNumber) : null,
 });
@@ -134,8 +134,8 @@ export function playerColumns(input: unknown): Record<string, unknown> | string 
   };
 }
 
-/** A mythic score from a request: a whole number, null (unknown) or undefined (invalid) */
-export function parseMythic(value: unknown): number | null | undefined {
+/** A Mystic Trial score from a request: a whole number, null (unknown) or undefined (invalid) */
+export function parseMysticTrial(value: unknown): number | null | undefined {
   if (value == null || value === '') return null;
   const n = Number(value);
   return Number.isFinite(n) && n >= 0 ? Math.round(n) : undefined;

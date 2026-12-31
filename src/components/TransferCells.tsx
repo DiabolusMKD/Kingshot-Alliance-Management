@@ -43,7 +43,10 @@ export function TransferDetails({
   const rows: [string, React.ReactNode][] = [
     ['Player ID', candidate.playerId],
     ['Power', candidate.power != null ? formatNumbers(candidate.power) : '—'],
-    ['Mythic score', candidate.mythicScore != null ? candidate.mythicScore.toLocaleString('en-US') : '—'],
+    [
+      'Mystic Trial score',
+      candidate.mysticTrialScore != null ? candidate.mysticTrialScore.toLocaleString('en-US') : '—',
+    ],
     ['Current kingdom', candidate.currentKingdomId ?? '—'],
     ['Current alliance', currentAlliance(candidate)],
     ['Transfer pass', candidate.passType === 'special' ? 'Special Transfer Pass' : 'Ordinary'],

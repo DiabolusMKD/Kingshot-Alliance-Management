@@ -145,7 +145,7 @@ export default function AllianceTransfersPage({ params }: TransfersPageProps) {
   const add = async (result: TransferPlayerFormResult) => {
     if (!alliance || !result.player) return;
     const candidate = await addTransferCandidate(alliance.id, result.player, {
-      mythicScore: result.mythicScore,
+      mysticTrialScore: result.mysticTrialScore,
       passType: result.passType,
     });
     setData((d) => d && { ...d, candidates: [candidate, ...d.candidates] });
@@ -156,7 +156,7 @@ export default function AllianceTransfersPage({ params }: TransfersPageProps) {
   const saveEdit = async (result: TransferPlayerFormResult) => {
     if (!alliance || !editing) return;
     const updated = await updateTransferCandidate(alliance.id, editing.id, {
-      mythicScore: result.mythicScore,
+      mysticTrialScore: result.mysticTrialScore,
       passType: result.passType,
       ...(result.player ? { player: result.player } : {}),
     });
@@ -336,7 +336,7 @@ export default function AllianceTransfersPage({ params }: TransfersPageProps) {
                 <th>Name</th>
                 <th>Player ID</th>
                 <th>Power</th>
-                <th>Mythic</th>
+                <th>Mystic Trial</th>
                 <th>Alliance</th>
                 <th>Kingdom</th>
                 <th>Pass</th>
@@ -363,7 +363,7 @@ export default function AllianceTransfersPage({ params }: TransfersPageProps) {
                     <td>
                       <PowerCell power={c.power} state={state} />
                     </td>
-                    <td>{c.mythicScore != null ? c.mythicScore.toLocaleString('en-US') : '—'}</td>
+                    <td>{c.mysticTrialScore != null ? c.mysticTrialScore.toLocaleString('en-US') : '—'}</td>
                     <td>{currentAlliance(c)}</td>
                     <td>{c.currentKingdomId ?? '—'}</td>
                     <td>

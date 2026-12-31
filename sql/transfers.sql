@@ -1,9 +1,9 @@
--- Transfers + mythic score. Run once in Supabase (SQL editor).
+-- Transfers + Mystic Trial score. Run once in Supabase (SQL editor).
 -- The transfer tables have row level security on and no policies: only the server (service role,
 -- after checking the Leader / King key) reads and writes them.
 
--- Mythic score on players (typed in; null = unknown)
-alter table player add column if not exists "mythicScore" integer;
+-- Mystic Trial score on players (typed in; null = unknown)
+alter table player add column if not exists "mysticTrialScore" integer;
 
 -- Players of other kingdoms an alliance wants to bring in
 create table if not exists transfer_candidate (
@@ -16,7 +16,7 @@ create table if not exists transfer_candidate (
   "levelImage" text,
   level integer,
   power bigint,                                 -- from the game: compared with the Transfer Cap
-  "mythicScore" integer,
+  "mysticTrialScore" integer,
   "currentKingdomId" integer,
   "currentAllianceTag" text,
   "currentAllianceName" text,
