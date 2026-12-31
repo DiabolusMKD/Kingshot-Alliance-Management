@@ -399,19 +399,18 @@ export default function AllianceTransfersPage({ params }: TransfersPageProps) {
                       ) : (
                         <div className={styles.statusCell}>
                           <StatusBadge status={c.status} />
-                          <select
-                            className={styles.selectSmall}
-                            value=""
+                          <button
+                            type="button"
+                            className={styles.withdrawButton}
                             disabled={busy}
-                            onChange={(e) => e.target.value === 'withdraw' && change(c, { withdraw: true })}
-                            aria-label={`Change the transfer of ${c.name}`}
+                            onClick={() =>
+                              window.confirm(`Withdraw ${c.name}? They go back to the list, not submitted.`) &&
+                              change(c, { withdraw: true })
+                            }
+                            title={`${STATUS_LABELS[c.status]}${c.transferNumber != null ? ` (transfer #${c.transferNumber})` : ''}: withdraw back to the list`}
                           >
-                            <option value="" disabled>
-                              {STATUS_LABELS[c.status]}
-                              {c.transferNumber != null ? ` · #${c.transferNumber}` : ''}
-                            </option>
-                            <option value="withdraw">Withdraw (back to the list)</option>
-                          </select>
+                            Withdraw
+                          </button>
                         </div>
                       )}
                     </td>
