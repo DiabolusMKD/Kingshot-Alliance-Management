@@ -288,6 +288,9 @@ export default function KingdomPage({ params }: KingdomPageProps) {
                   <Link href={`/${kingdomId}/jail`} className={styles.sectionButton}>
                     Jail
                   </Link>
+                  <Link href={`/${kingdomId}/transfers`} className={styles.sectionButton}>
+                    Transfers
+                  </Link>
                   <DiscordSettingsButton
                     target={{ kingdomId: kingdomIdNumber }}
                     label={`Kingdom ${kingdomId}`}

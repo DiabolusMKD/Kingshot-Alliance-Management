@@ -340,6 +340,11 @@ export default function AlliancePage({ params }: AlliancePageProps) {
                 Redeem Gift Codes
               </Link>
               {canLead && (
+                <Link href={`/${kingdomId}/${allianceSlug}/transfers`} className={styles.ctaButton}>
+                  Transfers
+                </Link>
+              )}
+              {canLead && (
                 <DiscordSettingsButton
                   target={{ allianceId: alliance.id }}
                   label={`[${alliance.nameTag}]${alliance.name}`}

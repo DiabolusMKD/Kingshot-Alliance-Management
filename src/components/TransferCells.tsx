@@ -1,0 +1,77 @@
+'use client';
+
+import { formatNumbers } from '@/utils/formatNumbers';
+import { CAP_STATE_TEXT, CapState, STATUS_LABELS, TransferCandidate, TransferStatus } from '@/utils/transfers';
+import styles from './Transfers.module.css';
+
+/** Power, coloured against the cap (green within, violet with a Special Pass, red over) */
+export function PowerCell({ power, state }: { power: number | null; state: CapState }) {
+  return (
+    <span className={`${styles.power} ${styles[`cap_${state}`]}`} title={CAP_STATE_TEXT[state] || undefined}>
+      {power != null ? formatNumbers(power) : '—'}
+    </span>
+  );
+}
+
+export function StatusBadge({ status }: { status: TransferStatus }) {
+  return <span className={`${styles.status} ${styles[`status_${status}`]}`}>{STATUS_LABELS[status]}</span>;
+}
+
+export function PlayerPhoto({ candidate }: { candidate: TransferCandidate }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={candidate.profilePhoto || '/images/default-profile.png'} alt="" className={styles.photo} loading="lazy" />
+  );
+}
+
+export const currentAlliance = (c: TransferCandidate) =>
+  c.currentAllianceTag ? `[${c.currentAllianceTag}]${c.currentAllianceName ?? ''}` : '—';
+
+/** A typed cap: '' = none */
+export const capInputValue = (cap: number | null) => (cap != null ? String(cap) : '');
+
+/** Details of a player of the list (View) */
+export function TransferDetails({
+  candidate,
+  cap,
+  capLabel,
+}: {
+  candidate: TransferCandidate;
+  cap: number | null;
+  capLabel: string;
+}) {
+  const rows: [string, React.ReactNode][] = [
+    ['Player ID', candidate.playerId],
+    ['Power', candidate.power != null ? formatNumbers(candidate.power) : '—'],
+    ['Mythic score', candidate.mythicScore != null ? candidate.mythicScore.toLocaleString('en-US') : '—'],
+    ['Current kingdom', candidate.currentKingdomId ?? '—'],
+    ['Current alliance', currentAlliance(candidate)],
+    ['Transfer pass', candidate.passType === 'special' ? 'Special Transfer Pass' : 'Ordinary'],
+    ['Status', <StatusBadge key="status" status={candidate.status} />],
+    ['Transfer', candidate.transferNumber != null ? `#${candidate.transferNumber}` : '—'],
+    [capLabel, cap != null ? formatNumbers(cap) : 'Not set'],
+  ];
+  if (candidate.submittedAt) rows.push(['Submitted', new Date(candidate.submittedAt).toLocaleString('en-GB')]);
+  if (candidate.decidedAt) rows.push(['Decided', new Date(candidate.decidedAt).toLocaleString('en-GB')]);
+
+  return (
+    <div className={styles.details}>
+      <div className={styles.detailsHeader}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={candidate.profilePhoto || '/images/default-profile.png'} alt="" className={styles.detailsPhoto} />
+        <div>
+          <strong>{candidate.name}</strong>
+          {candidate.level != null && <span> · TC {candidate.level}</span>}
+        </div>
+      </div>
+      <dl className={styles.detailsList}>
+        {rows.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}

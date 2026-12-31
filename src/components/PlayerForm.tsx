@@ -41,6 +41,7 @@ const EMPTY_FORM_DATA: FormData = {
   allianceId: '',
   // New players start as R1
   allianceRank: 'R1',
+  mythicScore: '',
 };
 
 type FormData = {
@@ -55,6 +56,8 @@ type FormData = {
   allianceId: string;
   /** In-game alliance rank; '' = none */
   allianceRank: string;
+  /** Typed in; '' = unknown (saved as null) */
+  mythicScore: string;
 };
 
 type DataSource = 'database' | 'api' | null;
@@ -89,6 +92,7 @@ export default function PlayerForm({ player, kingdomId, allianceId, alliances, o
         levelImage: player.levelImage || '',
         allianceId: player.allianceId ? String(player.allianceId) : allianceId,
         allianceRank: player.allianceRank ?? '',
+        mythicScore: player.mythicScore != null ? String(player.mythicScore) : '',
       });
       setDataSource(null);
       setDetailsStage(true);
@@ -222,6 +226,7 @@ export default function PlayerForm({ player, kingdomId, allianceId, alliances, o
               ...prev,
               aliasName: existingPlayer.aliasName || existingPlayer.name || '',
               swordlandPower: existingPlayer.swordlandPower ?? 0,
+              mythicScore: existingPlayer.mythicScore != null ? String(existingPlayer.mythicScore) : '',
               profilePhoto: existingPlayer.profilePhoto || '',
               levelImage: existingPlayer.levelImage || '',
             },
@@ -276,12 +281,16 @@ export default function PlayerForm({ player, kingdomId, allianceId, alliances, o
       setIsSaving(false);
     }
 
+    const { mythicScore: mythicText, ...fields } = formData;
+    const mythicScore = mythicText.trim() === '' ? null : Math.max(0, Math.round(Number(mythicText)));
     onSubmit(
       {
-        ...formData,
+        ...fields,
         kingdomId,
         allianceId: targetAllianceId,
         allianceRank: (targetAllianceId && formData.allianceRank) || null,
+        // Sent only when there's one to save or clear (saving still works before the column exists)
+        ...(mythicScore != null || player?.mythicScore != null ? { mythicScore } : {}),
       },
       foundPlayerId ?? undefined,
       { createdAlliance }
@@ -454,6 +463,22 @@ export default function PlayerForm({ player, kingdomId, allianceId, alliances, o
           {lockedFromApi && <small className={styles.readOnlyHint}>Read-only</small>}
         </div>
 
+        <div className={styles.formGroup}>
+          <label htmlFor="mythicScore" className={styles.label}>
+            Mythic Score <span className={styles.optional}>(optional)</span>
+          </label>
+          <input
+            type="number"
+            id="mythicScore"
+            name="mythicScore"
+            value={formData.mythicScore}
+            onChange={handleChange}
+            className={styles.input}
+            placeholder="Unknown"
+            min="0"
+          />
+        </div>
+
         {gameField('trialliancePower', 'Tri Alliance Power')}
 
         {gameField('levelImage', 'Level Image URL')}
@@ -578,6 +603,22 @@ export default function PlayerForm({ player, kingdomId, allianceId, alliances, o
               onChange={handleChange}
               className={styles.input}
               placeholder="0"
+              min="0"
+            />
+          </div>
+
+          <div className={styles.formGroup}>
+            <label htmlFor="mythicScore" className={styles.label}>
+              Mythic Score <span className={styles.optional}>(optional)</span>
+            </label>
+            <input
+              type="number"
+              id="mythicScore"
+              name="mythicScore"
+              value={formData.mythicScore}
+              onChange={handleChange}
+              className={styles.input}
+              placeholder="Unknown"
               min="0"
             />
           </div>

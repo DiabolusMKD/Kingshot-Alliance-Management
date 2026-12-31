@@ -157,3 +157,8 @@
   border-color: var(--border-color);
   cursor: default;
 }
+
+.optional {
+  font-weight: 400;
+  color: var(--text-secondary);
+}

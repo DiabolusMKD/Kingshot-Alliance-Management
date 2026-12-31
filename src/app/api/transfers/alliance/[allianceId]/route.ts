@@ -1,0 +1,100 @@
+import { NextRequest } from 'next/server';
+import {
+  authorizeLeadership,
+  countSpecialApproved,
+  dbFail,
+  fail,
+  getCurrentTransferNumber,
+  getKingdomCap,
+  ok,
+  parseMythic,
+  playerColumns,
+  toCandidate,
+} from '@/utils/transfersServer';
+import { AllianceTransfersData, TRANSFER_PASSES, TransferPass, parseCap } from '@/utils/transfers';
+
+type Ctx = { params: Promise<{ allianceId: string }> };
+
+/**
+ * An alliance's transfer list (its leadership: Leader key, or god).
+ *  GET                                   the list, the kingdom's and the internal Transfer Cap
+ *  POST { player, mythicScore, passType } adds a player (game data from fetchPlayerFromKingshot)
+ *  PUT  { internalCap }                  leadership's own cap (null = none)
+ */
+export async function GET(_request: NextRequest, ctx: Ctx) {
+  const auth = await authorizeLeadership((await ctx.params).allianceId);
+  if ('error' in auth) return auth.error;
+  const { db, allianceId, kingdomId } = auth;
+
+  const [candidates, settings, kingdomCap, transferNumber] = await Promise.all([
+    db.from('transfer_candidate').select('*').eq('allianceId', allianceId).order('power', { ascending: false }),
+    db.from('alliance_transfer_settings').select('*').eq('allianceId', allianceId).maybeSingle(),
+    getKingdomCap(db, kingdomId),
+    getCurrentTransferNumber(kingdomId),
+  ]);
+  if (candidates.error) return dbFail(candidates.error);
+  if (settings.error) return dbFail(settings.error);
+
+  const data: AllianceTransfersData = {
+    candidates: (candidates.data ?? []).map(toCandidate),
+    kingdomCap,
+    internalCap: settings.data?.internalCap != null ? Number(settings.data.internalCap) : null,
+    transferNumber,
+    specialApproved: await countSpecialApproved(db, kingdomId, transferNumber),
+  };
+  return ok(data);
+}
+
+export async function POST(request: NextRequest, ctx: Ctx) {
+  const auth = await authorizeLeadership((await ctx.params).allianceId);
+  if ('error' in auth) return auth.error;
+  const { db, allianceId, kingdomId } = auth;
+
+  const body = (await request.json().catch(() => null)) as {
+    player?: unknown;
+    mythicScore?: unknown;
+    passType?: unknown;
+  } | null;
+  const columns = playerColumns(body?.player);
+  if (typeof columns === 'string') return fail(400, columns);
+  const mythicScore = parseMythic(body?.mythicScore);
+  if (mythicScore === undefined) return fail(400, 'Invalid mythic score');
+  const passType: TransferPass = TRANSFER_PASSES.includes(body?.passType as TransferPass)
+    ? (body!.passType as TransferPass)
+    : 'ordinary';
+  if (columns.currentKingdomId === kingdomId) {
+    return fail(400, `${columns.name} is already in Kingdom ${kingdomId}: transfers are for players of other kingdoms`);
+  }
+
+  const { data: existing } = await db
+    .from('transfer_candidate')
+    .select('id')
+    .eq('allianceId', allianceId)
+    .eq('playerId', columns.playerId as string)
+    .maybeSingle();
+  if (existing) return fail(409, `${columns.name} (${columns.playerId}) is already on the list`);
+
+  const { data, error } = await db
+    .from('transfer_candidate')
+    .insert({ ...columns, allianceId, kingdomId, mythicScore, passType })
+    .select('*')
+    .single();
+  if (error) return dbFail(error);
+  return ok(toCandidate(data));
+}
+
+export async function PUT(request: NextRequest, ctx: Ctx) {
+  const auth = await authorizeLeadership((await ctx.params).allianceId);
+  if ('error' in auth) return auth.error;
+  const { db, allianceId } = auth;
+
+  const body = (await request.json().catch(() => null)) as { internalCap?: unknown } | null;
+  const internalCap = parseCap(body?.internalCap);
+  if (internalCap === undefined) return fail(400, 'Invalid Transfer Cap');
+
+  const { error } = await db
+    .from('alliance_transfer_settings')
+    .upsert({ allianceId, internalCap, updated_at: new Date().toISOString() }, { onConflict: 'allianceId' });
+  if (error) return dbFail(error);
+  return ok({ internalCap });
+}

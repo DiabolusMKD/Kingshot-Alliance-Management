@@ -60,6 +60,8 @@ export interface Player {
   allianceRank?: string | null;
   /** Total kills, from the game */
   kills?: number | null;
+  /** Mythic score, typed in (the game API doesn't have it); null when unknown */
+  mythicScore?: number | null;
   kingdomId: number;
   created_at?: string;
   updated_at?: string;
