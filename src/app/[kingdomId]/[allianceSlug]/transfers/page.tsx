@@ -44,6 +44,12 @@ import {
 import tableStyles from '@/components/PlayersTable.module.css';
 import styles from '@/components/Transfers.module.css';
 
+const PASS_SELECT_CLASS: Record<TransferPass, string> = {
+  ordinary: '',
+  special: styles.selectSpecial,
+  ffa: styles.selectFfa,
+};
+
 interface TransfersPageProps {
   params: Promise<{ kingdomId: string; allianceSlug: string }>;
 }
@@ -316,6 +322,7 @@ export default function AllianceTransfersPage({ params }: TransfersPageProps) {
         Power vs {data.internalCap != null ? 'the internal' : "the kingdom's"} cap:{' '}
         <span className={styles.cap_within}>within</span> ·{' '}
         <span className={styles.cap_special}>over, Special Transfer Pass</span> ·{' '}
+        <span className={styles.cap_ffa}>FFA (cap doesn&apos;t apply)</span> ·{' '}
         <span className={styles.cap_over}>over, ordinary (can&apos;t transfer)</span>
       </p>
 
@@ -377,7 +384,7 @@ export default function AllianceTransfersPage({ params }: TransfersPageProps) {
                     </td>
                     <td>
                       <select
-                        className={`${styles.select} ${c.passType === 'special' ? styles.selectSpecial : ''}`}
+                        className={`${styles.select} ${PASS_SELECT_CLASS[c.passType] ?? ''}`}
                         value={c.passType}
                         disabled={busy}
                         onChange={(e) => change(c, { passType: e.target.value as TransferPass })}

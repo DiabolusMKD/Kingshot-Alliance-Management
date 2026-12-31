@@ -14,7 +14,7 @@ export const ok = (data: unknown) => NextResponse.json({ status: 'success', data
 /** A database error, with what to do when the transfer tables aren't there yet */
 export function dbFail(error: { message: string }) {
   if (/transfer_candidate|transfer_settings/.test(error.message) && /exist|schema cache/i.test(error.message)) {
-    return fail(500, 'The transfer tables are missing: run sql/transfers.sql in Supabase first.');
+    return fail(500, 'The transfer tables are missing in Supabase: create them first.');
   }
   return fail(500, error.message);
 }

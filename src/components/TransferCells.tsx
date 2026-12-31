@@ -4,6 +4,7 @@ import { formatNumbers } from '@/utils/formatNumbers';
 import {
   CAP_STATE_TEXT,
   CapState,
+  PASS_LABELS,
   STATUS_LABELS,
   STATUS_SHORT_LABELS,
   TRANSFER_CHECKS,
@@ -113,7 +114,7 @@ export function TransferDetails({
     ],
     ['Current kingdom', candidate.currentKingdomId ?? '—'],
     ['Current alliance', currentAlliance(candidate)],
-    ['Transfer pass', candidate.passType === 'special' ? 'Special Transfer Pass' : 'Ordinary'],
+    ['Transfer pass', PASS_LABELS[candidate.passType] ?? candidate.passType],
     ['Transfer Passes needed', candidate.passesNeeded ?? '—'],
     ...TRANSFER_CHECKS.map((check): [string, React.ReactNode] => [
       check.label,

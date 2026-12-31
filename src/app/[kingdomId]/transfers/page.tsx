@@ -33,6 +33,12 @@ import {
 import tableStyles from '@/components/PlayersTable.module.css';
 import styles from '@/components/Transfers.module.css';
 
+const PASS_SELECT_CLASS: Record<TransferPass, string> = {
+  ordinary: '',
+  special: styles.selectSpecial,
+  ffa: styles.selectFfa,
+};
+
 interface KingdomTransfersPageProps {
   params: Promise<{ kingdomId: string }>;
 }
@@ -285,7 +291,7 @@ export default function KingdomTransfersPage({ params }: KingdomTransfersPagePro
                           </td>
                           <td>
                             <select
-                              className={`${styles.select} ${c.passType === 'special' ? styles.selectSpecial : ''}`}
+                              className={`${styles.select} ${PASS_SELECT_CLASS[c.passType] ?? ''}`}
                               value={c.passType}
                               disabled={busy}
                               onChange={(e) => decide(c, { passType: e.target.value as TransferPass })}

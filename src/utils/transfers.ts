@@ -2,16 +2,19 @@
  * Transfers: an alliance's leadership (Leader key) lists players of other kingdoms it wants to
  * bring in and submits them; the Transfer Manager (the kingdom's King) approves or rejects them.
  * Tables: transfer_candidate, kingdom_transfer_settings, alliance_transfer_settings
- * (sql/transfers.sql). Read and written only through /api/transfers/... (service role).
+ * Read and written only through /api/transfers/... (service role).
  */
 
 /** draft: only on the alliance's list; submitted: waiting for the Transfer Manager */
 export type TransferStatus = 'draft' | 'submitted' | 'approved' | 'rejected';
-/** ordinary: within the Transfer Cap; special: a Special Transfer Pass (above the cap) */
-export type TransferPass = 'ordinary' | 'special';
+/**
+ * ordinary: within the Transfer Cap; special: a Special Transfer Pass (above the cap, at most
+ * MAX_SPECIAL_PASSES per transfer); ffa: Free for all (no Transfer Cap, no Special Pass)
+ */
+export type TransferPass = 'ordinary' | 'special' | 'ffa';
 
 export const TRANSFER_STATUSES: TransferStatus[] = ['draft', 'submitted', 'approved', 'rejected'];
-export const TRANSFER_PASSES: TransferPass[] = ['ordinary', 'special'];
+export const TRANSFER_PASSES: TransferPass[] = ['ordinary', 'special', 'ffa'];
 
 /** Special Transfer Passes a kingdom can approve per transfer */
 export const MAX_SPECIAL_PASSES = 2;
@@ -26,12 +29,14 @@ export const STATUS_LABELS: Record<TransferStatus, string> = {
 export const PASS_LABELS: Record<TransferPass, string> = {
   ordinary: 'Ordinary',
   special: 'Special Transfer Pass',
+  ffa: 'FFA (Free for all)',
 };
 
 /** Short labels for the tables */
 export const PASS_SHORT_LABELS: Record<TransferPass, string> = {
   ordinary: 'Ordinary',
   special: 'Special Pass',
+  ffa: 'FFA',
 };
 
 export const STATUS_SHORT_LABELS: Record<TransferStatus, string> = {
@@ -90,10 +95,14 @@ export interface TransferPlayerData {
   alliance?: { tag: string; name: string } | null;
 }
 
-/** How a player stands against a cap: within it, over it with a Special Pass, or over it without */
-export type CapState = 'none' | 'within' | 'special' | 'over';
+/**
+ * How a player stands against a cap: within it, over it with a Special Pass, over it without,
+ * or FFA (Free for all: the cap doesn't apply)
+ */
+export type CapState = 'none' | 'within' | 'special' | 'over' | 'ffa';
 
 export function capState(candidate: Pick<TransferCandidate, 'power' | 'passType'>, cap: number | null): CapState {
+  if (candidate.passType === 'ffa') return 'ffa';
   if (cap == null || candidate.power == null) return 'none';
   if (candidate.power <= cap) return 'within';
   return candidate.passType === 'special' ? 'special' : 'over';
@@ -104,6 +113,7 @@ export const CAP_STATE_TEXT: Record<CapState, string> = {
   within: 'Within the Transfer Cap',
   special: 'Over the Transfer Cap: needs a Special Transfer Pass',
   over: 'Over the Transfer Cap: mark Special Transfer Pass, or they can’t transfer',
+  ffa: 'FFA (Free for all): the Transfer Cap doesn’t apply',
 };
 
 /** Parses a cap typed in ('' or 0 = no cap) */
