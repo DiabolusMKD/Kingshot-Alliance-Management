@@ -43,26 +43,13 @@ export async function authorizeTransferManager(
 ): Promise<{ error: NextResponse } | { db: Db; kingdomId: number }> {
   const kingdomId = Number(kingdomIdParam);
   if (!Number.isInteger(kingdomId) || kingdomId <= 0) return { error: fail(400, 'Invalid kingdom') };
-  const access = await getAccess();
-  if (!canRule(access, kingdomId)) {
+  // A foreign High King has no King key for this kingdom (see resolveKingKeyHash)
+  if (!canRule(await getAccess(), kingdomId)) {
     return { error: fail(403, `Only the Transfer Manager (King) of Kingdom ${kingdomId} can manage its transfers`) };
   }
   const db = getSupabaseAdmin();
   if (!db) return { error: fail(500, 'SUPABASE_SERVICE_ROLE_KEY is not configured on the server') };
 
-  // A High King manages only their own kingdom's transfers: not those of a kingdom they rule
-  // after a KvK (whose own King key may still be around while the High King is set there)
-  if (!access.god && access.highKing) {
-    const { data: kingdom } = await db.from('kingdom').select('highKingPlayerId').eq('id', kingdomId).maybeSingle();
-    const { data: highKing } = kingdom?.highKingPlayerId
-      ? await db.from('player').select('kingdomId').eq('id', kingdom.highKingPlayerId).maybeSingle()
-      : { data: null };
-    if (!highKing || Number(highKing.kingdomId) !== kingdomId) {
-      return {
-        error: fail(403, `A High King from another kingdom can't manage the transfers of Kingdom ${kingdomId}`),
-      };
-    }
-  }
   return { db, kingdomId };
 }
 

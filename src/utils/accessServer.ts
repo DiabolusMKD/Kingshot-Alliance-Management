@@ -68,7 +68,17 @@ async function resolveKingKeyHash(keyHash: string): Promise<KingAccess | null> {
   const { data: kingdom } = await db.from('kingdom').select('*').eq('id', kingOf).maybeSingle();
   if (!kingdom || !isActive(kingdom.rulerUntil)) return null;
   if (kingdom.kingPlayerId != null) return { kingOf, highKing: false };
-  if (kingdom.highKingPlayerId != null) return { kingOf, highKing: true };
+  if (kingdom.highKingPlayerId != null) {
+    // A High King's key belongs to their own kingdom (the KvK winner). In the kingdom that lost,
+    // the High King is set too: a key of that kingdom (e.g. its previous King's, if revoking it
+    // failed) must not open its King features to anyone
+    const { data: highKing } = await db
+      .from('player')
+      .select('kingdomId')
+      .eq('id', kingdom.highKingPlayerId)
+      .maybeSingle();
+    return highKing && Number(highKing.kingdomId) === kingOf ? { kingOf, highKing: true } : null;
+  }
   return null;
 }
 
