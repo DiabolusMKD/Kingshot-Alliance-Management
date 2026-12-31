@@ -280,6 +280,18 @@
   color: #4ade80;
 }
 
+.status_ffa {
+  background: rgba(56, 189, 248, 0.15);
+  color: #7dd3fc;
+}
+
+.trackingOnly {
+  font-size: 12px;
+  font-style: italic;
+  color: #7dd3fc;
+  white-space: nowrap;
+}
+
 .status_rejected {
   background: rgba(239, 68, 68, 0.15);
   color: #f87171;

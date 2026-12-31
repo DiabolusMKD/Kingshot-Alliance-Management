@@ -19,6 +19,7 @@ import { useToast } from '@/components/Toast';
 import { formatNumbers } from '@/utils/formatNumbers';
 import {
   KingdomTransfersData,
+  FFA_STATUS_TEXT,
   MAX_SPECIAL_PASSES,
   PASS_SHORT_LABELS,
   TRANSFER_CHECKS,
@@ -145,7 +146,10 @@ export default function KingdomTransfersPage({ params }: KingdomTransfersPagePro
   const byAlliance = new Map<number, Candidate[]>();
   data.candidates.forEach((c) => byAlliance.set(c.allianceId, [...(byAlliance.get(c.allianceId) ?? []), c]));
   const groups = [...byAlliance.values()].sort((a, b) => b.length - a.length);
-  const count = (status: Candidate['status']) => data.candidates.filter((c) => c.status === status).length;
+  // FFA players aren't decided: counted apart
+  const decided = data.candidates.filter((c) => c.passType !== 'ffa');
+  const count = (status: Candidate['status']) => decided.filter((c) => c.status === status).length;
+  const ffaCount = data.candidates.length - decided.length;
   const specialsFull = data.specialApproved >= MAX_SPECIAL_PASSES;
 
   return shell(
@@ -218,6 +222,7 @@ export default function KingdomTransfersPage({ params }: KingdomTransfersPagePro
           <span className={styles.summaryValue}>{count('submitted')}</span>
           <span className={styles.summarySub}>
             {count('approved')} approved · {count('rejected')} rejected
+            {ffaCount > 0 && ` · ${ffaCount} FFA (tracking)`}
           </span>
         </div>
         <div className={styles.summaryTile}>
@@ -235,7 +240,7 @@ export default function KingdomTransfersPage({ params }: KingdomTransfersPagePro
       ) : (
         groups.map((group) => {
           const first = group[0];
-          const waiting = group.filter((c) => c.status === 'submitted').length;
+          const waiting = group.filter((c) => c.status === 'submitted' && c.passType !== 'ffa').length;
           return (
             <section key={first.allianceId} className={styles.allianceGroup}>
               <h2 className={styles.groupTitle}>
@@ -311,49 +316,55 @@ export default function KingdomTransfersPage({ params }: KingdomTransfersPagePro
                             </td>
                           ))}
                           <td>
-                            <StatusBadge status={c.status} short />
+                            <StatusBadge status={c.status} passType={c.passType} short />
                           </td>
                           <td>
-                            <div className={styles.decision}>
-                              {c.status !== 'approved' && (
-                                <button
-                                  type="button"
-                                  className={styles.approveButton}
-                                  disabled={busy || cantApprove}
-                                  onClick={() => decide(c, { status: 'approved' })}
-                                  title={
-                                    state === 'over'
-                                      ? 'Over the Transfer Cap: mark a Special Transfer Pass or reject'
-                                      : blockedSpecial
-                                        ? `All ${MAX_SPECIAL_PASSES} Special Transfer Passes are approved`
-                                        : 'Approve'
-                                  }
-                                >
-                                  Approve
-                                </button>
-                              )}
-                              {c.status !== 'rejected' && (
-                                <button
-                                  type="button"
-                                  className={styles.rejectButton}
-                                  disabled={busy}
-                                  onClick={() => decide(c, { status: 'rejected' })}
-                                >
-                                  Reject
-                                </button>
-                              )}
-                              {c.status !== 'submitted' && (
-                                <button
-                                  type="button"
-                                  className={styles.undoButton}
-                                  disabled={busy}
-                                  onClick={() => decide(c, { status: 'submitted' })}
-                                  title="Undo the decision"
-                                >
-                                  Undo
-                                </button>
-                              )}
-                            </div>
+                            {c.passType === 'ffa' ? (
+                              <span className={styles.trackingOnly} title={FFA_STATUS_TEXT}>
+                                Tracking only
+                              </span>
+                            ) : (
+                              <div className={styles.decision}>
+                                {c.status !== 'approved' && (
+                                  <button
+                                    type="button"
+                                    className={styles.approveButton}
+                                    disabled={busy || cantApprove}
+                                    onClick={() => decide(c, { status: 'approved' })}
+                                    title={
+                                      state === 'over'
+                                        ? 'Over the Transfer Cap: mark a Special Transfer Pass or reject'
+                                        : blockedSpecial
+                                          ? `All ${MAX_SPECIAL_PASSES} Special Transfer Passes are approved`
+                                          : 'Approve'
+                                    }
+                                  >
+                                    Approve
+                                  </button>
+                                )}
+                                {c.status !== 'rejected' && (
+                                  <button
+                                    type="button"
+                                    className={styles.rejectButton}
+                                    disabled={busy}
+                                    onClick={() => decide(c, { status: 'rejected' })}
+                                  >
+                                    Reject
+                                  </button>
+                                )}
+                                {c.status !== 'submitted' && (
+                                  <button
+                                    type="button"
+                                    className={styles.undoButton}
+                                    disabled={busy}
+                                    onClick={() => decide(c, { status: 'submitted' })}
+                                    title="Undo the decision"
+                                  >
+                                    Undo
+                                  </button>
+                                )}
+                              </div>
+                            )}
                           </td>
                         </tr>
                       );

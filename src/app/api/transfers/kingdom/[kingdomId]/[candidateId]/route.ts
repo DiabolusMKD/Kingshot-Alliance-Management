@@ -14,7 +14,8 @@ const DECISIONS = ['approved', 'rejected', 'submitted'] as const;
 type Decision = (typeof DECISIONS)[number];
 
 /**
- * The Transfer Manager's decision on a submitted player.
+ * The Transfer Manager's decision on a submitted player. FFA players (Free for all) aren't
+ * decided: they transfer on their own and are listed for tracking only.
  *  PATCH { status: approved | rejected | submitted (undo), passType }
  * An ordinary player over the Transfer Cap can't be approved (mark the Special Transfer Pass);
  * at most MAX_SPECIAL_PASSES Special Transfer Passes are approved per transfer.
@@ -41,10 +42,21 @@ export async function PATCH(
   const candidate = toCandidate(row);
 
   const body = (await request.json().catch(() => null)) as { status?: unknown; passType?: unknown } | null;
-  const status = (body?.status ?? candidate.status) as Decision;
+  let status = (body?.status ?? candidate.status) as Decision;
   if (!DECISIONS.includes(status)) return fail(400, 'Invalid decision');
   const passType = (body?.passType ?? candidate.passType) as TransferPass;
   if (!TRANSFER_PASSES.includes(passType)) return fail(400, 'Invalid pass type');
+
+  // FFA players transfer on their own (with the passes they need): listed for tracking only
+  if (passType === 'ffa') {
+    if (body?.status === 'approved' || body?.status === 'rejected') {
+      return fail(
+        400,
+        `${candidate.name} has an FFA pass: they transfer on their own with the required passes, there's nothing to approve or reject`
+      );
+    }
+    status = 'submitted';
+  }
 
   if (status === 'approved') {
     const cap = await getKingdomCap(db, kingdomId);

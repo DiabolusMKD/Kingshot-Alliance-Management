@@ -4,11 +4,14 @@ import { formatNumbers } from '@/utils/formatNumbers';
 import {
   CAP_STATE_TEXT,
   CapState,
+  FFA_STATUS_LABEL,
+  FFA_STATUS_TEXT,
   PASS_LABELS,
   STATUS_LABELS,
   STATUS_SHORT_LABELS,
   TRANSFER_CHECKS,
   TransferCandidate,
+  TransferPass,
   TransferStatus,
 } from '@/utils/transfers';
 import styles from './Transfers.module.css';
@@ -22,8 +25,26 @@ export function PowerCell({ power, state }: { power: number | null; state: CapSt
   );
 }
 
-/** `short` in the tables (the full label on hover) */
-export function StatusBadge({ status, short = false }: { status: TransferStatus; short?: boolean }) {
+/**
+ * `short` in the tables (the full label on hover). A submitted FFA player isn't decided by the
+ * Transfer Manager: shown as tracking only.
+ */
+export function StatusBadge({
+  status,
+  passType,
+  short = false,
+}: {
+  status: TransferStatus;
+  passType?: TransferPass;
+  short?: boolean;
+}) {
+  if (passType === 'ffa' && status !== 'draft') {
+    return (
+      <span className={`${styles.status} ${styles.status_ffa}`} title={FFA_STATUS_TEXT}>
+        {short ? 'Tracking' : FFA_STATUS_LABEL}
+      </span>
+    );
+  }
   return (
     <span
       className={`${styles.status} ${styles[`status_${status}`]}`}
@@ -120,7 +141,7 @@ export function TransferDetails({
       check.label,
       <YesNo key={check.key} value={candidate[check.key]} />,
     ]),
-    ['Status', <StatusBadge key="status" status={candidate.status} />],
+    ['Status', <StatusBadge key="status" status={candidate.status} passType={candidate.passType} />],
     ['Transfer', candidate.transferNumber != null ? `#${candidate.transferNumber}` : '—'],
     [capLabel, cap != null ? formatNumbers(cap) : 'Not set'],
   ];

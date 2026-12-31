@@ -32,6 +32,11 @@ export const PASS_LABELS: Record<TransferPass, string> = {
   ffa: 'FFA (Free for all)',
 };
 
+/** Status shown for an FFA player once submitted (they're not approved: tracking only) */
+export const FFA_STATUS_LABEL = 'FFA · tracking only';
+export const FFA_STATUS_TEXT =
+  'FFA (Free for all): transfers on their own with the required Transfer Passes; listed for tracking only';
+
 /** Short labels for the tables */
 export const PASS_SHORT_LABELS: Record<TransferPass, string> = {
   ordinary: 'Ordinary',
@@ -113,7 +118,7 @@ export const CAP_STATE_TEXT: Record<CapState, string> = {
   within: 'Within the Transfer Cap',
   special: 'Over the Transfer Cap: needs a Special Transfer Pass',
   over: 'Over the Transfer Cap: mark Special Transfer Pass, or they can’t transfer',
-  ffa: 'FFA (Free for all): the Transfer Cap doesn’t apply',
+  ffa: 'FFA (Free for all): the Transfer Cap doesn’t apply; they transfer on their own',
 };
 
 /** Parses a cap typed in ('' or 0 = no cap) */

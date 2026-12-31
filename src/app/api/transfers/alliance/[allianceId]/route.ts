@@ -64,6 +64,12 @@ export async function POST(request: NextRequest, ctx: Ctx) {
   const passType: TransferPass = TRANSFER_PASSES.includes(body?.passType as TransferPass)
     ? (body!.passType as TransferPass)
     : 'ordinary';
+  if (columns.currentKingdomId == null) {
+    return fail(
+      400,
+      `Couldn't tell which kingdom ${columns.name} is in: refresh the player from the game and try again`
+    );
+  }
   if (columns.currentKingdomId === kingdomId) {
     return fail(400, `${columns.name} is already in Kingdom ${kingdomId}: transfers are for players of other kingdoms`);
   }

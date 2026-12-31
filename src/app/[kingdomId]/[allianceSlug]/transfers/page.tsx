@@ -322,7 +322,7 @@ export default function AllianceTransfersPage({ params }: TransfersPageProps) {
         Power vs {data.internalCap != null ? 'the internal' : "the kingdom's"} cap:{' '}
         <span className={styles.cap_within}>within</span> ·{' '}
         <span className={styles.cap_special}>over, Special Transfer Pass</span> ·{' '}
-        <span className={styles.cap_ffa}>FFA (cap doesn&apos;t apply)</span> ·{' '}
+        <span className={styles.cap_ffa}>FFA (no cap, transfers on their own: tracking only)</span> ·{' '}
         <span className={styles.cap_over}>over, ordinary (can&apos;t transfer)</span>
       </p>
 
@@ -431,7 +431,7 @@ export default function AllianceTransfersPage({ params }: TransfersPageProps) {
                         </select>
                       ) : (
                         <div className={styles.statusCell}>
-                          <StatusBadge status={c.status} short />
+                          <StatusBadge status={c.status} passType={c.passType} short />
                           <button
                             type="button"
                             className={styles.withdrawButton}
