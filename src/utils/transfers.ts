@@ -28,6 +28,19 @@ export const PASS_LABELS: Record<TransferPass, string> = {
   special: 'Special Transfer Pass',
 };
 
+/** Short labels for the tables */
+export const PASS_SHORT_LABELS: Record<TransferPass, string> = {
+  ordinary: 'Ordinary',
+  special: 'Special Pass',
+};
+
+export const STATUS_SHORT_LABELS: Record<TransferStatus, string> = {
+  draft: 'Not submitted',
+  submitted: 'Waiting',
+  approved: 'Approved',
+  rejected: 'Rejected',
+};
+
 export interface TransferCandidate {
   id: number;
   /** The alliance that wants the player */

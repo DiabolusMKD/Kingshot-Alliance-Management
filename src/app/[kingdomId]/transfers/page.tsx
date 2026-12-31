@@ -5,6 +5,7 @@ import Navigation from '@/components/Navigation';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import Dialog from '@/components/Dialog';
 import {
+  NameCell,
   PlayerPhoto,
   PowerCell,
   StatusBadge,
@@ -19,7 +20,7 @@ import { formatNumbers } from '@/utils/formatNumbers';
 import {
   KingdomTransfersData,
   MAX_SPECIAL_PASSES,
-  PASS_LABELS,
+  PASS_SHORT_LABELS,
   TRANSFER_CHECKS,
   TRANSFER_PASSES,
   TransferPass,
@@ -239,13 +240,12 @@ export default function KingdomTransfersPage({ params }: KingdomTransfersPagePro
                 </span>
               </h2>
               <div className={tableStyles.tableWrapper}>
-                <table className={tableStyles.table}>
+                <table className={`${tableStyles.table} ${styles.compactTable}`}>
                   <thead>
                     <tr>
                       <th>No.</th>
                       <th>Photo</th>
                       <th>Name</th>
-                      <th>Player ID</th>
                       <th>Power</th>
                       <th>Mystic Trial</th>
                       <th>From</th>
@@ -273,11 +273,8 @@ export default function KingdomTransfersPage({ params }: KingdomTransfersPagePro
                             <PlayerPhoto candidate={c} />
                           </td>
                           <td>
-                            <button type="button" className={styles.nameButton} onClick={() => setViewing(c)}>
-                              {c.name}
-                            </button>
+                            <NameCell candidate={c} onOpen={() => setViewing(c)} />
                           </td>
-                          <td>{c.playerId}</td>
                           <td>
                             <PowerCell power={c.power} state={state} />
                           </td>
@@ -296,7 +293,7 @@ export default function KingdomTransfersPage({ params }: KingdomTransfersPagePro
                             >
                               {TRANSFER_PASSES.map((pass) => (
                                 <option key={pass} value={pass}>
-                                  {PASS_LABELS[pass]}
+                                  {PASS_SHORT_LABELS[pass]}
                                 </option>
                               ))}
                             </select>
@@ -308,7 +305,7 @@ export default function KingdomTransfersPage({ params }: KingdomTransfersPagePro
                             </td>
                           ))}
                           <td>
-                            <StatusBadge status={c.status} />
+                            <StatusBadge status={c.status} short />
                           </td>
                           <td>
                             <div className={styles.decision}>

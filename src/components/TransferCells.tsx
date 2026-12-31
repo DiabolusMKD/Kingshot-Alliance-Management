@@ -5,6 +5,7 @@ import {
   CAP_STATE_TEXT,
   CapState,
   STATUS_LABELS,
+  STATUS_SHORT_LABELS,
   TRANSFER_CHECKS,
   TransferCandidate,
   TransferStatus,
@@ -20,8 +21,28 @@ export function PowerCell({ power, state }: { power: number | null; state: CapSt
   );
 }
 
-export function StatusBadge({ status }: { status: TransferStatus }) {
-  return <span className={`${styles.status} ${styles[`status_${status}`]}`}>{STATUS_LABELS[status]}</span>;
+/** `short` in the tables (the full label on hover) */
+export function StatusBadge({ status, short = false }: { status: TransferStatus; short?: boolean }) {
+  return (
+    <span
+      className={`${styles.status} ${styles[`status_${status}`]}`}
+      title={short ? STATUS_LABELS[status] : undefined}
+    >
+      {short ? STATUS_SHORT_LABELS[status] : STATUS_LABELS[status]}
+    </span>
+  );
+}
+
+/** Name (opens the details) with the in-game id under it */
+export function NameCell({ candidate, onOpen }: { candidate: TransferCandidate; onOpen: () => void }) {
+  return (
+    <div className={styles.nameCell}>
+      <button type="button" className={styles.nameButton} onClick={onOpen}>
+        {candidate.name}
+      </button>
+      <span>ID {candidate.playerId}</span>
+    </div>
+  );
 }
 
 export function PlayerPhoto({ candidate }: { candidate: TransferCandidate }) {

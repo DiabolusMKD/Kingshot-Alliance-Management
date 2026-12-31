@@ -455,7 +455,7 @@
 }
 
 .passesInput {
-  width: 64px;
+  width: 56px;
   padding: 4px 6px;
   border: 1px solid var(--border-color);
   border-radius: 6px;
@@ -472,4 +472,27 @@
   display: block;
   font-size: 12px;
   color: var(--text-secondary);
+}
+
+/* Many columns: tighter cells than the Players table */
+.compactTable th {
+  padding: 12px 8px;
+  font-size: 12px;
+  letter-spacing: 0.2px;
+}
+
+.compactTable td {
+  padding: 10px 8px;
+}
+
+.nameCell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nameCell span {
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
 }

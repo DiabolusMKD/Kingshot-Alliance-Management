@@ -6,6 +6,7 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 import Dialog from '@/components/Dialog';
 import TransferPlayerForm, { TransferPlayerFormResult } from '@/components/TransferPlayerForm';
 import {
+  NameCell,
   PlayerPhoto,
   PowerCell,
   YesNoSelect,
@@ -24,7 +25,7 @@ import { formatNumbers } from '@/utils/formatNumbers';
 import {
   AllianceTransfersData,
   MAX_SPECIAL_PASSES,
-  PASS_LABELS,
+  PASS_SHORT_LABELS,
   STATUS_LABELS,
   TRANSFER_CHECKS,
   TRANSFER_PASSES,
@@ -333,13 +334,12 @@ export default function AllianceTransfersPage({ params }: TransfersPageProps) {
           <span className={tableStyles.playerCount}>{data.candidates.length} players</span>
         </div>
         <div className={tableStyles.tableWrapper}>
-          <table className={tableStyles.table}>
+          <table className={`${tableStyles.table} ${styles.compactTable}`}>
             <thead>
               <tr>
                 <th>No.</th>
                 <th>Photo</th>
                 <th>Name</th>
-                <th>Player ID</th>
                 <th>Power</th>
                 <th>Mystic Trial</th>
                 <th>From</th>
@@ -365,11 +365,8 @@ export default function AllianceTransfersPage({ params }: TransfersPageProps) {
                       <PlayerPhoto candidate={c} />
                     </td>
                     <td>
-                      <button type="button" className={styles.nameButton} onClick={() => setViewing(c)}>
-                        {c.name}
-                      </button>
+                      <NameCell candidate={c} onOpen={() => setViewing(c)} />
                     </td>
-                    <td>{c.playerId}</td>
                     <td>
                       <PowerCell power={c.power} state={state} />
                     </td>
@@ -391,7 +388,7 @@ export default function AllianceTransfersPage({ params }: TransfersPageProps) {
                       >
                         {TRANSFER_PASSES.map((pass) => (
                           <option key={pass} value={pass}>
-                            {PASS_LABELS[pass]}
+                            {PASS_SHORT_LABELS[pass]}
                           </option>
                         ))}
                       </select>
@@ -427,7 +424,7 @@ export default function AllianceTransfersPage({ params }: TransfersPageProps) {
                         </select>
                       ) : (
                         <div className={styles.statusCell}>
-                          <StatusBadge status={c.status} />
+                          <StatusBadge status={c.status} short />
                           <button
                             type="button"
                             className={styles.withdrawButton}
